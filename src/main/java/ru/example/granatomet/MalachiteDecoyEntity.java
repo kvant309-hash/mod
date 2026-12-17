@@ -29,6 +29,7 @@ public class MalachiteDecoyEntity extends PathfinderMob {
         if(--lifetime<=0){removeCopy();return;}
         Player owner=level().getPlayerByUUID(getOwnerUUID());
         if(owner==null||!owner.isAlive()){removeCopy();return;}
+        setShiftKeyDown(owner.isCrouching());setSprinting(owner.isSprinting());setSwimming(owner.isSwimming());
         for(Mob mob:level().getEntitiesOfClass(Mob.class,getBoundingBox().inflate(40.0D)))if(mob.getTarget()==owner)mob.setTarget(this);
         if(++wander%9==0){
             double angle=random.nextDouble()*Math.PI*2.0D;
