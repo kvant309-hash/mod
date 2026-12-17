@@ -20,6 +20,11 @@ public final class FinskiyIceClient {
     private static int zoom = 0;
     private static final int[] LEVELS = {8,16,32};
     private static int transitionEndsAt = Integer.MAX_VALUE;
+    private static boolean renderingScreen;
+    public static boolean isRenderingScreen() { return renderingScreen; }
+
+    @SubscribeEvent public static void onScreenRenderPre(ScreenEvent.Render.Pre event) { renderingScreen = true; }
+    @SubscribeEvent public static void onScreenRenderPost(ScreenEvent.Render.Post event) { renderingScreen = false; }
 
     private FinskiyIceClient() {}
     public static boolean isScoped() { return scoped; }
