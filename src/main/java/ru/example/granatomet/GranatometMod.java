@@ -182,6 +182,9 @@ public class GranatometMod {
         bus.addListener(GnomeBastardRegistration::registerSpawnPlacements);
         bus.addListener(ClientSetup::addPlayerLayers);
         bus.addListener(ClientSetup::registerScreens);
-        DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> () -> MinecraftForge.EVENT_BUS.register(ClientSetup.class));
+        DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> () -> {
+            MinecraftForge.EVENT_BUS.register(ClientSetup.class);
+            MinecraftForge.EVENT_BUS.register(FinskiyIceClient.class);
+        });
     }
 }
