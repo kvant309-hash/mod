@@ -55,6 +55,10 @@ public class GranatometMod {
             () -> new IntelligentBladeItem(new Item.Properties()));
     public static final RegistryObject<Item> SERENADE = ITEMS.register("serenade",
             () -> new SerenadeItem(new Item.Properties()));
+    public static final RegistryObject<Item> MEGAGANDON = ITEMS.register("megagandon",
+            () -> new MegagandonItem(new Item.Properties()));
+    public static final RegistryObject<Item> RADIANCE = ITEMS.register("radiance",
+            () -> new RadianceItem(new Item.Properties()));
     public static final RegistryObject<Item> FINSKIY_ICE = ITEMS.register("finskiy_ice",
             () -> new FinskiyIceItem(new Item.Properties()));
     public static final RegistryObject<EntityType<FinskiyBulletEntity>> FINSKIY_BULLET = ENTITIES.register("finskiy_bullet",
@@ -70,6 +74,12 @@ public class GranatometMod {
     public static final RegistryObject<Item> HOOK_CHAIN = ITEMS.register("hook_chain", () -> new Item(new Item.Properties().stacksTo(1)));
     public static final RegistryObject<EntityType<MeatHookProjectile>> MEAT_HOOK_PROJECTILE = ENTITIES.register("meat_hook_projectile",
             () -> EntityType.Builder.<MeatHookProjectile>of(MeatHookProjectile::new, MobCategory.MISC).sized(0.50F, 0.50F).clientTrackingRange(10).updateInterval(1).build("meat_hook_projectile"));
+    public static final RegistryObject<EntityType<MozgoebEntity>> MOZGOEB = ENTITIES.register("mozgoeb",
+            () -> EntityType.Builder.of(MozgoebEntity::new, MobCategory.WATER_CREATURE)
+                    .sized(0.9F, 0.65F).clientTrackingRange(10).updateInterval(2).build("mozgoeb"));
+    public static final RegistryObject<EntityType<SquidwardEntity>> SQUIDWARD = ENTITIES.register("squidward",
+            () -> EntityType.Builder.of(SquidwardEntity::new, MobCategory.WATER_CREATURE)
+                    .sized(1.6F, 1.2F).clientTrackingRange(12).updateInterval(1).build("squidward"));
     public static final RegistryObject<EntityType<GnomeBastardEntity>> GNOME_BASTARD = ENTITIES.register("gnome_bastard",
             () -> EntityType.Builder.of(GnomeBastardEntity::new, MobCategory.MONSTER)
                     .sized(0.55F, 0.9F).clientTrackingRange(8).updateInterval(2).build("gnome_bastard"));
@@ -126,6 +136,8 @@ public class GranatometMod {
                 output.accept(DUNE_SABRE.get());
                 output.accept(INTELLIGENT_BLADE.get());
                 output.accept(SERENADE.get());
+                output.accept(MEGAGANDON.get());
+                output.accept(RADIANCE.get());
                 output.accept(FINSKIY_ICE.get());
                 output.accept(MALACHITE_TEMPLATE.get());
                 output.accept(MALACHITE_GRANATOMET.get());
@@ -165,6 +177,8 @@ public class GranatometMod {
         bus.addListener(ClientSetup::registerRenderers);
         bus.addListener(ClientSetup::registerLayerDefinitions);
         bus.addListener(GnomeBastardRegistration::registerAttributes);
+        bus.addListener(AquaticMobRegistration::registerAttributes);
+        bus.addListener(AquaticMobRegistration::registerSpawnPlacements);
         bus.addListener(GnomeBastardRegistration::registerSpawnPlacements);
         bus.addListener(ClientSetup::addPlayerLayers);
         bus.addListener(ClientSetup::registerScreens);

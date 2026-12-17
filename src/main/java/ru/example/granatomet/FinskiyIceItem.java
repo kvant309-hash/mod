@@ -56,7 +56,8 @@ public class FinskiyIceItem extends Item implements GeoItem, SusloEnchantedItem,
         controllers.add(new AnimationController<>(this, "controller", 0, state -> {
             // Rifle animations are first-person presentation only. In third person
             // keep the model static; vanilla handles the player's crossbow-like pose.
-            if (!net.minecraft.client.Minecraft.getInstance().options.getCameraType().isFirstPerson())
+            if (!net.minecraft.client.Minecraft.getInstance().options.getCameraType().isFirstPerson()
+                    || net.minecraft.client.Minecraft.getInstance().screen != null)
                 return software.bernie.geckolib.core.object.PlayState.STOP;
             return state.setAndContinue(IDLE);
         }).triggerableAnim("scope", SCOPE).triggerableAnim("unscope", UNSCOPE).triggerableAnim("shot", SHOT));

@@ -32,7 +32,8 @@ public class FinskiyIceModel extends GeoModel<FinskiyIceItem> {
     public void setCustomAnimations(FinskiyIceItem animatable, long instanceId,
                                     AnimationState<FinskiyIceItem> animationState) {
         super.setCustomAnimations(animatable, instanceId, animationState);
-        if (Minecraft.getInstance().options.getCameraType().isFirstPerson()) return;
+        if (Minecraft.getInstance().options.getCameraType().isFirstPerson()
+                && Minecraft.getInstance().screen == null) return;
 
         resetBone("vashevse", false);
         resetBone("obshak", true);

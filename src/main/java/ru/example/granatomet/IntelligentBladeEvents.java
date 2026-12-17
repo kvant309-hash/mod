@@ -25,21 +25,23 @@ public final class IntelligentBladeEvents {
         if (isDesertMob(path)) {
             int kills = tag.getInt("DesertGroupKills") + 1;
             tag.putInt("DesertGroupKills", kills);
-            tag.putString("KillHudGroup", "desert");
-            tag.putInt("KillHudTicks", 100);
-            if (kills >= 100) transform(player, held, offhand, GranatometMod.DUNE_SABRE.get());
+            if (kills == 100) { tag.putString("KillHudGroup", "desert"); tag.putInt("KillHudTicks", 100); transform(player, held, offhand, GranatometMod.DUNE_SABRE.get()); }
         } else if (isRoyalMob(path)) {
             int kills = tag.getInt("RoyalGroupKills") + 1;
             tag.putInt("RoyalGroupKills", kills);
-            tag.putString("KillHudGroup", "royal");
-            tag.putInt("KillHudTicks", 100);
-            if (kills >= 100) transform(player, held, offhand, GranatometMod.SERENADE.get());
+            if (kills == 100) { tag.putString("KillHudGroup", "royal"); tag.putInt("KillHudTicks", 100); transform(player, held, offhand, GranatometMod.SERENADE.get()); }
         } else if (isPurebloodMob(path)) {
             int kills = tag.getInt("PurebloodGroupKills") + 1;
             tag.putInt("PurebloodGroupKills", kills);
-            tag.putString("KillHudGroup", "pureblood");
-            tag.putInt("KillHudTicks", 100);
-            if (kills >= 100) transform(player, held, offhand, GranatometMod.ARTER.get());
+            if (kills == 100) { tag.putString("KillHudGroup", "pureblood"); tag.putInt("KillHudTicks", 100); transform(player, held, offhand, GranatometMod.ARTER.get()); }
+        } else if (isSeaMob(path)) {
+            int kills = tag.getInt("SeaGroupKills") + 1;
+            tag.putInt("SeaGroupKills", kills);
+            if (kills == 100) { tag.putString("KillHudGroup", "sea"); tag.putInt("KillHudTicks", 100); transform(player, held, offhand, GranatometMod.MEGAGANDON.get()); }
+        } else if (isZombifiedMob(path)) {
+            int kills = tag.getInt("ZombifiedGroupKills") + 1;
+            tag.putInt("ZombifiedGroupKills", kills);
+            if (kills == 100) { tag.putString("KillHudGroup", "zombified"); tag.putInt("KillHudTicks", 100); transform(player, held, offhand, GranatometMod.RADIANCE.get()); }
         }
     }
 
@@ -48,14 +50,14 @@ public final class IntelligentBladeEvents {
     public static void onPlayerTick(TickEvent.PlayerTickEvent event) {
         if (event.phase != TickEvent.Phase.END || event.player.level().isClientSide) return;
         ItemStack held = event.player.getMainHandItem();
-        if (!(held.getItem() instanceof IntelligentBladeItem)) held = event.player.getOffhandItem();
-        if (!(held.getItem() instanceof IntelligentBladeItem) || !held.hasTag()) return;
+        if (!held.hasTag() || held.getTag() == null || held.getTag().getInt("KillHudTicks") <= 0) held = event.player.getOffhandItem();
+        if (!held.hasTag()) return;
         CompoundTag tag = held.getTag();
         int ticks = tag.getInt("KillHudTicks");
-        if (ticks > 0) tag.putInt("KillHudTicks", ticks - 1);
+        if (ticks > 0) { tag.putInt("KillHudTicks", ticks - 1); event.player.getInventory().setChanged(); }
     }
     private static boolean isDesertMob(String path) {
-        return path.equals("cadavr") || path.equals("cadaver") || path.equals("rabbit") || path.equals("skeleton");
+        return path.equals("cadavr") || path.equals("cadaver") || path.equals("rabbit") || path.equals("skeleton") || path.equals("creeper");
     }
     private static boolean isRoyalMob(String path) {
         return path.equals("pillager") || path.equals("vindicator") || path.equals("witch")
@@ -63,6 +65,13 @@ public final class IntelligentBladeEvents {
     }
     private static boolean isPurebloodMob(String path) {
         return path.equals("villager") || path.equals("iron_golem") || path.equals("player");
+    }
+    private static boolean isSeaMob(String path) {
+        return path.equals("mozgoeb") || path.equals("drowned") || path.equals("squidward")
+                || path.equals("guardian") || path.equals("elder_guardian");
+    }
+    private static boolean isZombifiedMob(String path) {
+        return path.equals("zombie") || path.equals("zombified_piglin") || path.equals("zoglin");
     }
     private static void transform(Player player, ItemStack old, boolean offhand, net.minecraft.world.item.Item result) {
         ItemStack replacement = new ItemStack(result);
@@ -76,11 +85,6 @@ public final class IntelligentBladeEvents {
         else player.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, replacement);
         player.level().playSound(null, player.blockPosition(), net.minecraft.sounds.SoundEvents.PLAYER_LEVELUP,
                 net.minecraft.sounds.SoundSource.PLAYERS, 0.8F, 1.15F);
-        if (player instanceof net.minecraft.server.level.ServerPlayer serverPlayer) {
-            serverPlayer.sendSystemMessage(net.minecraft.network.chat.Component.literal(
-                    result == GranatometMod.DUNE_SABRE.get() ? "Разумный клинок стал Саблей дюн!"
-                    : result == GranatometMod.SERENADE.get() ? "Разумный клинок стал Серенадой!"
-                    : "Разумный клинок стал Артером!"));
-        }
+
     }
 }

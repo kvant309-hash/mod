@@ -49,5 +49,9 @@
   "item.granatomet.desert_steel": "Сталь древних",
   "item.granatomet.intelligent_blade": "Разумный клинок",
   "item.granatomet.serenade": "Серенада",
-  "item.granatomet.finskiy_ice": "Финский ICE"
+  "item.granatomet.finskiy_ice": "Финский ICE",
+  "item.granatomet.megagandon": "Мегагандон",
+  "item.granatomet.radiance": "Лучезарность",
+  "entity.granatomet.mozgoeb": "Мозгоеб",
+  "entity.granatomet.squidward": "Сквидвард"
 }

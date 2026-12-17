@@ -37,6 +37,8 @@ public class ClientSetup {
         event.registerEntityRenderer(GranatometMod.SNARYAD_PROJECTILE.get(), ThrownItemRenderer::new);
         event.registerEntityRenderer(GranatometMod.MEAT_HOOK_PROJECTILE.get(), MeatHookRenderer::new);
         event.registerEntityRenderer(GranatometMod.GNOME_BASTARD.get(), GnomeBastardRenderer::new);
+        event.registerEntityRenderer(GranatometMod.MOZGOEB.get(), MozgoebRenderer::new);
+        event.registerEntityRenderer(GranatometMod.SQUIDWARD.get(), SquidwardRenderer::new);
         event.registerEntityRenderer(GranatometMod.KOTLETA.get(), KotletaRenderer::new);
         event.registerEntityRenderer(GranatometMod.ARTER_PROJECTILE.get(), ArterProjectileRenderer::new);
         event.registerEntityRenderer(GranatometMod.FINSKIY_BULLET.get(), FinskiyBulletRenderer::new);

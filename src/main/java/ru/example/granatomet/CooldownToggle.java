@@ -23,7 +23,8 @@ public final class CooldownToggle {
                 GranatometMod.DAGON_IV.get(), GranatometMod.DAGON_V.get(), GranatometMod.MEAT_HOOK.get(),
                 GranatometMod.PSI_AMULET.get(), GranatometMod.WITHER_STAFF.get(), GranatometMod.STAFF_OF_EXTINCTION.get(),
                 GranatometMod.GRANATOMET.get(), GranatometMod.MALACHITE_GRANATOMET.get(),
-                GranatometMod.DUNE_SABRE.get(), GranatometMod.INTELLIGENT_BLADE.get(), GranatometMod.SERENADE.get());
+                GranatometMod.DUNE_SABRE.get(), GranatometMod.INTELLIGENT_BLADE.get(), GranatometMod.SERENADE.get(),
+                GranatometMod.MEGAGANDON.get());
     }
     private static void clearAll(Player player, boolean syncClient) {
         for (Item item : cooldownItems()) {
