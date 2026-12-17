@@ -112,6 +112,7 @@ public class MozgoebEntity extends WaterAnimal implements GeoEntity {
             setXRot((float)-Math.toDegrees(Math.asin(direction.y)));
             setDeltaMovement(direction.scale(0.15D)); // 3 blocks per second
             move(MoverType.SELF, getDeltaMovement());
+            setDeltaMovement(Vec3.ZERO); // manual movement is applied once, not again by next tick's travel
             chargeTicks--;
             if (distanceToSqr(prey) < 1.65D) {
                 int count = level().getEntitiesOfClass(MozgoebEntity.class, prey.getBoundingBox().inflate(4),
@@ -165,6 +166,7 @@ public class MozgoebEntity extends WaterAnimal implements GeoEntity {
         setXRot((float)-Math.toDegrees(Math.asin(wanderDirection.y)));
         setDeltaMovement(wanderDirection.scale(0.075D)); // 1.5 blocks per second
         move(MoverType.SELF, getDeltaMovement());
+        setDeltaMovement(Vec3.ZERO); // manual movement is applied once per tick
         setAnim(SWIM);
     }
 
