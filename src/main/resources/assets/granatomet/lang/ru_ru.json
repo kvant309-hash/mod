@@ -55,5 +55,7 @@
   "entity.granatomet.mozgoeb": "Мозгоеб",
   "entity.granatomet.squidward": "Сквидвард",
   "item.granatomet.malachite_glove": "Малафитовая перчатка",
-  "item.granatomet.delayed_damage_clock": "Часики отложенного урона"
+  "item.granatomet.delayed_damage_clock": "Часики отложенного урона",
+  "item.granatomet.end_dagger": "Кинжал Энда",
+  "curios.identifier.amulet": "Амулет"
 }
