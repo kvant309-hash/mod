@@ -53,5 +53,7 @@
   "item.granatomet.megagandon": "Мегагандон",
   "item.granatomet.radiance": "Лучезарность",
   "entity.granatomet.mozgoeb": "Мозгоеб",
-  "entity.granatomet.squidward": "Сквидвард"
+  "entity.granatomet.squidward": "Сквидвард",
+  "item.granatomet.malachite_glove": "Малафитовая перчатка",
+  "item.granatomet.delayed_damage_clock": "Часики холджения"
 }
