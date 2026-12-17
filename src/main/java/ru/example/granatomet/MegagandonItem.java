@@ -28,7 +28,7 @@ public class MegagandonItem extends SwordItem implements SusloEnchantedItem, Coo
     private static final UUID REACH_ID=UUID.fromString("f1e4c9d1-7b11-4c12-9a00-000000000102");
     private static final UUID SWIM_SPEED_ID=UUID.fromString("f1e4c9d1-7b11-4c12-9a00-000000000103");
     private static final AttributeModifier SWIM_SPEED=new AttributeModifier(SWIM_SPEED_ID,"Megagandon swimming speed",0.30D,AttributeModifier.Operation.MULTIPLY_TOTAL);
-    public MegagandonItem(Properties p){super(Tiers.NETHERITE,8,-3.02F,p.stacksTo(1).durability(2031));}
+    public MegagandonItem(Properties p){super(Tiers.NETHERITE,6,-3.02F,p.stacksTo(1).durability(2031));}
 
     @SubscribeEvent
     public static void onPlayerSwim(TickEvent.PlayerTickEvent event) {
