@@ -1,11 +1,25 @@
 package ru.example.granatomet;
 
+import com.mojang.blaze3d.vertex.PoseStack;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.world.item.ItemDisplayContext;
+import net.minecraft.world.item.ItemStack;
 import software.bernie.geckolib.renderer.GeoItemRenderer;
 
-/** Uses the animated GeoModel in GUI, first-person and third-person item contexts. */
+/** Animated rifle in-world; a separate static placeholder icon in inventory/hotbar GUI. */
 public class FinskiyIceRenderer extends GeoItemRenderer<FinskiyIceItem> {
     public FinskiyIceRenderer() {
         super(new FinskiyIceModel());
         addRenderLayer(new FinskiyIceHandsLayer(this));
+    }
+
+    @Override
+    protected void renderInGui(ItemDisplayContext context, PoseStack poseStack,
+                               MultiBufferSource bufferSource, int packedLight, int packedOverlay) {
+        Minecraft mc = Minecraft.getInstance();
+        ItemStack icon = new ItemStack(GranatometMod.MALACHITE_INGOT.get());
+        mc.getItemRenderer().renderStatic(icon, ItemDisplayContext.GUI, packedLight, packedOverlay,
+                poseStack, bufferSource, mc.level, 0);
     }
 }
