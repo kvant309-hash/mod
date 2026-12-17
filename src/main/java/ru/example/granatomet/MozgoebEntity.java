@@ -74,7 +74,9 @@ public class MozgoebEntity extends WaterAnimal implements GeoEntity {
             setYBodyRot(prey.getYRot());
             setYHeadRot(prey.getYRot());
             setXRot(prey.getXRot());
-            Vec3 anchorOffset = new Vec3(7.0D / 16.0D, 3.5D / 16.0D, -0.5D / 16.0D)
+            // "full" has an authored -90 degree Y rotation; the prisos pivot
+            // differs from it by seven pixels along local X, which becomes +Z.
+            Vec3 anchorOffset = new Vec3(0.0D, 0.0D, 7.0D / 16.0D)
                     .yRot((float)-Math.toRadians(prey.getYRot()))
                     .xRot((float)Math.toRadians(prey.getXRot()));
             Vec3 targetAnchor = new Vec3(prey.getX(), prey.getY() + prey.getBbHeight() * 0.72D, prey.getZ());
