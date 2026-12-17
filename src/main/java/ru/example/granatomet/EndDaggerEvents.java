@@ -25,8 +25,10 @@ public final class EndDaggerEvents {
         }else if(p.getPersistentData().getBoolean(ACTIVE)){p.getPersistentData().remove(ACTIVE);p.removeEffect(MobEffects.INVISIBILITY);}
     }
     @SubscribeEvent public static void hurt(LivingHurtEvent e){
-        if(!(e.getSource().getEntity() instanceof Player p)||p.level().isClientSide||!hasDagger(p)||!p.isCrouching()||!p.getPersistentData().getBoolean(ACTIVE))return;
-        e.setAmount(e.getAmount()*2.5F);e.getEntity().getPersistentData().putUUID("EndDaggerStealthKiller",p.getUUID());
+        if(!(e.getSource().getEntity() instanceof Player p)||e.getSource().getDirectEntity()!=p||p.level().isClientSide||!hasDagger(p)||!p.isCrouching()||!p.getPersistentData().getBoolean(ACTIVE))return;
+        float boosted=e.getAmount()*2.5F;
+        if(e.getEntity().getHealth()<=boosted)e.getEntity().getPersistentData().putUUID("EndDaggerStealthKiller",p.getUUID());
+        e.setAmount(boosted);
         p.getPersistentData().putLong(CD,p.level().getGameTime()+200);p.getPersistentData().remove(ACTIVE);p.removeEffect(MobEffects.INVISIBILITY);
     }
     @SubscribeEvent public static void xp(LivingExperienceDropEvent e){
