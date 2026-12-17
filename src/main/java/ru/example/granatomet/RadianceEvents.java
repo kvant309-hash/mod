@@ -1,6 +1,7 @@
 package ru.example.granatomet;
 
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.MobType;
 import net.minecraft.world.entity.monster.Monster;
@@ -53,6 +54,14 @@ public final class RadianceEvents {
                 }
             }
             placeRingLights(level,player,radius);
+            // Visible fire ring follows the same expanding radius as damage and light.
+            for (int i = 0; i < 64; i++) {
+                double angle = Math.PI * 2.0D * i / 64.0D;
+                double x = player.getX() + Math.cos(angle) * radius;
+                double z = player.getZ() + Math.sin(angle) * radius;
+                level.sendParticles(ParticleTypes.FLAME, x, player.getY() + 0.12D, z,
+                        1, 0.0D, 0.04D, 0.0D, 0.0D);
+            }
         }
         cleanupLights(level);
     }
