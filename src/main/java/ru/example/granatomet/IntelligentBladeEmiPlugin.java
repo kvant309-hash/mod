@@ -34,6 +34,8 @@ public class IntelligentBladeEmiPlugin implements EmiPlugin {
                 GranatometMod.MEGAGANDON.get(), "100 убийств: морская группа"));
         registry.addRecipe(new TransformationRecipe("zombified", Items.ZOMBIE_SPAWN_EGG, Items.ZOGLIN_SPAWN_EGG,
                 GranatometMod.RADIANCE.get(), "100 убийств: группа нежити"));
+        registry.addRecipe(new TransformationRecipe("ender", Items.ENDERMAN_SPAWN_EGG, Items.ENDERMITE_SPAWN_EGG,
+                GranatometMod.END_DAGGER.get(), "100 убийств: эндермены, дракон, эндермиты, шалкеры, фантомы"));
     }
 
     private static final class TransformationRecipe implements EmiRecipe {
@@ -52,7 +54,7 @@ public class IntelligentBladeEmiPlugin implements EmiPlugin {
             inputs = List.of(grid[1], grid[3], grid[5]);
             output = EmiStack.of(new ItemStack(result));
             this.requirement = requirement;
-            this.requirementColor = path.equals("pureblood") ? 0xFFFF3333 : 0xFFAAAAAA;
+            this.requirementColor = path.equals("pureblood") ? 0xFFFF3333 : path.equals("ender") ? 0xFFAA55FF : 0xFFAAAAAA;
         }
         @Override public EmiRecipeCategory getCategory() { return CATEGORY; }
         @Override public ResourceLocation getId() { return id; }
