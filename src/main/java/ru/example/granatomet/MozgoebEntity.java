@@ -99,6 +99,7 @@ public class MozgoebEntity extends WaterAnimal implements GeoEntity {
             chargeTicks--;
             if (prey == null || !prey.isAlive()) {
                 chargeTicks = 0;
+                nextChargeAt = level().getGameTime() + 400L;
                 getNavigation().stop();
                 prey = null;
                 setAnim(IDLE);
@@ -111,6 +112,7 @@ public class MozgoebEntity extends WaterAnimal implements GeoEntity {
                         e -> e != this && e.attached && e.prey == prey).size();
                 if (count < 3) {
                     attached = true;
+                    nextChargeAt = level().getGameTime() + 400L;
                     attachedTicks = 120;
                     damageTicks = 0;
                     getNavigation().stop();
@@ -123,6 +125,7 @@ public class MozgoebEntity extends WaterAnimal implements GeoEntity {
             }
             if (!attached && chargeTicks == 0) {
                 prey = null;
+                nextChargeAt = level().getGameTime() + 400L;
                 getNavigation().stop();
                 setAnim(IDLE);
             }
@@ -137,7 +140,6 @@ public class MozgoebEntity extends WaterAnimal implements GeoEntity {
             if (attachedCount < 3) {
                 prey = candidate;
                 chargeTicks = 100;
-                nextChargeAt = level().getGameTime() + 400L;
                 setAnim(CHARGE);
                 getNavigation().moveTo(candidate, 1.5D);
                 return;
