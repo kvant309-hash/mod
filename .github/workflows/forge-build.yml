@@ -23,3 +23,9 @@ jobs:
           gradle-version: '8.10.2'
       - name: Build mod
         run: gradle build --no-daemon
+      - name: Upload mod jar
+        uses: actions/upload-artifact@v4
+        with:
+          name: GranatometMod-1.0.0
+          path: build/libs/*.jar
+          if-no-files-found: error
