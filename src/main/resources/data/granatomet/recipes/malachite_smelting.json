@@ -1,0 +1,9 @@
+{
+  "type": "minecraft:smelting",
+  "ingredient": {
+    "item": "granatomet:raw_malachite"
+  },
+  "result": "granatomet:malachite_ingot",
+  "experience": 1.0,
+  "cookingtime": 600
+}

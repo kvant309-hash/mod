@@ -1,0 +1,66 @@
+package ru.example.granatomet;
+
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.GuiGraphics;
+import net.minecraftforge.api.distmarker.Dist;
+import net.minecraftforge.client.event.RenderGuiOverlayEvent;
+import net.minecraftforge.eventbus.api.SubscribeEvent;
+import net.minecraftforge.fml.common.Mod;
+
+@Mod.EventBusSubscriber(modid = GranatometMod.MOD_ID, value = Dist.CLIENT, bus = Mod.EventBusSubscriber.Bus.FORGE)
+public final class SusloHud {
+    private static double value = SusloManager.MAX_SUSLO;
+    private static long showUntilNanos = 0L;
+    private static long fadeStartNanos = 0L;
+    private static long redUntilNanos = 0L;
+    private SusloHud() {}
+
+    public static void update(double newValue, boolean show, boolean insufficient) {
+        value = Math.max(0.0D, Math.min(SusloManager.MAX_SUSLO, newValue));
+        if (show) {
+            fadeStartNanos = System.nanoTime();
+            showUntilNanos = fadeStartNanos + 2_000_000_000L;
+        }
+        if (insufficient) redUntilNanos = System.nanoTime() + 650_000_000L;
+    }
+
+    private static boolean holdsSusloItem(net.minecraft.world.entity.player.Player player) {
+        for (net.minecraft.world.item.ItemStack stack : new net.minecraft.world.item.ItemStack[]{player.getMainHandItem(), player.getOffhandItem()}) {
+            if (stack.getItem() instanceof DagonItem || stack.getItem() instanceof MeatHookItem
+                    || stack.getItem() instanceof PsiAmuletItem || stack.getItem() instanceof WitherStaffItem
+                    || stack.getItem() instanceof StaffOfExtinctionItem || stack.getItem() instanceof ArterItem
+                    || stack.getItem() instanceof DuneSabreItem || stack.getItem() instanceof IntelligentBladeItem
+                    || stack.getItem() instanceof SerenadeItem) return true;
+        }
+        return false;
+    }
+
+    @SubscribeEvent
+    public static void onOverlay(RenderGuiOverlayEvent.Post event) {
+        if (!event.getOverlay().id().equals(new net.minecraft.resources.ResourceLocation("minecraft", "hotbar"))) return;
+        Minecraft mc = Minecraft.getInstance();
+        if (mc.player == null) return;
+        boolean holdingSusloItem = holdsSusloItem(mc.player);
+        long now = System.nanoTime();
+        if (!holdingSusloItem && now > showUntilNanos) return;
+        // While a suslo-consuming item is held, keep the meter fully visible and steady.
+        float alpha = holdingSusloItem ? 1.0F : Math.min(1.0F, (now - fadeStartNanos) / 100_000_000.0F);
+        long fadeOutStart = showUntilNanos - 200_000_000L;
+        if (!holdingSusloItem && now > fadeOutStart) alpha *= Math.max(0.0F, (showUntilNanos - now) / 200_000_000.0F);
+        if (alpha <= 0) return;
+        int a = Math.round(alpha * 220.0F);
+        GuiGraphics g = event.getGuiGraphics();
+        int x = event.getWindow().getGuiScaledWidth() / 2 - 91 - 52;
+        int y = event.getWindow().getGuiScaledHeight() - 24;
+        int width = 44, height = 6;
+        boolean red = now < redUntilNanos;
+        int bg = (a << 24) | 0x00101018;
+        int fillRgb = red ? 0xD83040 : 0x0038D8C8;
+        int edgeRgb = red ? 0xFFFF6870 : 0x0098FFF0;
+        int fill = (a << 24) | fillRgb;
+        g.fill(x - 1, y - 1, x + width + 1, y + height + 1, bg);
+        g.fill(x, y, x + width, y + height, (a << 24) | 0x00404048);
+        g.fill(x, y, x + (int)(width * value / SusloManager.MAX_SUSLO), y + height, fill);
+        g.fill(x, y, x + (int)(width * value / SusloManager.MAX_SUSLO), y + 1, (a << 24) | edgeRgb);
+    }
+}

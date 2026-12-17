@@ -1,0 +1,173 @@
+package ru.example.granatomet;
+
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.MobCategory;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.CreativeModeTab;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.network.chat.Component;
+import net.minecraft.world.effect.MobEffect;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.state.BlockBehaviour;
+import net.minecraft.world.level.material.MapColor;
+import net.minecraft.world.item.enchantment.Enchantment;
+import net.minecraft.world.inventory.MenuType;
+import net.minecraftforge.common.extensions.IForgeMenuType;
+import net.minecraftforge.api.distmarker.Dist;
+import net.minecraftforge.common.MinecraftForge;
+import net.minecraftforge.eventbus.api.IEventBus;
+import net.minecraftforge.fml.DistExecutor;
+import net.minecraftforge.fml.common.Mod;
+import net.minecraftforge.fml.javafmlmod.FMLJavaModLoadingContext;
+import net.minecraftforge.registries.DeferredRegister;
+import net.minecraftforge.registries.ForgeRegistries;
+import net.minecraftforge.registries.RegistryObject;
+
+@Mod(GranatometMod.MOD_ID)
+public class GranatometMod {
+    public static final String MOD_ID = "granatomet";
+    public static final DeferredRegister<Block> BLOCKS = DeferredRegister.create(ForgeRegistries.BLOCKS, MOD_ID);
+    public static final DeferredRegister<Item> ITEMS = DeferredRegister.create(ForgeRegistries.ITEMS, MOD_ID);
+    public static final DeferredRegister<EntityType<?>> ENTITIES = DeferredRegister.create(ForgeRegistries.ENTITY_TYPES, MOD_ID);
+    public static final DeferredRegister<MobEffect> EFFECTS = DeferredRegister.create(ForgeRegistries.MOB_EFFECTS, MOD_ID);
+    public static final DeferredRegister<Enchantment> ENCHANTMENTS = DeferredRegister.create(ForgeRegistries.ENCHANTMENTS, MOD_ID);
+    public static final DeferredRegister<MenuType<?>> MENUS = DeferredRegister.create(ForgeRegistries.MENU_TYPES, MOD_ID);
+    public static final DeferredRegister<CreativeModeTab> CREATIVE_TABS = DeferredRegister.create(Registries.CREATIVE_MODE_TAB, MOD_ID);
+
+    public static final RegistryObject<Block> MALACHITE_ORE = BLOCKS.register("malachite_ore",
+            () -> new Block(BlockBehaviour.Properties.of().mapColor(MapColor.STONE).strength(5.0F, 6.0F).requiresCorrectToolForDrops()));
+    public static final RegistryObject<Block> MALACHITE_WORKBENCH = BLOCKS.register("malachite_workbench",
+            () -> new MalachiteWorkbenchBlock(BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_CYAN).strength(4.0F)));
+    public static final RegistryObject<Item> MALACHITE_WORKBENCH_ITEM = ITEMS.register("malachite_workbench",
+            () -> new net.minecraft.world.item.BlockItem(MALACHITE_WORKBENCH.get(), new Item.Properties()));
+    public static final RegistryObject<Item> MALACHITE_ORE_ITEM = ITEMS.register("malachite_ore",
+            () -> new net.minecraft.world.item.BlockItem(MALACHITE_ORE.get(), new Item.Properties()));
+    public static final RegistryObject<Item> RAW_MALACHITE = ITEMS.register("raw_malachite",
+            () -> new Item(new Item.Properties()));
+    public static final RegistryObject<Item> MALACHITE_INGOT = ITEMS.register("malachite_ingot",
+            () -> new Item(new Item.Properties()));
+    public static final RegistryObject<Item> DESERT_STEEL = ITEMS.register("desert_steel",
+            () -> new AncientSteelItem(new Item.Properties()));
+    public static final RegistryObject<Item> DUNE_SABRE = ITEMS.register("dune_sabre",
+            () -> new DuneSabreItem(new Item.Properties()));
+    public static final RegistryObject<Item> INTELLIGENT_BLADE = ITEMS.register("intelligent_blade",
+            () -> new IntelligentBladeItem(new Item.Properties()));
+    public static final RegistryObject<Item> SERENADE = ITEMS.register("serenade",
+            () -> new SerenadeItem(new Item.Properties()));
+    public static final RegistryObject<Item> FINSKIY_ICE = ITEMS.register("finskiy_ice",
+            () -> new FinskiyIceItem(new Item.Properties()));
+    public static final RegistryObject<EntityType<FinskiyBulletEntity>> FINSKIY_BULLET = ENTITIES.register("finskiy_bullet",
+            () -> EntityType.Builder.<FinskiyBulletEntity>of(FinskiyBulletEntity::new, MobCategory.MISC).sized(0.22F, 0.22F).clientTrackingRange(12).updateInterval(1).build("finskiy_bullet"));
+    public static final RegistryObject<Item> MALACHITE_TEMPLATE = ITEMS.register("malachite_upgrade_smithing_template",
+            () -> new Item(new Item.Properties().stacksTo(64)));
+    public static final RegistryObject<Item> ADIDAS_JACKET = ITEMS.register("adidas_jacket", () -> new AdidasJacketItem(false));
+    public static final RegistryObject<Item> ADIDAS_JACKET_MALACHITE = ITEMS.register("adidas_jacket_malachite", () -> new AdidasJacketItem(true));
+    public static final RegistryObject<Item> SUSLO_BREW = ITEMS.register("suslo_brew", () -> new SusloBrewItem(new Item.Properties()));
+    public static final RegistryObject<Item> WARDEN_SOUL = ITEMS.register("warden_soul", () -> new Item(new Item.Properties()));
+    public static final RegistryObject<Item> PSI_AMULET = ITEMS.register("psi_amulet", () -> new PsiAmuletItem(new Item.Properties()));
+    public static final RegistryObject<Item> MEAT_HOOK = ITEMS.register("meat_hook", () -> new MeatHookItem(new Item.Properties().stacksTo(1).durability(375)));
+    public static final RegistryObject<Item> HOOK_CHAIN = ITEMS.register("hook_chain", () -> new Item(new Item.Properties().stacksTo(1)));
+    public static final RegistryObject<EntityType<MeatHookProjectile>> MEAT_HOOK_PROJECTILE = ENTITIES.register("meat_hook_projectile",
+            () -> EntityType.Builder.<MeatHookProjectile>of(MeatHookProjectile::new, MobCategory.MISC).sized(0.50F, 0.50F).clientTrackingRange(10).updateInterval(1).build("meat_hook_projectile"));
+    public static final RegistryObject<EntityType<GnomeBastardEntity>> GNOME_BASTARD = ENTITIES.register("gnome_bastard",
+            () -> EntityType.Builder.of(GnomeBastardEntity::new, MobCategory.MONSTER)
+                    .sized(0.55F, 0.9F).clientTrackingRange(8).updateInterval(2).build("gnome_bastard"));
+    public static final RegistryObject<Item> WITHER_RIB = ITEMS.register("wither_rib", () -> new Item(new Item.Properties()));
+    public static final RegistryObject<Item> WITHER_STAFF = ITEMS.register("wither_staff", () -> new WitherStaffItem(new Item.Properties().stacksTo(1).durability(250)));
+    public static final RegistryObject<Item> SNIFFER_SOUL = ITEMS.register("sniffer_soul", () -> new Item(new Item.Properties()));
+    public static final RegistryObject<Item> STAFF_OF_EXTINCTION = ITEMS.register("staff_of_extinction",
+            () -> new StaffOfExtinctionItem(new Item.Properties()));
+    public static final RegistryObject<Item> ARTER = ITEMS.register("arter", () -> new ArterItem(new Item.Properties()));
+    public static final RegistryObject<EntityType<ArterProjectile>> ARTER_PROJECTILE = ENTITIES.register("arter_projectile",
+            () -> EntityType.Builder.<ArterProjectile>of(ArterProjectile::new, MobCategory.MISC)
+                    .sized(0.18F, 0.18F).clientTrackingRange(8).updateInterval(1).build("arter_projectile"));
+    public static final RegistryObject<EntityType<KotletaEntity>> KOTLETA = ENTITIES.register("kotleta",
+            () -> EntityType.Builder.<KotletaEntity>of(KotletaEntity::new, MobCategory.MISC)
+                    .sized(2.5F, 2.5F).clientTrackingRange(12).updateInterval(1).build("kotleta"));
+    public static final RegistryObject<Item> DAGON_CORE = ITEMS.register("dagon_core", () -> new Item(new Item.Properties()));
+    public static final RegistryObject<Item> DAGON = ITEMS.register("dagon", () -> new DagonItem(new Item.Properties(), 1));
+    public static final RegistryObject<Item> DAGON_II = ITEMS.register("dagon_ii", () -> new DagonItem(new Item.Properties(), 2));
+    public static final RegistryObject<Item> DAGON_III = ITEMS.register("dagon_iii", () -> new DagonItem(new Item.Properties(), 3));
+    public static final RegistryObject<Item> DAGON_IV = ITEMS.register("dagon_iv", () -> new DagonItem(new Item.Properties(), 4));
+    public static final RegistryObject<Item> DAGON_V = ITEMS.register("dagon_v", () -> new DagonItem(new Item.Properties(), 5));
+    public static final RegistryObject<Item> MALACHITE_GRANATOMET = ITEMS.register("malachite_granatomet",
+            () -> new MalachiteGranatometItem(new Item.Properties().stacksTo(1).durability(900)));
+
+    public static final RegistryObject<Item> SNARYAD = ITEMS.register("snaryad",
+            () -> new Item(new Item.Properties().stacksTo(2)));
+    public static final RegistryObject<Item> POUCH = ITEMS.register("pouch",
+            () -> new PouchItem(new Item.Properties().stacksTo(1)));
+    public static final RegistryObject<MenuType<PouchMenu>> POUCH_MENU = MENUS.register("pouch",
+            () -> IForgeMenuType.create(PouchMenu::new));
+    public static final RegistryObject<MenuType<MalachiteWorkbenchMenu>> MALACHITE_WORKBENCH_MENU = MENUS.register("malachite_workbench",
+            () -> IForgeMenuType.create(MalachiteWorkbenchMenu::new));
+    public static final RegistryObject<Item> GRANATOMET = ITEMS.register("granatomet",
+            () -> new GranatometItem(new Item.Properties().stacksTo(1).durability(450)));
+    public static final RegistryObject<EntityType<SnaryadProjectile>> SNARYAD_PROJECTILE = ENTITIES.register("snaryad_projectile",
+            () -> EntityType.Builder.<SnaryadProjectile>of(SnaryadProjectile::new, MobCategory.MISC)
+                    .sized(0.25F, 0.25F).clientTrackingRange(8).updateInterval(10).build("snaryad_projectile"));
+    public static final RegistryObject<MobEffect> PSY_TERROR = EFFECTS.register("psy_terror", PsyTerrorEffect::new);
+    public static final RegistryObject<Enchantment> APEX = ENCHANTMENTS.register("apex", ApexEnchantment::new);
+    public static final RegistryObject<Enchantment> ARCANE = ENCHANTMENTS.register("arcane", ArcaneEnchantment::new);
+    public static final RegistryObject<Enchantment> VTORIACHOK = ENCHANTMENTS.register("vtoriachok", GranatometEnchantment::new);
+    public static final RegistryObject<Enchantment> MEAT_MOUNTAIN = ENCHANTMENTS.register("meat_mountain", MeatMountainEnchantment::new);
+    public static final RegistryObject<Enchantment> SUSLOVAR = ENCHANTMENTS.register("suslovar", SuslovarEnchantment::new);
+
+    public static final RegistryObject<CreativeModeTab> MOD_TAB = CREATIVE_TABS.register("main", () -> CreativeModeTab.builder()
+            .title(Component.translatable("itemGroup.granatomet"))
+            .icon(() -> new ItemStack(MALACHITE_WORKBENCH_ITEM.get()))
+            .displayItems((parameters, output) -> {
+                output.accept(MALACHITE_ORE_ITEM.get());
+                output.accept(MALACHITE_WORKBENCH_ITEM.get());
+                output.accept(RAW_MALACHITE.get());
+                output.accept(MALACHITE_INGOT.get());
+                output.accept(DESERT_STEEL.get());
+                output.accept(DUNE_SABRE.get());
+                output.accept(INTELLIGENT_BLADE.get());
+                output.accept(SERENADE.get());
+                output.accept(FINSKIY_ICE.get());
+                output.accept(MALACHITE_TEMPLATE.get());
+                output.accept(MALACHITE_GRANATOMET.get());
+                output.accept(GRANATOMET.get());
+                output.accept(SNARYAD.get());
+                output.accept(POUCH.get());
+                output.accept(DAGON.get());
+                output.accept(DAGON_II.get());
+                output.accept(DAGON_III.get());
+                output.accept(DAGON_IV.get());
+                output.accept(DAGON_V.get());
+                output.accept(DAGON_CORE.get());
+                output.accept(MEAT_HOOK.get());
+                output.accept(HOOK_CHAIN.get());
+                output.accept(PSI_AMULET.get());
+                output.accept(WARDEN_SOUL.get());
+                output.accept(WITHER_STAFF.get());
+                output.accept(SNIFFER_SOUL.get());
+                output.accept(STAFF_OF_EXTINCTION.get());
+                output.accept(ARTER.get());
+                output.accept(WITHER_RIB.get());
+                output.accept(SUSLO_BREW.get());
+                output.accept(ADIDAS_JACKET.get());
+                output.accept(ADIDAS_JACKET_MALACHITE.get());
+            }).build());
+
+    public GranatometMod() {
+        IEventBus bus = FMLJavaModLoadingContext.get().getModEventBus();
+        BLOCKS.register(bus);
+        ITEMS.register(bus);
+        ENTITIES.register(bus);
+        ENCHANTMENTS.register(bus);
+        EFFECTS.register(bus);
+        MENUS.register(bus);
+        SusloNetwork.register();
+        CREATIVE_TABS.register(bus);
+        bus.addListener(ClientSetup::registerRenderers);
+        bus.addListener(ClientSetup::registerLayerDefinitions);
+        bus.addListener(GnomeBastardRegistration::registerAttributes);
+        bus.addListener(GnomeBastardRegistration::registerSpawnPlacements);
+        bus.addListener(ClientSetup::addPlayerLayers);
+        bus.addListener(ClientSetup::registerScreens);
+        DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> () -> MinecraftForge.EVENT_BUS.register(ClientSetup.class));
+    }
+}
