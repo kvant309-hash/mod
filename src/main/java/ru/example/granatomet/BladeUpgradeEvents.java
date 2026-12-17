@@ -2,6 +2,7 @@ package ru.example.granatomet;
 
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.event.TickEvent;
@@ -41,6 +42,10 @@ public final class BladeUpgradeEvents {
         double px=data.getDouble("MegaDashPrevX"),py=data.getDouble("MegaDashPrevY"),pz=data.getDouble("MegaDashPrevZ");
         net.minecraft.world.phys.AABB previous=new net.minecraft.world.phys.AABB(px-0.3D,py,pz-0.3D,px+0.3D,py+player.getBbHeight(),pz+0.3D);
         net.minecraft.world.phys.AABB swept=player.getBoundingBox().minmax(previous).inflate(0.45D);
+        if (player.level() instanceof net.minecraft.server.level.ServerLevel server) {
+            server.sendParticles(ParticleTypes.BUBBLE, player.getX(), player.getY() + 0.5D,
+                    player.getZ(), 8, 0.18D, 0.18D, 0.18D, 0.02D);
+        }
         for(LivingEntity target:player.level().getEntitiesOfClass(LivingEntity.class,swept,
                 e->e!=player&&e.isAlive()&&(!e.getPersistentData().hasUUID("MegaLastDashOwner")
                         ||!e.getPersistentData().getUUID("MegaLastDashOwner").equals(player.getUUID())
