@@ -29,6 +29,9 @@ public class MalachiteWorkbenchEmiPlugin implements EmiPlugin {
     public void register(EmiRegistry registry) {
         registry.addCategory(CATEGORY);
         registry.addWorkstation(CATEGORY, WORKBENCH);
+        add(registry, "malachite_glove", new String[]{"IMI", "LIL", " L "},
+                Map.of('I', Items.IRON_INGOT, 'M', GranatometMod.MALACHITE_INGOT.get(), 'L', Items.LEATHER),
+                GranatometMod.MALACHITE_GLOVE.get());
         add(registry, "finskiy_ice", new String[]{"S  ", "NMG", " LV"},
                 Map.of('S', Items.NETHER_STAR, 'N', Items.NETHERITE_SCRAP, 'M', GranatometMod.MALACHITE_INGOT.get(), 'G', Items.GLASS_PANE, 'L', Items.LEVER, 'V', GranatometMod.MALACHITE_INGOT.get()), GranatometMod.FINSKIY_ICE.get());
         add(registry, "dagon", new String[]{" NS", " BN", "B  "},
