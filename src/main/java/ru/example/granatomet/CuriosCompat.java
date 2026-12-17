@@ -7,71 +7,55 @@ import java.lang.reflect.Method;
 import java.util.*;
 
 final class CuriosCompat {
-    private CuriosCompat() {}
-    private static Object handler(LivingEntity entity) {
-        try {
-            Class<?> api = Class.forName("top.theillusivec4.curios.api.CuriosApi");
-            Object lazy = api.getMethod("getCuriosInventory", LivingEntity.class).invoke(null, entity);
-            Object optional = lazy.getClass().getMethod("resolve").invoke(lazy);
-            return ((Optional<?>) optional).orElse(null);
-        } catch (Throwable ignored) { return null; }
+    private static final String API="top.theillusivec4.curios.api.CuriosApi";
+    private static final String HANDLER="top.theillusivec4.curios.api.type.inventory.ICuriosItemHandler";
+    private static final String STACKS="top.theillusivec4.curios.api.type.inventory.ICurioStacksHandler";
+    private static final String ITEM_HANDLER="net.minecraftforge.items.IItemHandler";
+    private static final String MODIFIABLE="net.minecraftforge.items.IItemHandlerModifiable";
+    private CuriosCompat(){}
+    private static Object invoke(String type,Object target,String method,Class<?>[] signature,Object... args)throws Exception{
+        return Class.forName(type).getMethod(method,signature).invoke(target,args);
     }
-    static boolean hasItem(LivingEntity entity, String slot, net.minecraft.world.item.Item item) {
-        Object root = handler(entity);
-        if (root == null) return false;
-        try {
-            Object optional = root.getClass().getMethod("getStacksHandler", String.class).invoke(root, slot);
-            Object stacksHandler = ((Optional<?>) optional).orElse(null);
-            if (stacksHandler == null) return false;
-            Object stacks = stacksHandler.getClass().getMethod("getStacks").invoke(stacksHandler);
-            int slots = (int) stacks.getClass().getMethod("getSlots").invoke(stacks);
-            for (int i = 0; i < slots; i++) {
-                ItemStack stack = (ItemStack) stacks.getClass().getMethod("getStackInSlot", int.class).invoke(stacks, i);
-                if (stack.is(item)) return true;
-            }
-        } catch (Throwable ignored) {}
-        return false;
+    private static Object handler(LivingEntity entity){
+        try{
+            Object lazy=Class.forName(API).getMethod("getCuriosInventory",LivingEntity.class).invoke(null,entity);
+            Object optional=invoke("net.minecraftforge.common.util.LazyOptional",lazy,"resolve",new Class<?>[0]);
+            return ((Optional<?>)optional).orElse(null);
+        }catch(Throwable ignored){return null;}
     }
-    static List<CompoundTag> saveAll(LivingEntity entity) {
-        List<CompoundTag> result = new ArrayList<>();
-        Object root = handler(entity);
-        if (root == null) return result;
-        try {
-            Object curios = root.getClass().getMethod("getCurios").invoke(root);
-            if (!(curios instanceof Map<?, ?> map)) return result;
-            for (Map.Entry<?, ?> entry : map.entrySet()) {
-                String identifier = String.valueOf(entry.getKey());
-                Object stacksHandler = entry.getValue();
-                Object stacks = stacksHandler.getClass().getMethod("getStacks").invoke(stacksHandler);
-                int slots = (int) stacks.getClass().getMethod("getSlots").invoke(stacks);
-                for (int i = 0; i < slots; i++) {
-                    ItemStack stack = (ItemStack) stacks.getClass().getMethod("getStackInSlot", int.class).invoke(stacks, i);
-                    if (!stack.isEmpty()) {
-                        CompoundTag tag = new CompoundTag();
-                        tag.putString("Identifier", identifier);
-                        tag.putInt("Slot", i);
-                        tag.put("Stack", stack.save(new CompoundTag()));
-                        result.add(tag);
-                    }
-                }
-            }
-        } catch (Throwable ignored) {}
-        return result;
+    private static Object stacks(Object root,String slot)throws Exception{
+        Object optional=invoke(HANDLER,root,"getStacksHandler",new Class<?>[]{String.class},slot);
+        Object sh=((Optional<?>)optional).orElse(null);
+        return sh==null?null:invoke(STACKS,sh,"getStacks",new Class<?>[0]);
     }
-    static void restore(LivingEntity entity, List<CompoundTag> saved) {
-        Object root = handler(entity);
-        if (root == null) return;
-        for (CompoundTag tag : saved) try {
-            Object optional = root.getClass().getMethod("getStacksHandler", String.class).invoke(root, tag.getString("Identifier"));
-            Object stacksHandler = ((Optional<?>) optional).orElse(null);
-            if (stacksHandler == null) continue;
-            Object stacks = stacksHandler.getClass().getMethod("getStacks").invoke(stacksHandler);
-            int slot = tag.getInt("Slot");
-            int slots = (int) stacks.getClass().getMethod("getSlots").invoke(stacks);
-            if (slot >= 0 && slot < slots) {
-                ItemStack stack = ItemStack.of(tag.getCompound("Stack"));
-                stacks.getClass().getMethod("setStackInSlot", int.class, ItemStack.class).invoke(stacks, slot, stack);
+    static boolean hasItem(LivingEntity entity,String slot,net.minecraft.world.item.Item item){
+        Object root=handler(entity);if(root==null)return false;
+        try{
+            Object inv=stacks(root,slot);if(inv==null)return false;
+            int n=(int)invoke(ITEM_HANDLER,inv,"getSlots",new Class<?>[0]);
+            for(int i=0;i<n;i++){ItemStack s=(ItemStack)invoke(ITEM_HANDLER,inv,"getStackInSlot",new Class<?>[]{int.class},i);if(s.is(item))return true;}
+        }catch(Throwable ignored){}return false;
+    }
+    static List<CompoundTag> saveAll(LivingEntity entity){
+        List<CompoundTag> out=new ArrayList<>();Object root=handler(entity);if(root==null)return out;
+        try{
+            Object curios=invoke(HANDLER,root,"getCurios",new Class<?>[0]);
+            if(!(curios instanceof Map<?,?> map))return out;
+            for(var entry:map.entrySet()){
+                String id=String.valueOf(entry.getKey());Object inv=invoke(STACKS,entry.getValue(),"getStacks",new Class<?>[0]);
+                int n=(int)invoke(ITEM_HANDLER,inv,"getSlots",new Class<?>[0]);
+                for(int i=0;i<n;i++){ItemStack s=(ItemStack)invoke(ITEM_HANDLER,inv,"getStackInSlot",new Class<?>[]{int.class},i);if(!s.isEmpty()){
+                    CompoundTag t=new CompoundTag();t.putString("Identifier",id);t.putInt("Slot",i);t.put("Stack",s.save(new CompoundTag()));out.add(t);
+                }}
             }
-        } catch (Throwable ignored) {}
+        }catch(Throwable ignored){}return out;
+    }
+    static void restore(LivingEntity entity,List<CompoundTag> saved){
+        Object root=handler(entity);if(root==null)return;
+        for(CompoundTag t:saved)try{
+            Object inv=stacks(root,t.getString("Identifier"));if(inv==null)continue;int i=t.getInt("Slot");
+            int n=(int)invoke(ITEM_HANDLER,inv,"getSlots",new Class<?>[0]);
+            if(i>=0&&i<n)invoke(MODIFIABLE,inv,"setStackInSlot",new Class<?>[]{int.class,ItemStack.class},i,ItemStack.of(t.getCompound("Stack")));
+        }catch(Throwable ignored){}
     }
 }
