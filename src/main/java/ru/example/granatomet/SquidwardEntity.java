@@ -67,6 +67,7 @@ public class SquidwardEntity extends WaterAnimal implements GeoEntity {
                 : 0.7F + random.nextFloat() * 0.6F;
         setScaleFactor(scale);
         applyScaleHealth();
+        setHealth(getMaxHealth());
         return data;
     }
 
