@@ -47,6 +47,6 @@ public class MalachiteDecoyEntity extends PathfinderMob {
     @Override public boolean isPushable(){return false;}
     @Override public boolean removeWhenFarAway(double distance){return false;}
     @Override protected void dropAllDeathLoot(net.minecraft.world.damagesource.DamageSource source){}
-    @Override protected void addAdditionalSaveData(CompoundTag tag){super.addAdditionalSaveData(tag);tag.putInt("Life",lifetime);tag.putInt("Wander",wander);tag.putFloat("WanderAngle",wanderAngle);tag.putUUID("Owner",getOwnerUUID());}
-    @Override protected void readAdditionalSaveData(CompoundTag tag){super.readAdditionalSaveData(tag);lifetime=tag.getInt("Life");wander=tag.getInt("Wander");wanderAngle=tag.getFloat("WanderAngle");if(tag.hasUUID("Owner"))entityData.set(OWNER,Optional.of(tag.getUUID("Owner")));}
+    @Override public void addAdditionalSaveData(CompoundTag tag){super.addAdditionalSaveData(tag);tag.putInt("Life",lifetime);tag.putInt("Wander",wander);tag.putFloat("WanderAngle",wanderAngle);tag.putUUID("Owner",getOwnerUUID());}
+    @Override public void readAdditionalSaveData(CompoundTag tag){super.readAdditionalSaveData(tag);lifetime=tag.getInt("Life");wander=tag.getInt("Wander");wanderAngle=tag.getFloat("WanderAngle");if(tag.hasUUID("Owner"))entityData.set(OWNER,Optional.of(tag.getUUID("Owner")));}
 }
