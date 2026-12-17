@@ -86,13 +86,6 @@ public class SquidwardEntity extends WaterAnimal implements GeoEntity {
         if (getHealth() > max || getHealth() <= 0.0F) setHealth((float)max);
     }
 
-    private void refreshForwardHitbox() {
-        // Entity#getBoundingBox is final in 1.20.1. Expand its live box after
-        // vanilla has updated position/collision for this tick.
-        double forwardReach = 1.0D + getScaleFactor();
-        setBoundingBox(super.getBoundingBox().expandTowards(getLookAngle().scale(forwardReach)));
-    }
-
     @Override
     public EntityDimensions getDimensions(Pose pose) {
         return super.getDimensions(pose).scale(getScaleFactor());
@@ -108,7 +101,7 @@ public class SquidwardEntity extends WaterAnimal implements GeoEntity {
     @Override
     public void tick() {
         super.tick();
-        if (level().isClientSide) { refreshForwardHitbox(); return; }
+        if (level().isClientSide) return;
 
         if (dashTicks > 0) {
             dashTicks--;
@@ -128,7 +121,6 @@ public class SquidwardEntity extends WaterAnimal implements GeoEntity {
                 waitTicks = 30 + random.nextInt(50);
                 entityData.set(ANIM, IDLE);
             }
-            refreshForwardHitbox();
             return;
         }
 
