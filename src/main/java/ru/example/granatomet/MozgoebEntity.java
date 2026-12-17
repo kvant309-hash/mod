@@ -9,9 +9,7 @@ import net.minecraft.world.entity.*;
 import net.minecraft.world.entity.animal.WaterAnimal;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
-import net.minecraft.world.entity.ai.goal.LookAtPlayerGoal;
-import net.minecraft.world.entity.ai.goal.RandomLookAroundGoal;
-import net.minecraft.world.entity.ai.goal.RandomSwimmingGoal;
+import net.minecraft.world.entity.MoverType;
 import net.minecraft.world.entity.ai.navigation.WaterBoundPathNavigation;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
@@ -31,10 +29,13 @@ public class MozgoebEntity extends WaterAnimal implements GeoEntity {
     private int chargeTicks, attachedTicks, damageTicks;
     private long nextChargeAt;
     private boolean attached;
+    private Vec3 wanderDirection = new Vec3(0.3D, 0.2D, 0.9D).normalize();
+    private int wanderTicks;
 
     public MozgoebEntity(EntityType<? extends WaterAnimal> type, Level level) {
         super(type, level);
         xpReward = 4;
+        setNoGravity(true);
     }
 
     @Override
@@ -49,9 +50,8 @@ public class MozgoebEntity extends WaterAnimal implements GeoEntity {
 
     @Override
     protected void registerGoals() {
-        goalSelector.addGoal(1, new RandomSwimmingGoal(this, 1.0D, 40));
-        goalSelector.addGoal(2, new LookAtPlayerGoal(this, Player.class, 8.0F));
-        goalSelector.addGoal(3, new RandomLookAroundGoal(this));
+        // Movement is driven by the entity tick in all three axes; vanilla ground
+        // swimming goals otherwise leave this model resting on the riverbed.
     }
 
     @Override
@@ -92,21 +92,27 @@ public class MozgoebEntity extends WaterAnimal implements GeoEntity {
             return;
         }
 
-        setNoAi(false);
-        setNoGravity(false);
+        setNoAi(true);
+        setNoGravity(true);
         if (chargeTicks > 0) {
             setAnim(CHARGE);
-            chargeTicks--;
             if (prey == null || !prey.isAlive()) {
                 chargeTicks = 0;
                 nextChargeAt = level().getGameTime() + 400L;
-                getNavigation().stop();
                 prey = null;
-                setAnim(IDLE);
+                setDeltaMovement(Vec3.ZERO);
+                setAnim(SWIM);
                 return;
             }
-            getLookControl().setLookAt(prey, 30.0F, 30.0F);
-            getNavigation().moveTo(prey, 1.5D);
+            Vec3 target = prey.position().add(0.0D, prey.getBbHeight() * 0.45D, 0.0D);
+            Vec3 direction = target.subtract(position()).normalize();
+            setYRot((float)Math.toDegrees(Math.atan2(-direction.x, direction.z)));
+            setYBodyRot(getYRot());
+            setYHeadRot(getYRot());
+            setXRot((float)-Math.toDegrees(Math.asin(direction.y)));
+            setDeltaMovement(direction.scale(0.15D)); // 3 blocks per second
+            move(MoverType.SELF, getDeltaMovement());
+            chargeTicks--;
             if (distanceToSqr(prey) < 1.65D) {
                 int count = level().getEntitiesOfClass(MozgoebEntity.class, prey.getBoundingBox().inflate(4),
                         e -> e != this && e.attached && e.prey == prey).size();
@@ -115,19 +121,17 @@ public class MozgoebEntity extends WaterAnimal implements GeoEntity {
                     nextChargeAt = level().getGameTime() + 400L;
                     attachedTicks = 120;
                     damageTicks = 0;
-                    getNavigation().stop();
+                    setDeltaMovement(Vec3.ZERO);
                     setAnim(SUCK);
                 } else {
                     prey = null;
                     chargeTicks = 0;
-                    getNavigation().stop();
+                    setAnim(SWIM);
                 }
-            }
-            if (!attached && chargeTicks == 0) {
+            } else if (chargeTicks <= 0) {
                 prey = null;
                 nextChargeAt = level().getGameTime() + 400L;
-                getNavigation().stop();
-                setAnim(IDLE);
+                setAnim(SWIM);
             }
             return;
         }
@@ -141,11 +145,27 @@ public class MozgoebEntity extends WaterAnimal implements GeoEntity {
                 prey = candidate;
                 chargeTicks = 100;
                 setAnim(CHARGE);
-                getNavigation().moveTo(candidate, 1.5D);
                 return;
             }
         }
-        setAnim(getDeltaMovement().lengthSqr() > 0.0004D ? SWIM : IDLE);
+
+        // Continuous, deliberately erratic 3D swimming: change the target vector
+        // every 1-3 seconds, including a vertical component, and keep moving.
+        if (wanderTicks-- <= 0 || horizontalCollision || verticalCollision) {
+            Vec3 next = new Vec3(random.nextDouble() * 2.0D - 1.0D,
+                    random.nextDouble() * 1.4D - 0.7D,
+                    random.nextDouble() * 2.0D - 1.0D);
+            if (next.lengthSqr() < 0.01D) next = new Vec3(0.0D, 0.4D, 1.0D);
+            wanderDirection = next.normalize();
+            wanderTicks = 20 + random.nextInt(41);
+        }
+        setYRot((float)Math.toDegrees(Math.atan2(-wanderDirection.x, wanderDirection.z)));
+        setYBodyRot(getYRot());
+        setYHeadRot(getYRot());
+        setXRot((float)-Math.toDegrees(Math.asin(wanderDirection.y)));
+        setDeltaMovement(wanderDirection.scale(0.075D)); // 1.5 blocks per second
+        move(MoverType.SELF, getDeltaMovement());
+        setAnim(SWIM);
     }
 
     private void damageArmor(Player player) {
