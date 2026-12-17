@@ -67,6 +67,8 @@ public class GranatometMod {
             () -> new RadianceItem(new Item.Properties()));
     public static final RegistryObject<Item> FINSKIY_ICE = ITEMS.register("finskiy_ice",
             () -> new FinskiyIceItem(new Item.Properties()));
+    public static final RegistryObject<Item> FINSKIY_ICE_GUI_ICON = ITEMS.register("finskiy_ice_gui_icon",
+            () -> new Item(new Item.Properties()));
     public static final RegistryObject<EntityType<MalachiteDecoyEntity>> MALACHITE_DECOY = ENTITIES.register("malachite_decoy",
             () -> EntityType.Builder.<MalachiteDecoyEntity>of(MalachiteDecoyEntity::new, MobCategory.MISC).sized(0.6F, 1.8F).clientTrackingRange(12).updateInterval(2).build("malachite_decoy"));
     public static final RegistryObject<EntityType<FinskiyBulletEntity>> FINSKIY_BULLET = ENTITIES.register("finskiy_bullet",
