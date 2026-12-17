@@ -16,21 +16,39 @@ public final class IntelligentBladeHud {
         if(event.getOverlay()!=VanillaGuiOverlay.HOTBAR.type())return;
         Minecraft mc=Minecraft.getInstance();if(mc.player==null)return;
         ItemStack stack=mc.player.getMainHandItem();
-        if(!stack.hasTag()||stack.getTag().getInt("KillHudTicks")<=0)stack=mc.player.getOffhandItem();
+        if(!stack.hasTag()||(stack.getTag().getInt("KillHudTicks")<=0&&stack.getTag().getInt("EvolutionMessageTicks")<=0))
+            stack=mc.player.getOffhandItem();
         if(!stack.hasTag())return;
-        String group=stack.getTag().getString("KillHudGroup");
-        String message;ChatFormatting color;
-        switch(group){
-            case "pureblood"->{message="клинок вспомнил то, чего не должен был";color=ChatFormatting.RED;}
-            case "desert"->{message="клинок вспомнил ограбления караванов";color=ChatFormatting.GOLD;}
-            case "royal"->{message="клинок вспомнил войны королевств";color=ChatFormatting.WHITE;}
-            case "sea"->{message="клинок вспомнил трофеного карася 2.5кг";color=ChatFormatting.BLUE;}
-            case "zombified"->{message="клинок вспомнил восстание нежити";color=ChatFormatting.GREEN;}
-            default->{return;}
+        var tag=stack.getTag();
+        int centerX=event.getWindow().getGuiScaledWidth()/2;
+        int baseY=event.getWindow().getGuiScaledHeight()-58;
+        int row=0;
+        if(tag.getInt("DesertGroupKills")>0)row=drawCount(event,mc,"Пустынная группа: "+tag.getInt("DesertGroupKills")+"/100",ChatFormatting.GOLD,centerX,baseY,row);
+        if(tag.getInt("RoyalGroupKills")>0)row=drawCount(event,mc,"Королевская группа: "+tag.getInt("RoyalGroupKills")+"/100",ChatFormatting.WHITE,centerX,baseY,row);
+        if(tag.getInt("PurebloodGroupKills")>0)row=drawCount(event,mc,"Чистокровная группа: "+tag.getInt("PurebloodGroupKills")+"/100",ChatFormatting.RED,centerX,baseY,row);
+        if(tag.getInt("SeaGroupKills")>0)row=drawCount(event,mc,"Морская группа: "+tag.getInt("SeaGroupKills")+"/100",ChatFormatting.BLUE,centerX,baseY,row);
+        if(tag.getInt("ZombifiedGroupKills")>0)row=drawCount(event,mc,"Группа нежити: "+tag.getInt("ZombifiedGroupKills")+"/100",ChatFormatting.GREEN,centerX,baseY,row);
+        if(tag.getInt("EvolutionMessageTicks")>0){
+            String group=tag.getString("EvolutionMessageGroup");
+            String message;ChatFormatting color;
+            switch(group){
+                case "pureblood"->{message="клинок вспомнил то, чего не должен был";color=ChatFormatting.RED;}
+                case "desert"->{message="клинок вспомнил ограбления караванов";color=ChatFormatting.GOLD;}
+                case "royal"->{message="клинок вспомнил войны королевств";color=ChatFormatting.WHITE;}
+                case "sea"->{message="клинок вспомнил трофеного карася 2.5кг";color=ChatFormatting.BLUE;}
+                case "zombified"->{message="клинок вспомнил восстание нежити";color=ChatFormatting.GREEN;}
+                default->{return;}
+            }
+            Component text=Component.literal(message).withStyle(color);
+            int x=(event.getWindow().getGuiScaledWidth()-mc.font.width(text))/2;
+            int y=event.getWindow().getGuiScaledHeight()-70-row*11;
+            event.getGuiGraphics().drawString(mc.font,text,x,y,0xFFFFFF,true);
         }
-        Component text=Component.literal(message).withStyle(color);
-        int x=(event.getWindow().getGuiScaledWidth()-mc.font.width(text))/2;
-        int y=event.getWindow().getGuiScaledHeight()-68;
-        event.getGuiGraphics().drawString(mc.font,text,x,y,0xFFFFFF,true);
+    }
+    private static int drawCount(RenderGuiOverlayEvent.Post event,Minecraft mc,String value,ChatFormatting color,int centerX,int baseY,int row){
+        Component text=Component.literal(value).withStyle(color);
+        int x=centerX-mc.font.width(text)/2;
+        event.getGuiGraphics().drawString(mc.font,text,x,baseY+row*11,0xFFFFFF,true);
+        return row+1;
     }
 }
