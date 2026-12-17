@@ -3,12 +3,35 @@ package ru.example.granatomet;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraftforge.event.entity.item.ItemTossEvent;
+import net.minecraftforge.event.TickEvent;
+import net.minecraft.world.InteractionHand;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 
 @Mod.EventBusSubscriber(modid = GranatometMod.MOD_ID)
 public final class MeatHookEvents {
     private MeatHookEvents() {}
+
+    @SubscribeEvent
+    public static void lockChainWhileHookIsAway(TickEvent.PlayerTickEvent event) {
+        if(event.phase!=TickEvent.Phase.END||event.player.level().isClientSide)return;
+        Player player=event.player;
+        var hooks=player.level().getEntitiesOfClass(MeatHookProjectile.class,player.getBoundingBox().inflate(128.0D),
+                p->p.isAlive()&&p.isOwnedBy(player));
+        if(hooks.isEmpty())return;
+        InteractionHand launch=hooks.get(0).getLaunchHand();
+        ItemStack slot=player.getItemInHand(launch);
+        if(!slot.is(GranatometMod.HOOK_CHAIN.get())){
+            if(!slot.isEmpty()&&!player.getInventory().add(slot.copy()))player.drop(slot.copy(),false);
+            if(player.containerMenu!=null&&player.containerMenu.getCarried().is(GranatometMod.HOOK_CHAIN.get()))
+                player.containerMenu.setCarried(ItemStack.EMPTY);
+            for(int i=0;i<player.getInventory().items.size();i++)
+                if(player.getInventory().items.get(i).is(GranatometMod.HOOK_CHAIN.get()))player.getInventory().items.set(i,ItemStack.EMPTY);
+            for(int i=0;i<player.getInventory().offhand.size();i++)
+                if(player.getInventory().offhand.get(i).is(GranatometMod.HOOK_CHAIN.get()))player.getInventory().offhand.set(i,ItemStack.EMPTY);
+            player.setItemInHand(launch,new ItemStack(GranatometMod.HOOK_CHAIN.get()));
+        }
+    }
 
     @SubscribeEvent
     public static void onItemToss(ItemTossEvent event) {
