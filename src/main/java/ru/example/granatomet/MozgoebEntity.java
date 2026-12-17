@@ -98,8 +98,10 @@ public class MozgoebEntity extends WaterAnimal implements GeoEntity {
             setAnim(CHARGE);
             chargeTicks--;
             if (prey == null || !prey.isAlive()) {
+                chargeTicks = 0;
                 getNavigation().stop();
                 prey = null;
+                setAnim(IDLE);
                 return;
             }
             getLookControl().setLookAt(prey, 30.0F, 30.0F);
