@@ -131,12 +131,15 @@ public class MeatHookProjectile extends Entity {
     private void restoreHook(Player owner) {
         if (level().isClientSide || originalStack.isEmpty()) return;
         InteractionHand restoreHand = hand;
-        if (owner.getItemInHand(restoreHand).is(GranatometMod.HOOK_CHAIN.get())) {
-            owner.setItemInHand(restoreHand, originalStack.copy());
-        } else if (!owner.getInventory().add(originalStack.copy())) {
-            owner.drop(originalStack.copy(), false);
+        // The chain may be moved to the opposite hand while the hook is away.
+        // Return the hook to its launch hand and preserve the displaced item;
+        // the moved chain remains untouched in the hand selected by the player.
+        ItemStack displaced = owner.getItemInHand(restoreHand);
+        owner.setItemInHand(restoreHand, originalStack.copy());
+        if (!displaced.isEmpty() && !displaced.is(GranatometMod.HOOK_CHAIN.get())) {
+            if (!owner.getInventory().add(displaced.copy())) owner.drop(displaced.copy(), false);
         }
-        originalStack = net.minecraft.world.item.ItemStack.EMPTY;
+        originalStack = ItemStack.EMPTY;
     }
 
     @Override protected void addAdditionalSaveData(CompoundTag tag) {
