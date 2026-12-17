@@ -10,6 +10,7 @@ import net.minecraft.world.entity.animal.WaterAnimal;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.MoverType;
+import net.minecraft.tags.FluidTags;
 import net.minecraft.world.entity.ai.navigation.WaterBoundPathNavigation;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
@@ -59,6 +60,15 @@ public class MozgoebEntity extends WaterAnimal implements GeoEntity {
         super.tick();
         if (level().isClientSide) return;
 
+        // Outside water, stop aquatic steering and let gravity pull the mob down.
+        if (!isInWater()) {
+            setNoGravity(false);
+            setDeltaMovement(getDeltaMovement().multiply(0.8D, 1.0D, 0.8D));
+            setAnim(IDLE);
+            return;
+        }
+        setNoGravity(true);
+
         if (attached) {
             if (prey == null || !prey.isAlive() || attachedTicks <= 0) {
                 detach();
@@ -106,6 +116,11 @@ public class MozgoebEntity extends WaterAnimal implements GeoEntity {
             }
             Vec3 target = prey.position().add(0.0D, prey.getBbHeight() * 0.45D, 0.0D);
             Vec3 direction = target.subtract(position()).normalize();
+            if (direction.y > 0.0D && !hasWaterAbove()) {
+                direction = new Vec3(direction.x, 0.0D, direction.z);
+                if (direction.lengthSqr() < 1.0E-6D) direction = new Vec3(0.0D, 0.0D, 1.0D);
+                direction = direction.normalize();
+            }
             setYRot((float)Math.toDegrees(Math.atan2(-direction.x, direction.z)));
             setYBodyRot(getYRot());
             setYHeadRot(getYRot());
@@ -164,10 +179,20 @@ public class MozgoebEntity extends WaterAnimal implements GeoEntity {
         setYBodyRot(getYRot());
         setYHeadRot(getYRot());
         setXRot((float)-Math.toDegrees(Math.asin(wanderDirection.y)));
-        setDeltaMovement(wanderDirection.scale(0.075D)); // 1.5 blocks per second
+        Vec3 allowedDirection = wanderDirection;
+        if (allowedDirection.y > 0.0D && !hasWaterAbove()) {
+            allowedDirection = new Vec3(allowedDirection.x, 0.0D, allowedDirection.z);
+            if (allowedDirection.lengthSqr() < 1.0E-6D) allowedDirection = new Vec3(0.0D, 0.0D, 1.0D);
+            allowedDirection = allowedDirection.normalize();
+        }
+        setDeltaMovement(allowedDirection.scale(0.075D)); // 1.5 blocks per second
         move(MoverType.SELF, getDeltaMovement());
         setDeltaMovement(Vec3.ZERO); // manual movement is applied once per tick
         setAnim(SWIM);
+    }
+
+    private boolean hasWaterAbove() {
+        return level().getFluidState(blockPosition().above()).is(FluidTags.WATER);
     }
 
     private void damageArmor(Player player) {
