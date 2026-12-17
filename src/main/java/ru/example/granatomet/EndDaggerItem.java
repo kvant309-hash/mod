@@ -39,7 +39,7 @@ public class EndDaggerItem extends SwordItem implements SusloEnchantedItem, Cool
                 e->e!=player&&e.isAlive()&&(e instanceof Player||e instanceof net.minecraft.world.entity.Mob))
                 .stream().filter(e->e.getBoundingBox().inflate(.25).clip(start,end).isPresent()&&start.distanceTo(e.position())<=max)
                 .min(Comparator.comparingDouble(e->start.distanceToSqr(e.position()))).orElse(null);
-        if(target!=null){Vec3 behind=target.position().subtract(target.getLookAngle().multiply(1.35));
+        if(target!=null){Vec3 facing=target.getLookAngle();Vec3 behind=target.position().subtract(new Vec3(facing.x,0,facing.z).normalize().scale(1.35));
             if(level.noCollision(player,player.getBoundingBox().move(behind.subtract(player.position()))))player.teleportTo(behind.x,behind.y,behind.z);}
         CooldownToggle.addCooldown(player,this,SusloManager.getApexCooldownTicks(200,stack));
         return InteractionResultHolder.sidedSuccess(stack,false);
