@@ -25,23 +25,28 @@ public final class IntelligentBladeEvents {
         if (isDesertMob(path)) {
             int kills = tag.getInt("DesertGroupKills") + 1;
             tag.putInt("DesertGroupKills", kills);
-            if (kills == 100) { tag.putString("KillHudGroup", "desert"); tag.putInt("KillHudTicks", 100); transform(player, held, offhand, GranatometMod.DUNE_SABRE.get()); }
+            tag.putString("KillHudGroup", "desert"); tag.putInt("KillHudTicks", 100);
+            if (kills == 100) { tag.putString("EvolutionMessageGroup", "desert"); tag.putInt("EvolutionMessageTicks", 100); transform(player, held, offhand, GranatometMod.DUNE_SABRE.get()); }
         } else if (isRoyalMob(path)) {
             int kills = tag.getInt("RoyalGroupKills") + 1;
             tag.putInt("RoyalGroupKills", kills);
-            if (kills == 100) { tag.putString("KillHudGroup", "royal"); tag.putInt("KillHudTicks", 100); transform(player, held, offhand, GranatometMod.SERENADE.get()); }
+            tag.putString("KillHudGroup", "royal"); tag.putInt("KillHudTicks", 100);
+            if (kills == 100) { tag.putString("EvolutionMessageGroup", "royal"); tag.putInt("EvolutionMessageTicks", 100); transform(player, held, offhand, GranatometMod.SERENADE.get()); }
         } else if (isPurebloodMob(path)) {
             int kills = tag.getInt("PurebloodGroupKills") + 1;
             tag.putInt("PurebloodGroupKills", kills);
-            if (kills == 100) { tag.putString("KillHudGroup", "pureblood"); tag.putInt("KillHudTicks", 100); transform(player, held, offhand, GranatometMod.ARTER.get()); }
+            tag.putString("KillHudGroup", "pureblood"); tag.putInt("KillHudTicks", 100);
+            if (kills == 100) { tag.putString("EvolutionMessageGroup", "pureblood"); tag.putInt("EvolutionMessageTicks", 100); transform(player, held, offhand, GranatometMod.ARTER.get()); }
         } else if (isSeaMob(path)) {
             int kills = tag.getInt("SeaGroupKills") + 1;
             tag.putInt("SeaGroupKills", kills);
-            if (kills == 100) { tag.putString("KillHudGroup", "sea"); tag.putInt("KillHudTicks", 100); transform(player, held, offhand, GranatometMod.MEGAGANDON.get()); }
+            tag.putString("KillHudGroup", "sea"); tag.putInt("KillHudTicks", 100);
+            if (kills == 100) { tag.putString("EvolutionMessageGroup", "sea"); tag.putInt("EvolutionMessageTicks", 100); transform(player, held, offhand, GranatometMod.MEGAGANDON.get()); }
         } else if (isZombifiedMob(path)) {
             int kills = tag.getInt("ZombifiedGroupKills") + 1;
             tag.putInt("ZombifiedGroupKills", kills);
-            if (kills == 100) { tag.putString("KillHudGroup", "zombified"); tag.putInt("KillHudTicks", 100); transform(player, held, offhand, GranatometMod.RADIANCE.get()); }
+            tag.putString("KillHudGroup", "zombified"); tag.putInt("KillHudTicks", 100);
+            if (kills == 100) { tag.putString("EvolutionMessageGroup", "zombified"); tag.putInt("EvolutionMessageTicks", 100); transform(player, held, offhand, GranatometMod.RADIANCE.get()); }
         }
     }
 
@@ -50,11 +55,14 @@ public final class IntelligentBladeEvents {
     public static void onPlayerTick(TickEvent.PlayerTickEvent event) {
         if (event.phase != TickEvent.Phase.END || event.player.level().isClientSide) return;
         ItemStack held = event.player.getMainHandItem();
-        if (!held.hasTag() || held.getTag() == null || held.getTag().getInt("KillHudTicks") <= 0) held = event.player.getOffhandItem();
+        if (!held.hasTag() || held.getTag() == null || (held.getTag().getInt("KillHudTicks") <= 0 && held.getTag().getInt("EvolutionMessageTicks") <= 0)) held = event.player.getOffhandItem();
         if (!held.hasTag()) return;
         CompoundTag tag = held.getTag();
         int ticks = tag.getInt("KillHudTicks");
-        if (ticks > 0) { tag.putInt("KillHudTicks", ticks - 1); event.player.getInventory().setChanged(); }
+        int messageTicks = tag.getInt("EvolutionMessageTicks");
+        if (ticks > 0) tag.putInt("KillHudTicks", ticks - 1);
+        if (messageTicks > 0) tag.putInt("EvolutionMessageTicks", messageTicks - 1);
+        if (ticks > 0 || messageTicks > 0) event.player.getInventory().setChanged();
     }
     private static boolean isDesertMob(String path) {
         return path.equals("cadavr") || path.equals("cadaver") || path.equals("rabbit") || path.equals("skeleton") || path.equals("creeper");
