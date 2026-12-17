@@ -65,7 +65,6 @@ public class MalachiteGloveItem extends Item implements SusloEnchantedItem, Cool
         GameProfile profile = new GameProfile(id, owner.getGameProfile().getName());
         profile.getProperties().putAll(owner.getGameProfile().getProperties());
         ServerPlayer copy = FakePlayerFactory.get(server, profile);
-        if (copy.isAddedToLevel()) copy = FakePlayerFactory.get(server, new GameProfile(UUID.randomUUID(), owner.getGameProfile().getName()));
         copy.setPos(owner.getX(), owner.getY(), owner.getZ());
         copy.setYRot(owner.getYRot());
         copy.setXRot(owner.getXRot());
