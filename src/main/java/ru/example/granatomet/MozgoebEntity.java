@@ -107,9 +107,11 @@ public class MozgoebEntity extends WaterAnimal implements GeoEntity {
                     chargeTicks = 0;
                     getNavigation().stop();
                 }
-            } else if (chargeTicks == 0) {
+            }
+            if (!attached && chargeTicks == 0) {
                 prey = null;
                 getNavigation().stop();
+                setAnim(IDLE);
             }
             return;
         }
@@ -153,6 +155,8 @@ public class MozgoebEntity extends WaterAnimal implements GeoEntity {
     }
 
     public int getAnimState() { return entityData.get(ANIM); }
+    public boolean isAttachedToPlayer() { return attached && prey != null && prey.isAlive(); }
+    public Player getAttachedPlayer() { return isAttachedToPlayer() ? prey : null; }
 
     @Override
     protected void defineSynchedData() {
