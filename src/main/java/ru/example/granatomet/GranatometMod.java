@@ -65,6 +65,8 @@ public class GranatometMod {
             () -> new RadianceItem(new Item.Properties()));
     public static final RegistryObject<Item> FINSKIY_ICE = ITEMS.register("finskiy_ice",
             () -> new FinskiyIceItem(new Item.Properties()));
+    public static final RegistryObject<EntityType<MalachiteDecoyEntity>> MALACHITE_DECOY = ENTITIES.register("malachite_decoy",
+            () -> EntityType.Builder.<MalachiteDecoyEntity>of(MalachiteDecoyEntity::new, MobCategory.MISC).sized(0.6F, 1.8F).clientTrackingRange(12).updateInterval(2).build("malachite_decoy"));
     public static final RegistryObject<EntityType<FinskiyBulletEntity>> FINSKIY_BULLET = ENTITIES.register("finskiy_bullet",
             () -> EntityType.Builder.<FinskiyBulletEntity>of(FinskiyBulletEntity::new, MobCategory.MISC).sized(0.22F, 0.22F).clientTrackingRange(12).updateInterval(1).build("finskiy_bullet"));
     public static final RegistryObject<Item> MALACHITE_TEMPLATE = ITEMS.register("malachite_upgrade_smithing_template",
@@ -186,6 +188,7 @@ public class GranatometMod {
         bus.addListener(ClientSetup::registerLayerDefinitions);
         bus.addListener(GnomeBastardRegistration::registerAttributes);
         bus.addListener(AquaticMobRegistration::registerAttributes);
+        bus.addListener(MalachiteDecoyEntity::registerAttributes);
         bus.addListener(AquaticMobRegistration::registerSpawnPlacements);
         bus.addListener(GnomeBastardRegistration::registerSpawnPlacements);
         bus.addListener(ClientSetup::addPlayerLayers);
