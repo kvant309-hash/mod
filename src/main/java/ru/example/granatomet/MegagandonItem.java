@@ -28,6 +28,9 @@ public class MegagandonItem extends SwordItem implements SusloEnchantedItem, Coo
             Vec3 motion=player.getLookAngle().normalize().scale(1.7D);
             player.setDeltaMovement(motion);player.hasImpulse=true;player.hurtMarked=true;player.fallDistance=0;
             player.getPersistentData().putLong("MegaDashUntil",level.getGameTime()+8L);
+            player.getPersistentData().putDouble("MegaDashPrevX",player.getX());
+            player.getPersistentData().putDouble("MegaDashPrevY",player.getY());
+            player.getPersistentData().putDouble("MegaDashPrevZ",player.getZ());
             int id=player.getPersistentData().getInt("MegaDashId")+1;
             player.getPersistentData().putInt("MegaDashId",id);
             CooldownToggle.addCooldown(player,this,SusloManager.getApexCooldownTicks(20,stack));
