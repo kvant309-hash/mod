@@ -86,12 +86,11 @@ public class SquidwardEntity extends WaterAnimal implements GeoEntity {
         if (getHealth() > max || getHealth() <= 0.0F) setHealth((float)max);
     }
 
-    @Override
-    public net.minecraft.world.phys.AABB getBoundingBox() {
-        net.minecraft.world.phys.AABB box = super.getBoundingBox();
-        // The large Kraken's attack/collision volume reaches forward from its eyes.
+    private void refreshForwardHitbox() {
+        // Entity#getBoundingBox is final in 1.20.1. Expand its live box after
+        // vanilla has updated position/collision for this tick.
         double forwardReach = 1.0D + getScaleFactor();
-        return box.expandTowards(getLookAngle().scale(forwardReach));
+        setBoundingBox(super.getBoundingBox().expandTowards(getLookAngle().scale(forwardReach)));
     }
 
     @Override
@@ -109,7 +108,7 @@ public class SquidwardEntity extends WaterAnimal implements GeoEntity {
     @Override
     public void tick() {
         super.tick();
-        if (level().isClientSide) return;
+        if (level().isClientSide) { refreshForwardHitbox(); return; }
 
         if (dashTicks > 0) {
             dashTicks--;
@@ -129,6 +128,7 @@ public class SquidwardEntity extends WaterAnimal implements GeoEntity {
                 waitTicks = 30 + random.nextInt(50);
                 entityData.set(ANIM, IDLE);
             }
+            refreshForwardHitbox();
             return;
         }
 
@@ -137,6 +137,7 @@ public class SquidwardEntity extends WaterAnimal implements GeoEntity {
             waitTicks--;
             entityData.set(ANIM, IDLE);
             setDeltaMovement(getDeltaMovement().scale(0.75D));
+            refreshForwardHitbox();
             return;
         }
 
@@ -148,6 +149,7 @@ public class SquidwardEntity extends WaterAnimal implements GeoEntity {
                 dashTicks = 4;
                 hasImpulse = true;
             }
+            refreshForwardHitbox();
             return;
         }
 
@@ -164,6 +166,7 @@ public class SquidwardEntity extends WaterAnimal implements GeoEntity {
         setYHeadRot(yaw);
         setXRot(pitch);
         dashDirection = Vec3.directionFromRotation(pitch, yaw).normalize();
+        refreshForwardHitbox();
     }
 
     @Override
