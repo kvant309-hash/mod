@@ -10,6 +10,7 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.*;
+import net.minecraft.world.entity.animal.WaterAnimal;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.goal.LookAtPlayerGoal;
@@ -26,7 +27,7 @@ import software.bernie.geckolib.core.animatable.instance.AnimatableInstanceCache
 import software.bernie.geckolib.core.animation.*;
 import software.bernie.geckolib.util.GeckoLibUtil;
 
-public class MozgoebEntity extends PathfinderMob implements GeoEntity {
+public class MozgoebEntity extends WaterAnimal implements GeoEntity {
     private static final EntityDataAccessor<Integer> ANIM = SynchedEntityData.defineId(MozgoebEntity.class, EntityDataSerializers.INT);
     private static final int IDLE=0, SWIM=1, CHARGE=2, SUCK=3;
     private final AnimatableInstanceCache cache = GeckoLibUtil.createInstanceCache(this);
@@ -34,7 +35,7 @@ public class MozgoebEntity extends PathfinderMob implements GeoEntity {
     private int chargeTicks, attachedTicks, damageTicks;
     private boolean attached;
 
-    public MozgoebEntity(EntityType<? extends PathfinderMob> type, Level level) { super(type, level); xpReward=4; }
+    public MozgoebEntity(EntityType<? extends WaterAnimal> type, Level level) { super(type, level); xpReward=4; }
     @Override protected net.minecraft.world.entity.ai.navigation.PathNavigation createNavigation(Level level) { return new WaterBoundPathNavigation(this, level); }
     public static AttributeSupplier.Builder createAttributes() {
         return Mob.createMobAttributes().add(Attributes.MAX_HEALTH,6.0D).add(Attributes.MOVEMENT_SPEED,0.22D)
