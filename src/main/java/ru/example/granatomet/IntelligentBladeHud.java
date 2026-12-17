@@ -23,11 +23,11 @@ public final class IntelligentBladeHud {
         int centerX=event.getWindow().getGuiScaledWidth()/2;
         int baseY=event.getWindow().getGuiScaledHeight()-58;
         int row=0;
-        if(tag.getInt("DesertGroupKills")>0)row=drawCount(event,mc,"Пустынная группа: "+tag.getInt("DesertGroupKills")+"/100",ChatFormatting.GOLD,centerX,baseY,row);
-        if(tag.getInt("RoyalGroupKills")>0)row=drawCount(event,mc,"Королевская группа: "+tag.getInt("RoyalGroupKills")+"/100",ChatFormatting.WHITE,centerX,baseY,row);
-        if(tag.getInt("PurebloodGroupKills")>0)row=drawCount(event,mc,"Чистокровная группа: "+tag.getInt("PurebloodGroupKills")+"/100",ChatFormatting.RED,centerX,baseY,row);
-        if(tag.getInt("SeaGroupKills")>0)row=drawCount(event,mc,"Морская группа: "+tag.getInt("SeaGroupKills")+"/100",ChatFormatting.BLUE,centerX,baseY,row);
-        if(tag.getInt("ZombifiedGroupKills")>0)row=drawCount(event,mc,"Группа нежити: "+tag.getInt("ZombifiedGroupKills")+"/100",ChatFormatting.GREEN,centerX,baseY,row);
+        if(tag.getInt("DesertGroupKills")>0)row=drawCount(event,mc,tag.getInt("DesertGroupKills")+"/100",ChatFormatting.GOLD,centerX,baseY,row);
+        if(tag.getInt("RoyalGroupKills")>0)row=drawCount(event,mc,tag.getInt("RoyalGroupKills")+"/100",ChatFormatting.WHITE,centerX,baseY,row);
+        if(tag.getInt("PurebloodGroupKills")>0)row=drawCount(event,mc,tag.getInt("PurebloodGroupKills")+"/100",ChatFormatting.RED,centerX,baseY,row);
+        if(tag.getInt("SeaGroupKills")>0)row=drawCount(event,mc,tag.getInt("SeaGroupKills")+"/100",ChatFormatting.BLUE,centerX,baseY,row);
+        if(tag.getInt("ZombifiedGroupKills")>0)row=drawCount(event,mc,tag.getInt("ZombifiedGroupKills")+"/100",ChatFormatting.GREEN,centerX,baseY,row);
         if(tag.getInt("EvolutionMessageTicks")>0){
             String group=tag.getString("EvolutionMessageGroup");
             String message;ChatFormatting color;
