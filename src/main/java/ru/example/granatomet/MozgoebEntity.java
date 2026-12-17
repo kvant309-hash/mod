@@ -66,11 +66,20 @@ public class MozgoebEntity extends WaterAnimal implements GeoEntity {
             }
             setNoAi(true);
             setNoGravity(true);
-            setPos(prey.getX(), prey.getY() + prey.getBbHeight() * 0.72D, prey.getZ());
+            // The authored "prisos" bone is the attachment anchor on the Mozgoeb
+            // model (pivot [-7, 3.5, -0.5] in Blockbench pixels). Position the
+            // entity so that this bone, rather than the entity origin, sits on
+            // the player's upper torso. Rotate the offset with the player's view.
             setYRot(prey.getYRot());
             setYBodyRot(prey.getYRot());
             setYHeadRot(prey.getYRot());
             setXRot(prey.getXRot());
+            Vec3 anchorOffset = new Vec3(7.0D / 16.0D, 3.5D / 16.0D, -0.5D / 16.0D)
+                    .yRot((float)-Math.toRadians(prey.getYRot()))
+                    .xRot((float)Math.toRadians(prey.getXRot()));
+            Vec3 targetAnchor = new Vec3(prey.getX(), prey.getY() + prey.getBbHeight() * 0.72D, prey.getZ());
+            Vec3 entityOrigin = targetAnchor.subtract(anchorOffset);
+            setPos(entityOrigin.x, entityOrigin.y, entityOrigin.z);
             setDeltaMovement(Vec3.ZERO);
             if (++damageTicks >= 20) {
                 damageTicks = 0;
