@@ -30,6 +30,10 @@ public class IntelligentBladeEmiPlugin implements EmiPlugin {
                 GranatometMod.SERENADE.get(), "100 убийств: разбойники и их союзники"));
         registry.addRecipe(new TransformationRecipe("pureblood", Items.VILLAGER_SPAWN_EGG, Items.IRON_GOLEM_SPAWN_EGG,
                 GranatometMod.ARTER.get(), "100 убийств: жители, железные големы, игроки"));
+        registry.addRecipe(new TransformationRecipe("sea", Items.GUARDIAN_SPAWN_EGG, Items.DROWNED_SPAWN_EGG,
+                GranatometMod.MEGAGANDON.get(), "100 убийств: морская группа"));
+        registry.addRecipe(new TransformationRecipe("zombified", Items.ZOMBIE_SPAWN_EGG, Items.ZOGLIN_SPAWN_EGG,
+                GranatometMod.RADIANCE.get(), "100 убийств: группа нежити"));
     }
 
     private static final class TransformationRecipe implements EmiRecipe {
