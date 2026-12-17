@@ -90,6 +90,9 @@ public class MalachiteWorkbenchMenu extends AbstractContainerMenu implements Con
 
 
     private ItemStack findWorkbenchRecipe() {
+        if (matches(new String[]{"IMI", "LIL", " L "}, Map.of(
+                'I', Ingredient.of(Items.IRON_INGOT), 'M', Ingredient.of(GranatometMod.MALACHITE_INGOT.get()),
+                'L', Ingredient.of(Items.LEATHER)))) return new ItemStack(GranatometMod.MALACHITE_GLOVE.get());
         if (matches(new String[]{"S  ", "NMG", " LV"}, Map.of(
                 'S', Ingredient.of(Items.NETHER_STAR), 'N', Ingredient.of(Items.NETHERITE_SCRAP),
                 'M', Ingredient.of(GranatometMod.MALACHITE_INGOT.get()), 'G', Ingredient.of(Items.GLASS_PANE),
@@ -150,7 +153,7 @@ public class MalachiteWorkbenchMenu extends AbstractContainerMenu implements Con
         return stack.is(GranatometMod.DAGON.get()) || stack.is(GranatometMod.MEAT_HOOK.get())
                 || stack.is(GranatometMod.DAGON_CORE.get()) || stack.is(GranatometMod.PSI_AMULET.get())
                 || stack.is(GranatometMod.WITHER_STAFF.get()) || stack.is(GranatometMod.STAFF_OF_EXTINCTION.get())
-                || stack.is(GranatometMod.INTELLIGENT_BLADE.get()) || stack.is(GranatometMod.FINSKIY_ICE.get());
+                || stack.is(GranatometMod.INTELLIGENT_BLADE.get()) || stack.is(GranatometMod.FINSKIY_ICE.get()) || stack.is(GranatometMod.MALACHITE_GLOVE.get());
     }
 
     public int getGaz() {
