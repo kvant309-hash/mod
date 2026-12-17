@@ -66,6 +66,7 @@ public class SquidwardEntity extends WaterAnimal implements GeoEntity {
                 ? (random.nextFloat() < 0.0001F ? 3.0F : 1.0F + random.nextFloat())
                 : 0.7F + random.nextFloat() * 0.6F;
         setScaleFactor(scale);
+        applyScaleHealth();
         return data;
     }
 
@@ -75,6 +76,22 @@ public class SquidwardEntity extends WaterAnimal implements GeoEntity {
     }
 
     public float getScaleFactor() { return entityData.get(SCALE); }
+
+    private void applyScaleHealth() {
+        var health = getAttribute(Attributes.MAX_HEALTH);
+        if (health == null) return;
+        double max = 10.0D + 20.0D * getScaleFactor();
+        health.setBaseValue(max);
+        if (getHealth() > max || getHealth() <= 0.0F) setHealth((float)max);
+    }
+
+    @Override
+    public net.minecraft.world.phys.AABB getBoundingBox() {
+        net.minecraft.world.phys.AABB box = super.getBoundingBox();
+        // The large Kraken's attack/collision volume reaches forward from its eyes.
+        double forwardReach = 1.0D + getScaleFactor();
+        return box.expandTowards(getLookAngle().scale(forwardReach));
+    }
 
     @Override
     public EntityDimensions getDimensions(Pose pose) {
@@ -181,6 +198,7 @@ public class SquidwardEntity extends WaterAnimal implements GeoEntity {
     public void readAdditionalSaveData(CompoundTag tag) {
         super.readAdditionalSaveData(tag);
         setScaleFactor(tag.contains("ScaleFactor") ? tag.getFloat("ScaleFactor") : 1.0F);
+        applyScaleHealth();
         waitTicks = tag.getInt("WaitTicks");
         swimTicks = tag.getInt("SwimTicks");
         fleeTicks = tag.getInt("FleeTicks");
