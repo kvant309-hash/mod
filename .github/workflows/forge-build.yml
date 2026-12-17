@@ -4,6 +4,9 @@ on:
   push:
     branches:
       - feature/aquatic-mobs-blade-upgrades
+  pull_request:
+    branches:
+      - main
   workflow_dispatch:
 
 jobs:
