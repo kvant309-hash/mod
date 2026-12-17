@@ -22,7 +22,7 @@ public final class BladeUpgradeEvents {
         AABB area=primary.getBoundingBox().inflate(5.0D);
         attacker.getPersistentData().putBoolean("MegaConeProcessing",true);
         try{
-            for(LivingEntity other:attacker.level().getEntitiesOfClass(LivingEntity.class,area,e->e!=attacker&&e!=primary&&e.isAlive()&&!e.isAlliedTo(attacker))){
+            for(LivingEntity other:attacker.level().getEntitiesOfClass(LivingEntity.class,area,e->e!=attacker&&e!=primary&&e.isAlive())){
                 Vec3 delta=other.position().subtract(primary.position());double dist=delta.length();
                 if(dist<=5.0D&&dist>0.01D&&delta.normalize().dot(direction)>=0.8660254D){
                     other.invulnerableTime=0;
@@ -36,14 +36,21 @@ public final class BladeUpgradeEvents {
         if(event.phase!=TickEvent.Phase.END||event.player.level().isClientSide)return;
         Player player=event.player;long until=player.getPersistentData().getLong("MegaDashUntil");
         if(until<=player.level().getGameTime()||!(player.getMainHandItem().getItem() instanceof MegagandonItem))return;
-        int id=player.getPersistentData().getInt("MegaDashId");
-        for(LivingEntity target:player.level().getEntitiesOfClass(LivingEntity.class,player.getBoundingBox().inflate(0.8D),
-                e->e!=player&&e.isAlive()&&!e.isAlliedTo(player)&&e.getPersistentData().getInt("MegaLastDashId")!=id)){
+        var data=player.getPersistentData();
+        int id=data.getInt("MegaDashId");
+        double px=data.getDouble("MegaDashPrevX"),py=data.getDouble("MegaDashPrevY"),pz=data.getDouble("MegaDashPrevZ");
+        net.minecraft.world.phys.AABB previous=new net.minecraft.world.phys.AABB(px-0.3D,py,pz-0.3D,px+0.3D,py+player.getBbHeight(),pz+0.3D);
+        net.minecraft.world.phys.AABB swept=player.getBoundingBox().minmax(previous).inflate(0.45D);
+        for(LivingEntity target:player.level().getEntitiesOfClass(LivingEntity.class,swept,
+                e->e!=player&&e.isAlive()&&e.getPersistentData().getInt("MegaLastDashId")!=id)){
             target.getPersistentData().putInt("MegaLastDashId",id);target.invulnerableTime=0;
-            player.getPersistentData().putBoolean("MegaConeProcessing",true);
+            data.putBoolean("MegaConeProcessing",true);
             try { target.hurt(player.damageSources().playerAttack(player),
                     (float)player.getAttributeValue(net.minecraft.world.entity.ai.attributes.Attributes.ATTACK_DAMAGE)); }
-            finally { player.getPersistentData().remove("MegaConeProcessing"); }
+            finally { data.remove("MegaConeProcessing"); }
         }
+        data.putDouble("MegaDashPrevX",player.getX());
+        data.putDouble("MegaDashPrevY",player.getY());
+        data.putDouble("MegaDashPrevZ",player.getZ());
     }
 }
