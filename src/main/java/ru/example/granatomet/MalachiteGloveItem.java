@@ -79,6 +79,7 @@ public class MalachiteGloveItem extends Item implements SusloEnchantedItem, Cool
         copy.getPersistentData().putUUID(OWNER, owner.getUUID());
         copy.getPersistentData().putLong(EXPIRES, level.getGameTime() + 160L);
         copy.getPersistentData().putInt(WANDER, 0);
+        copy.getPersistentData().put("GloveStack", stack.save(new net.minecraft.nbt.CompoundTag()));
         server.addFreshEntity(copy);
         return InteractionResultHolder.sidedSuccess(stack, false);
     }
@@ -92,8 +93,11 @@ public class MalachiteGloveItem extends Item implements SusloEnchantedItem, Cool
     private static void removeDecoy(ServerLevel level, ServerPlayer decoy, ServerPlayer owner, boolean cooldown) {
         spawnSmoke(level, decoy);
         decoy.discard();
-        if (cooldown && owner != null && owner.isAlive())
-            CooldownToggle.addCooldown(owner, GranatometMod.MALACHITE_GLOVE.get(), SusloManager.getApexCooldownTicks(200, owner.getMainHandItem().is(GranatometMod.MALACHITE_GLOVE.get()) ? owner.getMainHandItem() : owner.getOffhandItem()));
+        if (cooldown && owner != null && owner.isAlive()) {
+            ItemStack glove = ItemStack.of(decoy.getPersistentData().getCompound("GloveStack"));
+            CooldownToggle.addCooldown(owner, GranatometMod.MALACHITE_GLOVE.get(),
+                    SusloManager.getApexCooldownTicks(200, glove));
+        }
     }
 
     private static void spawnSmoke(ServerLevel level, ServerPlayer decoy) {
