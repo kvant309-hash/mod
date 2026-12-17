@@ -100,6 +100,9 @@ public final class LenientDeathEvents {
         }
         CuriosCompat.restore(newPlayer, curios);
         int xp = (int)Math.floor(save.getInt("XpTotal") * 0.30D);
+        newPlayer.experienceLevel = 0;
+        newPlayer.experienceProgress = 0.0F;
+        newPlayer.totalExperience = 0;
         newPlayer.giveExperiencePoints(xp);
         oldPlayer.getPersistentData().remove(SAVE_KEY);
     }
