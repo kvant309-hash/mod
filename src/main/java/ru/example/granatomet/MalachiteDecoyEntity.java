@@ -17,6 +17,7 @@ import java.util.UUID;
 public class MalachiteDecoyEntity extends PathfinderMob {
     private static final EntityDataAccessor<Optional<UUID>> OWNER = SynchedEntityData.defineId(MalachiteDecoyEntity.class, EntityDataSerializers.OPTIONAL_UUID);
     private int lifetime=160, wander=0;
+    private float wanderAngle=0.0F;
     public MalachiteDecoyEntity(EntityType<? extends PathfinderMob> type, Level level){super(type,level);setNoAi(true);setPersistenceRequired();}
     public static AttributeSupplier.Builder createAttributes(){return Mob.createMobAttributes().add(Attributes.MAX_HEALTH,20.0D).add(Attributes.MOVEMENT_SPEED,0.25D);}
     public static void registerAttributes(net.minecraftforge.event.entity.EntityAttributeCreationEvent event){event.put(GranatometMod.MALACHITE_DECOY.get(),createAttributes().build());}
@@ -31,13 +32,11 @@ public class MalachiteDecoyEntity extends PathfinderMob {
         if(owner==null||!owner.isAlive()){removeCopy();return;}
         setShiftKeyDown(owner.isCrouching());setSprinting(owner.isSprinting());setSwimming(owner.isSwimming());
         for(Mob mob:level().getEntitiesOfClass(Mob.class,getBoundingBox().inflate(40.0D)))if(mob.getTarget()==owner)mob.setTarget(this);
-        if(++wander%9==0){
-            double angle=random.nextDouble()*Math.PI*2.0D;
-            setDeltaMovement(Math.cos(angle)*0.22D,getDeltaMovement().y,Math.sin(angle)*0.22D);
-            setYRot((float)Math.toDegrees(-angle));
-            if(onGround()&&random.nextFloat()<0.5F)setDeltaMovement(getDeltaMovement().x,0.42D,getDeltaMovement().z);
-            hasImpulse=true;
-        }
+        if(++wander%8==0)wanderAngle=random.nextFloat()*(float)(Math.PI*2.0D);
+        setDeltaMovement(Math.cos(wanderAngle)*0.16D,getDeltaMovement().y,Math.sin(wanderAngle)*0.16D);
+        setYRot((float)Math.toDegrees(-wanderAngle));
+        if(onGround()&&random.nextFloat()<0.08F)setDeltaMovement(getDeltaMovement().x,0.42D,getDeltaMovement().z);
+        hasImpulse=true;
     }
     private void removeCopy(){
         ServerLevel level=(ServerLevel)level();
@@ -48,6 +47,6 @@ public class MalachiteDecoyEntity extends PathfinderMob {
     @Override public boolean isPushable(){return false;}
     @Override public boolean removeWhenFarAway(double distance){return false;}
     @Override protected void dropAllDeathLoot(net.minecraft.world.damagesource.DamageSource source){}
-    @Override protected void addAdditionalSaveData(CompoundTag tag){super.addAdditionalSaveData(tag);tag.putInt("Life",lifetime);tag.putInt("Wander",wander);tag.putUUID("Owner",getOwnerUUID());}
-    @Override protected void readAdditionalSaveData(CompoundTag tag){super.readAdditionalSaveData(tag);lifetime=tag.getInt("Life");wander=tag.getInt("Wander");if(tag.hasUUID("Owner"))entityData.set(OWNER,Optional.of(tag.getUUID("Owner")));}
+    @Override protected void addAdditionalSaveData(CompoundTag tag){super.addAdditionalSaveData(tag);tag.putInt("Life",lifetime);tag.putInt("Wander",wander);tag.putFloat("WanderAngle",wanderAngle);tag.putUUID("Owner",getOwnerUUID());}
+    @Override protected void readAdditionalSaveData(CompoundTag tag){super.readAdditionalSaveData(tag);lifetime=tag.getInt("Life");wander=tag.getInt("Wander");wanderAngle=tag.getFloat("WanderAngle");if(tag.hasUUID("Owner"))entityData.set(OWNER,Optional.of(tag.getUUID("Owner")));}
 }
