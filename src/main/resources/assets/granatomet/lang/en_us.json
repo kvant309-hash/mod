@@ -52,5 +52,7 @@
   "item.granatomet.megagandon": "Megagandon",
   "item.granatomet.radiance": "Radiance",
   "entity.granatomet.mozgoeb": "Mozgoeb",
-  "entity.granatomet.squidward": "Squidward"
+  "entity.granatomet.squidward": "Squidward",
+  "item.granatomet.malachite_glove": "Malachite Glove",
+  "item.granatomet.delayed_damage_clock": "Delayed Damage Clock"
 }
