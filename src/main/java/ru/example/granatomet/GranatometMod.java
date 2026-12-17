@@ -59,6 +59,8 @@ public class GranatometMod {
             () -> new MalachiteGloveItem(new Item.Properties().stacksTo(1)));
     public static final RegistryObject<Item> DELAYED_DAMAGE_CLOCK = ITEMS.register("delayed_damage_clock",
             () -> new DelayedDamageClockItem(new Item.Properties().stacksTo(1)));
+    public static final RegistryObject<Item> END_DAGGER = ITEMS.register("end_dagger",
+            () -> new EndDaggerItem(new Item.Properties().stacksTo(1).durability(1561)));
     public static final RegistryObject<Item> MEGAGANDON = ITEMS.register("megagandon",
             () -> new MegagandonItem(new Item.Properties()));
     public static final RegistryObject<Item> RADIANCE = ITEMS.register("radiance",
@@ -144,6 +146,7 @@ public class GranatometMod {
                 output.accept(SERENADE.get());
                 output.accept(MEGAGANDON.get());
                 output.accept(MALACHITE_GLOVE.get());
+                output.accept(END_DAGGER.get());
                 output.accept(DELAYED_DAMAGE_CLOCK.get());
                 output.accept(RADIANCE.get());
                 output.accept(FINSKIY_ICE.get());
