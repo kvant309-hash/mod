@@ -1,4 +1,4 @@
 {
   "parent": "minecraft:item/handheld",
-  "textures": { "layer0": "granatomet:item/malachite_ingot" }
+  "textures": { "layer0": "granatomet:item/end_dagger_placeholder" }
 }
