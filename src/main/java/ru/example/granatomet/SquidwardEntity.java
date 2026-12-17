@@ -5,6 +5,7 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.syncher.*;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.*;
+import net.minecraft.world.entity.animal.WaterAnimal;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.goal.RandomSwimmingGoal;
@@ -23,7 +24,7 @@ import software.bernie.geckolib.core.animatable.instance.AnimatableInstanceCache
 import software.bernie.geckolib.core.animation.*;
 import software.bernie.geckolib.util.GeckoLibUtil;
 
-public class SquidwardEntity extends PathfinderMob implements GeoEntity {
+public class SquidwardEntity extends WaterAnimal implements GeoEntity {
     private static final EntityDataAccessor<Integer> ANIM=SynchedEntityData.defineId(SquidwardEntity.class,EntityDataSerializers.INT);
     private static final EntityDataAccessor<Float> SCALE=SynchedEntityData.defineId(SquidwardEntity.class,EntityDataSerializers.FLOAT);
     private static final int IDLE=0,SWIM=1;
@@ -32,7 +33,7 @@ public class SquidwardEntity extends PathfinderMob implements GeoEntity {
     private Vec3 dashDirection=Vec3.ZERO;
     private int fleeTicks;
 
-    public SquidwardEntity(EntityType<? extends PathfinderMob> type,Level level){super(type,level);xpReward=3;}
+    public SquidwardEntity(EntityType<? extends WaterAnimal> type,Level level){super(type,level);xpReward=3;}
     @Override protected net.minecraft.world.entity.ai.navigation.PathNavigation createNavigation(Level level){return new WaterBoundPathNavigation(this,level);}
     public static AttributeSupplier.Builder createAttributes(){return Mob.createMobAttributes().add(Attributes.MAX_HEALTH,12.0D).add(Attributes.MOVEMENT_SPEED,0.20D).add(Attributes.FOLLOW_RANGE,20.0D);}
     @Override protected void registerGoals(){goalSelector.addGoal(1,new RandomSwimmingGoal(this,0.7D,80));goalSelector.addGoal(2,new RandomLookAroundGoal(this));}
