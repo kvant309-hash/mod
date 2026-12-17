@@ -116,6 +116,13 @@ public final class FinskiyIceClient {
         }
     }
 
+    @SubscribeEvent
+    public static void blockOffhandSwap(InputEvent.Key event) {
+        Minecraft mc=Minecraft.getInstance();
+        if(mc.player==null||!(mc.player.getMainHandItem().getItem() instanceof FinskiyIceItem))return;
+        if(mc.options.keySwapOffhand.isActiveAndMatches(InputConstants.getKey(event.getKey(),event.getScanCode())))event.setCanceled(true);
+    }
+
     @SubscribeEvent public static void hideHand(RenderHandEvent event) {
         Minecraft mc = Minecraft.getInstance();
         // Hide the vanilla first-person hand only after scope animation completes.
