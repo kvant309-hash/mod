@@ -28,6 +28,7 @@ public final class IntelligentBladeHud {
         if(tag.getInt("PurebloodGroupKills")>0)row=drawCount(event,mc,tag.getInt("PurebloodGroupKills")+"/100",ChatFormatting.RED,centerX,baseY,row);
         if(tag.getInt("SeaGroupKills")>0)row=drawCount(event,mc,tag.getInt("SeaGroupKills")+"/100",ChatFormatting.BLUE,centerX,baseY,row);
         if(tag.getInt("ZombifiedGroupKills")>0)row=drawCount(event,mc,tag.getInt("ZombifiedGroupKills")+"/100",ChatFormatting.GREEN,centerX,baseY,row);
+        if(tag.getInt("EnderGroupKills")>0)row=drawCount(event,mc,tag.getInt("EnderGroupKills")+"/100",ChatFormatting.LIGHT_PURPLE,centerX,baseY,row);
         if(tag.getInt("EvolutionMessageTicks")>0){
             String group=tag.getString("EvolutionMessageGroup");
             String message;ChatFormatting color;
@@ -37,6 +38,7 @@ public final class IntelligentBladeHud {
                 case "royal"->{message="клинок вспомнил войны королевств";color=ChatFormatting.WHITE;}
                 case "sea"->{message="клинок вспомнил трофеного карася 2.5кг";color=ChatFormatting.BLUE;}
                 case "zombified"->{message="клинок вспомнил восстание нежити";color=ChatFormatting.GREEN;}
+                case "ender"->{message="клинок вспомнил пустоту Энда";color=ChatFormatting.LIGHT_PURPLE;}
                 default->{return;}
             }
             Component text=Component.literal(message).withStyle(color);
