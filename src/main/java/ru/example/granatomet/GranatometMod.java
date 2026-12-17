@@ -55,6 +55,10 @@ public class GranatometMod {
             () -> new IntelligentBladeItem(new Item.Properties()));
     public static final RegistryObject<Item> SERENADE = ITEMS.register("serenade",
             () -> new SerenadeItem(new Item.Properties()));
+    public static final RegistryObject<Item> MALACHITE_GLOVE = ITEMS.register("malachite_glove",
+            () -> new MalachiteGloveItem(new Item.Properties().stacksTo(1)));
+    public static final RegistryObject<Item> DELAYED_DAMAGE_CLOCK = ITEMS.register("delayed_damage_clock",
+            () -> new DelayedDamageClockItem(new Item.Properties().stacksTo(1)));
     public static final RegistryObject<Item> MEGAGANDON = ITEMS.register("megagandon",
             () -> new MegagandonItem(new Item.Properties()));
     public static final RegistryObject<Item> RADIANCE = ITEMS.register("radiance",
@@ -137,6 +141,8 @@ public class GranatometMod {
                 output.accept(INTELLIGENT_BLADE.get());
                 output.accept(SERENADE.get());
                 output.accept(MEGAGANDON.get());
+                output.accept(MALACHITE_GLOVE.get());
+                output.accept(DELAYED_DAMAGE_CLOCK.get());
                 output.accept(RADIANCE.get());
                 output.accept(FINSKIY_ICE.get());
                 output.accept(MALACHITE_TEMPLATE.get());
@@ -173,6 +179,8 @@ public class GranatometMod {
         EFFECTS.register(bus);
         MENUS.register(bus);
         SusloNetwork.register();
+        // Force custom gamerule registration before any world is created.
+        LenientDeathRule.register();
         CREATIVE_TABS.register(bus);
         bus.addListener(ClientSetup::registerRenderers);
         bus.addListener(ClientSetup::registerLayerDefinitions);
