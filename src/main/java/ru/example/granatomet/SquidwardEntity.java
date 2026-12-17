@@ -129,7 +129,7 @@ public class SquidwardEntity extends WaterAnimal implements GeoEntity {
             waitTicks--;
             entityData.set(ANIM, IDLE);
             setDeltaMovement(getDeltaMovement().scale(0.75D));
-            refreshForwardHitbox();
+
             return;
         }
 
@@ -141,7 +141,7 @@ public class SquidwardEntity extends WaterAnimal implements GeoEntity {
                 dashTicks = 4;
                 hasImpulse = true;
             }
-            refreshForwardHitbox();
+
             return;
         }
 
@@ -158,7 +158,7 @@ public class SquidwardEntity extends WaterAnimal implements GeoEntity {
         setYHeadRot(yaw);
         setXRot(pitch);
         dashDirection = Vec3.directionFromRotation(pitch, yaw).normalize();
-        refreshForwardHitbox();
+
     }
 
     @Override
