@@ -99,7 +99,7 @@ public class SquidwardEntity extends WaterAnimal implements GeoEntity {
             setYBodyRot(getYRot());
             setYHeadRot(getYRot());
             setXRot((float)-Math.toDegrees(Math.asin(dashDirection.y)));
-            setDeltaMovement(dashDirection.scale(1.0D));
+            setDeltaMovement(dashDirection.scale(1.2D));
             hasImpulse = true;
             hasImpulse = true;
             if (level() instanceof net.minecraft.server.level.ServerLevel server) {
