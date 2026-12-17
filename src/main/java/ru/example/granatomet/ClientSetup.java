@@ -42,6 +42,7 @@ public class ClientSetup {
         event.registerEntityRenderer(GranatometMod.KOTLETA.get(), KotletaRenderer::new);
         event.registerEntityRenderer(GranatometMod.ARTER_PROJECTILE.get(), ArterProjectileRenderer::new);
         event.registerEntityRenderer(GranatometMod.FINSKIY_BULLET.get(), FinskiyBulletRenderer::new);
+        event.registerEntityRenderer(GranatometMod.MALACHITE_DECOY.get(), MalachiteDecoyRenderer::new);
     }
 
     public static void registerLayerDefinitions(EntityRenderersEvent.RegisterLayerDefinitions event) {
