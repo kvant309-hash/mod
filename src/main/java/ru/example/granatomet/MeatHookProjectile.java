@@ -71,6 +71,7 @@ public class MeatHookProjectile extends Entity {
     }
     public void setOriginalStack(net.minecraft.world.item.ItemStack value) { originalStack = value.copy(); }
     public void setHand(InteractionHand value) { hand = value; }
+    public InteractionHand getLaunchHand() { return hand; }
 
     @Override public void tick() {
         super.tick();
@@ -131,6 +132,9 @@ public class MeatHookProjectile extends Entity {
     private void restoreHook(Player owner) {
         if (level().isClientSide || originalStack.isEmpty()) return;
         InteractionHand restoreHand = hand;
+        if(owner.containerMenu!=null&&owner.containerMenu.getCarried().is(GranatometMod.HOOK_CHAIN.get())) owner.containerMenu.setCarried(ItemStack.EMPTY);
+        for(int i=0;i<owner.getInventory().items.size();i++) if(owner.getInventory().items.get(i).is(GranatometMod.HOOK_CHAIN.get())) owner.getInventory().items.set(i,ItemStack.EMPTY);
+        for(int i=0;i<owner.getInventory().offhand.size();i++) if(owner.getInventory().offhand.get(i).is(GranatometMod.HOOK_CHAIN.get())) owner.getInventory().offhand.set(i,ItemStack.EMPTY);
         // The chain may be moved to the opposite hand while the hook is away.
         // Return the hook to its launch hand and preserve the displaced item;
         // the moved chain remains untouched in the hand selected by the player.
