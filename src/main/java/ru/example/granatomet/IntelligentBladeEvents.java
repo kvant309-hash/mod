@@ -42,6 +42,11 @@ public final class IntelligentBladeEvents {
             tag.putInt("SeaGroupKills", kills);
             tag.putString("KillHudGroup", "sea"); tag.putInt("KillHudTicks", 100);
             if (kills == 100) { tag.putString("EvolutionMessageGroup", "sea"); tag.putInt("EvolutionMessageTicks", 100); transform(player, held, offhand, GranatometMod.MEGAGANDON.get()); }
+        } else if (isEnderMob(path)) {
+            int kills=tag.getInt("EnderGroupKills")+1;
+            tag.putInt("EnderGroupKills",kills);
+            tag.putString("KillHudGroup","ender");tag.putInt("KillHudTicks",100);
+            if(kills==100){tag.putString("EvolutionMessageGroup","ender");tag.putInt("EvolutionMessageTicks",100);transform(player,held,offhand,GranatometMod.END_DAGGER.get());}
         } else if (isZombifiedMob(path)) {
             int kills = tag.getInt("ZombifiedGroupKills") + 1;
             tag.putInt("ZombifiedGroupKills", kills);
@@ -77,6 +82,9 @@ public final class IntelligentBladeEvents {
     private static boolean isSeaMob(String path) {
         return path.equals("mozgoeb") || path.equals("drowned") || path.equals("squidward")
                 || path.equals("guardian") || path.equals("elder_guardian");
+    }
+    private static boolean isEnderMob(String path) {
+        return path.equals("enderman")||path.equals("ender_dragon")||path.equals("endermite")||path.equals("shulker")||path.equals("phantom");
     }
     private static boolean isZombifiedMob(String path) {
         return path.equals("zombie") || path.equals("zombified_piglin") || path.equals("zoglin");
