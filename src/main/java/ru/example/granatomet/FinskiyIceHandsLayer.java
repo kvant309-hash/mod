@@ -56,7 +56,7 @@ public final class FinskiyIceHandsLayer extends GeoRenderLayer<FinskiyIceItem> {
         Minecraft minecraft = Minecraft.getInstance();
         AbstractClientPlayer player = minecraft.player;
         if (player == null || !minecraft.options.getCameraType().isFirstPerson()
-                || minecraft.screen != null || minecraft.level == null
+                || minecraft.screen != null || FinskiyIceClient.isRenderingScreen() || minecraft.level == null
                 || !player.getMainHandItem().is(GranatometMod.FINSKIY_ICE.get())) return;
 
         boolean slim = "slim".equals(player.getModelName());
