@@ -22,7 +22,8 @@ public final class RadianceEvents {
     private static final Map<ServerLevel,Map<BlockPos,Long>> LIGHTS=new WeakHashMap<>();
     private RadianceEvents(){}
     @SubscribeEvent public static void onHurt(LivingHurtEvent event){
-        if(event.getSource().getEntity() instanceof Player p && p.getMainHandItem().getItem() instanceof RadianceItem
+        if(event.getSource().getEntity() instanceof Player p
+                && (p.getMainHandItem().getItem() instanceof RadianceItem || p.getOffhandItem().getItem() instanceof RadianceItem)
                 && event.getEntity().getMobType()==MobType.UNDEAD)event.setAmount(event.getAmount()*1.5F);
     }
     @SubscribeEvent public static void playerTick(TickEvent.PlayerTickEvent event){
@@ -30,7 +31,7 @@ public final class RadianceEvents {
         Player player=event.player;
         ItemStackCheck:
         {
-            var stack=player.getMainHandItem();
+            var stack=player.getMainHandItem().getItem() instanceof RadianceItem ? player.getMainHandItem() : player.getOffhandItem();
             if(!(stack.getItem() instanceof RadianceItem)||!stack.getOrCreateTag().getBoolean("RadianceActive"))break ItemStackCheck;
             long time=level.getGameTime();
             long pulseStart=stack.getOrCreateTag().getLong("RadiancePulseStart");
