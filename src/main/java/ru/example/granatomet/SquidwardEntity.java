@@ -16,7 +16,6 @@ import net.minecraft.world.level.ServerLevelAccessor;
 import net.minecraft.world.DifficultyInstance;
 import net.minecraft.world.entity.MobSpawnType;
 import net.minecraft.world.entity.SpawnGroupData;
-import net.minecraft.tags.BiomeTags;
 import javax.annotation.Nullable;
 import net.minecraft.world.phys.Vec3;
 import software.bernie.geckolib.animatable.GeoEntity;
@@ -40,7 +39,8 @@ public class SquidwardEntity extends WaterAnimal implements GeoEntity {
     @Override public SpawnGroupData finalizeSpawn(ServerLevelAccessor level, DifficultyInstance difficulty, MobSpawnType reason,
                                                    @Nullable SpawnGroupData spawnData, @Nullable CompoundTag tag) {
         SpawnGroupData data=super.finalizeSpawn(level,difficulty,reason,spawnData,tag);
-        boolean cold=level.getBiome(blockPosition()).is(BiomeTags.IS_COLD);
+        String biomePath=level.getBiome(blockPosition()).unwrapKey().map(key->key.location().getPath()).orElse("");
+        boolean cold=biomePath.contains("cold")||biomePath.contains("frozen");
         setScaleFactor(cold?1.0F+random.nextFloat():0.7F+random.nextFloat()*0.6F);
         return data;
     }
