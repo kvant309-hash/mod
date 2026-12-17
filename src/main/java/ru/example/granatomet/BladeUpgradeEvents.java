@@ -42,7 +42,10 @@ public final class BladeUpgradeEvents {
         net.minecraft.world.phys.AABB previous=new net.minecraft.world.phys.AABB(px-0.3D,py,pz-0.3D,px+0.3D,py+player.getBbHeight(),pz+0.3D);
         net.minecraft.world.phys.AABB swept=player.getBoundingBox().minmax(previous).inflate(0.45D);
         for(LivingEntity target:player.level().getEntitiesOfClass(LivingEntity.class,swept,
-                e->e!=player&&e.isAlive()&&e.getPersistentData().getInt("MegaLastDashId")!=id)){
+                e->e!=player&&e.isAlive()&&(!e.getPersistentData().hasUUID("MegaLastDashOwner")
+                        ||!e.getPersistentData().getUUID("MegaLastDashOwner").equals(player.getUUID())
+                        ||e.getPersistentData().getInt("MegaLastDashId")!=id))){
+            target.getPersistentData().putUUID("MegaLastDashOwner",player.getUUID());
             target.getPersistentData().putInt("MegaLastDashId",id);target.invulnerableTime=0;
             data.putBoolean("MegaConeProcessing",true);
             try { target.hurt(player.damageSources().playerAttack(player),
