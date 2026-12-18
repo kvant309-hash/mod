@@ -5,6 +5,7 @@ import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.phys.EntityHitResult;
 import net.minecraft.world.entity.projectile.AbstractArrow;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
@@ -25,6 +26,13 @@ public class ManaganStreamEntity extends AbstractArrow {
 
     @Override
     protected ItemStack getPickupItem() { return ItemStack.EMPTY; }
+
+    @Override
+    protected void onHitEntity(EntityHitResult result) {
+        double speed = getDeltaMovement().length();
+        setBaseDamage(2.999999D / Math.max(speed, 1.0E-6D));
+        super.onHitEntity(result);
+    }
 
     @Override
     protected void doPostHurtEffects(LivingEntity target) {
