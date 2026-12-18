@@ -23,7 +23,7 @@ public class BioethanolStationScreen extends AbstractContainerScreen<BioethanolS
         g.fill(x+101,y+14,x+143,y+56,0xFF4A4642);
         g.fill(x+101,y+76,x+143,y+118,0xFF4A4642);
         // Arrow fill reflects QTE completion.
-        int h=52*menu.getCraftProgress()/100;
+        int h=43*menu.getCraftProgress()/100;
         g.fill(x+119,y+59,x+125,y+59+h,0xFFB73535);
         g.fill(x+118,y+58,x+126,y+110,0xFF3B3532);
         if(h>0) g.fill(x+120,y+109-h,x+124,y+109,0xFFB73535);
