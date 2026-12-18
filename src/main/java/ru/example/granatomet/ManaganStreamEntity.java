@@ -17,7 +17,7 @@ public class ManaganStreamEntity extends AbstractArrow {
 
     public ManaganStreamEntity(EntityType<? extends ManaganStreamEntity> type, Level level) {
         super(type, level);
-        setBaseDamage(3.0D);
+        setBaseDamage(1.0D);
         setCritArrow(false);
         pickup = Pickup.DISALLOWED;
         setInvisible(true);
