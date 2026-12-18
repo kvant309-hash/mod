@@ -102,9 +102,9 @@ public class MalachiteWorkbenchMenu extends AbstractContainerMenu implements Con
                 'M', Ingredient.of(GranatometMod.MALACHITE_INGOT.get()), 'G', Ingredient.of(Items.GLASS_PANE),
                 'L', Ingredient.of(Items.LEVER), 'V', Ingredient.of(GranatometMod.MALACHITE_INGOT.get()))))
             return new ItemStack(GranatometMod.FINSKIY_ICE.get());
-        if (getGaz() >= 15 && matches(new String[]{"IMM", "DEE", "  L"}, Map.of(
-                'I', Ingredient.of(Items.IRON_INGOT), 'M', Ingredient.of(Items.MILK_BUCKET),
-                'D', Ingredient.of(Items.DISPENSER), 'E', Ingredient.of(GranatometMod.ENRICHED_MALACHITE.get()),
+        if (getGaz() >= 15 && matches(new String[]{"IBB", "DMM", "  L"}, Map.of(
+                'I', Ingredient.of(Items.IRON_INGOT), 'B', Ingredient.of(Items.MILK_BUCKET),
+                'D', Ingredient.of(Items.DISPENSER), 'M', Ingredient.of(GranatometMod.MALACHITE_INGOT.get()),
                 'L', Ingredient.of(Items.LEVER)))) return new ItemStack(GranatometMod.MANAGAN.get());
         if (getGaz() >= 50 && matches(new String[]{" E ", "EME", " E "}, Map.of(
                 'E', Ingredient.of(GranatometMod.ENRICHED_MALACHITE.get()),

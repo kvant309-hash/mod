@@ -66,5 +66,10 @@
   "item.granatomet.infused_leather": "Напитанная кожа",
   "item.granatomet.bastion": "Бастион",
   "item.granatomet.quick_sorcerer_ring": "Кольцо швидкого колдуна",
+  "item.granatomet.enriched_malachite": "Обогащённый малафит",
+  "item.granatomet.shiny_thread": "Блестящие нити",
+  "item.granatomet.fat_sorcerer_ring": "Кольцо жирного колдуна",
+  "emi.category.granatomet.malachite_workbench": "Создание на малафитовом верстаке",
+  "emi.category.granatometmod.malachite_workbench": "Создание на малафитовом верстаке",
   "item.granatomet.managan": "Манаган"
 }

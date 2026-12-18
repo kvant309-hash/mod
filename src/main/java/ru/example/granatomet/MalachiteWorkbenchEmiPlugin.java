@@ -67,9 +67,9 @@ public class MalachiteWorkbenchEmiPlugin implements EmiPlugin {
                 GranatometMod.INTELLIGENT_BLADE.get());
         add(registry, "enriched_malachite", new String[]{"   ", " M ", "   "},
                 Map.of('M', GranatometMod.MALACHITE_INGOT.get()), GranatometMod.ENRICHED_MALACHITE.get());
-        add(registry, "managan", new String[]{"IMM", "DEE", "  L"},
-                Map.of('I', Items.IRON_INGOT, 'M', Items.MILK_BUCKET, 'D', Items.DISPENSER,
-                        'E', GranatometMod.ENRICHED_MALACHITE.get(), 'L', Items.LEVER), GranatometMod.MANAGAN.get());
+        add(registry, "managan", new String[]{"IBB", "DMM", "  L"},
+                Map.of('I', Items.IRON_INGOT, 'B', Items.MILK_BUCKET, 'D', Items.DISPENSER,
+                        'M', GranatometMod.MALACHITE_INGOT.get(), 'L', Items.LEVER), GranatometMod.MANAGAN.get());
         add(registry, "bastion", new String[]{" E ", "EME", " E "},
                 Map.of('E', GranatometMod.ENRICHED_MALACHITE.get(), 'M', Items.PHANTOM_MEMBRANE),
                 GranatometMod.BASTION.get());

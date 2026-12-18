@@ -35,6 +35,16 @@ public final class CuriosArtifactEvents {
                 health.removeModifier(BASTION_HEALTH_ID);
             }
         }
+        int fatRings = CuriosCompat.countItem(player, "ring", GranatometMod.FAT_SORCERER_RING.get());
+        if (fatRings > 0 && player.tickCount % 20 == 0) {
+            for (int i = 0; i < fatRings && player.getHealth() < player.getMaxHealth(); i++) {
+                // One ring restores 0.5 hearts (1 health point) per second
+                // and pays 5 Suslo for each actual healing pulse.
+                if (SusloManager.trySpend(player, 5.0D, ItemStack.EMPTY)) player.heal(1.0F);
+                else break;
+            }
+        }
+
         AttributeInstance attack = player.getAttribute(Attributes.ATTACK_SPEED);
         if (attack != null) {
             int rings = CuriosCompat.countItem(player, "ring", GranatometMod.QUICK_SORCERER_RING.get());
@@ -70,6 +80,9 @@ public final class CuriosArtifactEvents {
         } else if (stack.is(GranatometMod.QUICK_SORCERER_RING.get())) {
             event.getToolTip().add(Component.literal("Каждое кольцо сокращает перезарядку предметов на 10%.").withStyle(ChatFormatting.GRAY));
             event.getToolTip().add(Component.literal("Каждое кольцо снижает скорость атаки на 5%.").withStyle(ChatFormatting.GRAY));
+        } else if (stack.is(GranatometMod.FAT_SORCERER_RING.get())) {
+            event.getToolTip().add(Component.literal("Восстанавливает 0.5 сердца в секунду.").withStyle(ChatFormatting.GRAY));
+            event.getToolTip().add(Component.literal("Каждые 0.5 сердца стоят 5 сусла.").withStyle(ChatFormatting.DARK_GREEN));
         }
     }
 }
