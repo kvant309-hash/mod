@@ -37,8 +37,10 @@ public final class CuriosArtifactEvents {
             int rings = CuriosCompat.countItem(player, "ring", GranatometMod.QUICK_SORCERER_RING.get());
             AttributeModifier current = attack.getModifier(RING_SPEED_ID);
             double penalty = -0.05D * rings;
-            if (current != null) attack.removeModifier(RING_SPEED_ID);
-            if (rings > 0) attack.addTransientModifier(new AttributeModifier(RING_SPEED_ID, "Quick sorcerer rings attack penalty", penalty, AttributeModifier.Operation.MULTIPLY_TOTAL));
+            if (current != null && (rings == 0 || Math.abs(current.getAmount() - penalty) > 1.0E-6D))
+                attack.removeModifier(RING_SPEED_ID);
+            if (rings > 0 && attack.getModifier(RING_SPEED_ID) == null)
+                attack.addTransientModifier(new AttributeModifier(RING_SPEED_ID, "Quick sorcerer rings attack penalty", penalty, AttributeModifier.Operation.MULTIPLY_TOTAL));
         }
     }
 
