@@ -160,6 +160,8 @@ public class GranatometMod {
             () -> IForgeMenuType.create(PouchMenu::new));
     public static final RegistryObject<MenuType<MalachiteWorkbenchMenu>> MALACHITE_WORKBENCH_MENU = MENUS.register("malachite_workbench",
             () -> IForgeMenuType.create(MalachiteWorkbenchMenu::new));
+    public static final RegistryObject<MenuType<BioethanolStationMenu>> BIOETHANOL_STATION_MENU = MENUS.register("bioethanol_station",
+            () -> IForgeMenuType.create(BioethanolStationMenu::new));
     public static final RegistryObject<Item> GRANATOMET = ITEMS.register("granatomet",
             () -> new GranatometItem(new Item.Properties().stacksTo(1).durability(450)));
     public static final RegistryObject<EntityType<SnaryadProjectile>> SNARYAD_PROJECTILE = ENTITIES.register("snaryad_projectile",
