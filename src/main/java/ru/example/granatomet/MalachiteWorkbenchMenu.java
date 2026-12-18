@@ -92,6 +92,8 @@ public class MalachiteWorkbenchMenu extends AbstractContainerMenu implements Con
 
 
     private ItemStack findWorkbenchRecipe() {
+        if (getGaz() >= 75 && hasSingleItemRecipe(GranatometMod.MALACHITE_INGOT.get()))
+            return new ItemStack(GranatometMod.ENRICHED_MALACHITE.get());
         if (matches(new String[]{"IMI", "LIL", " L "}, Map.of(
                 'I', Ingredient.of(Items.IRON_INGOT), 'M', Ingredient.of(GranatometMod.MALACHITE_INGOT.get()),
                 'L', Ingredient.of(Items.LEATHER)))) return new ItemStack(GranatometMod.MALACHITE_GLOVE.get());
@@ -100,16 +102,23 @@ public class MalachiteWorkbenchMenu extends AbstractContainerMenu implements Con
                 'M', Ingredient.of(GranatometMod.MALACHITE_INGOT.get()), 'G', Ingredient.of(Items.GLASS_PANE),
                 'L', Ingredient.of(Items.LEVER), 'V', Ingredient.of(GranatometMod.MALACHITE_INGOT.get()))))
             return new ItemStack(GranatometMod.FINSKIY_ICE.get());
+        if (getGaz() >= 15 && matches(new String[]{"IMM", "DEE", "  L"}, Map.of(
+                'I', Ingredient.of(Items.IRON_INGOT), 'M', Ingredient.of(Items.MILK_BUCKET),
+                'D', Ingredient.of(Items.DISPENSER), 'E', Ingredient.of(GranatometMod.ENRICHED_MALACHITE.get()),
+                'L', Ingredient.of(Items.LEVER)))) return new ItemStack(GranatometMod.MANAGAN.get());
+        if (getGaz() >= 50 && matches(new String[]{" E ", "EME", " E "}, Map.of(
+                'E', Ingredient.of(GranatometMod.ENRICHED_MALACHITE.get()),
+                'M', Ingredient.of(Items.PHANTOM_MEMBRANE)))) return new ItemStack(GranatometMod.BASTION.get());
         if (getGaz() >= 15 && matches(new String[]{" M ", "ICI", " L "}, Map.of(
                 'M', Ingredient.of(GranatometMod.MALACHITE_INGOT.get()), 'I', Ingredient.of(Items.IRON_INGOT),
                 'C', Ingredient.of(Items.CLOCK), 'L', Ingredient.of(Items.LAPIS_LAZULI))))
             return new ItemStack(GranatometMod.DELAYED_DAMAGE_CLOCK.get());
         if (getGaz() >= 75 && matches(new String[]{" M ", " S ", " T "}, Map.of(
-                'M', Ingredient.of(GranatometMod.MALACHITE_INGOT.get()),
+                'M', Ingredient.of(GranatometMod.ENRICHED_MALACHITE.get()),
                 'S', Ingredient.of(GranatometMod.DESERT_STEEL.get()),
                 'T', Ingredient.of(Items.STICK)))) return new ItemStack(GranatometMod.INTELLIGENT_BLADE.get());
         if (getGaz() >= 75 && matches(new String[]{" MS", " BM", "B  "}, Map.of(
-                'M', Ingredient.of(GranatometMod.MALACHITE_INGOT.get()),
+                'M', Ingredient.of(GranatometMod.ENRICHED_MALACHITE.get()),
                 'S', Ingredient.of(GranatometMod.SNIFFER_SOUL.get()),
                 'B', Ingredient.of(Items.STICK))))
             return new ItemStack(GranatometMod.STAFF_OF_EXTINCTION.get());
@@ -134,6 +143,17 @@ public class MalachiteWorkbenchMenu extends AbstractContainerMenu implements Con
         if (!book.isEmpty()) return book;
         if (getGaz() >= 45 && hasSingleLeatherRecipe()) return new ItemStack(GranatometMod.INFUSED_LEATHER.get());
         return ItemStack.EMPTY;
+    }
+
+    private boolean hasSingleItemRecipe(net.minecraft.world.item.Item item) {
+        int count = 0;
+        for (int i = 0; i < 9; i++) {
+            ItemStack stack = craftSlots.getItem(i);
+            if (stack.isEmpty()) continue;
+            if (!stack.is(item) || stack.getCount() != 1) return false;
+            count += stack.getCount();
+        }
+        return count == 1;
     }
 
     private boolean hasSingleLeatherRecipe() {
@@ -203,7 +223,9 @@ public class MalachiteWorkbenchMenu extends AbstractContainerMenu implements Con
                 || stack.is(GranatometMod.DAGON_CORE.get()) || stack.is(GranatometMod.PSI_AMULET.get())
                 || stack.is(GranatometMod.WITHER_STAFF.get()) || stack.is(GranatometMod.STAFF_OF_EXTINCTION.get())
                 || stack.is(GranatometMod.INTELLIGENT_BLADE.get()) || stack.is(GranatometMod.FINSKIY_ICE.get()) || stack.is(GranatometMod.MALACHITE_GLOVE.get()) || stack.is(GranatometMod.INFUSED_LEATHER.get())
-                || stack.is(GranatometMod.DELAYED_DAMAGE_CLOCK.get()) || stack.is(Items.ENCHANTED_BOOK);
+                || stack.is(GranatometMod.DELAYED_DAMAGE_CLOCK.get()) || stack.is(GranatometMod.MANAGAN.get())
+                || stack.is(GranatometMod.ENRICHED_MALACHITE.get()) || stack.is(GranatometMod.BASTION.get())
+                || stack.is(Items.ENCHANTED_BOOK);
     }
 
     public int getGaz() {
@@ -230,12 +252,21 @@ public class MalachiteWorkbenchMenu extends AbstractContainerMenu implements Con
                         }
                     }
                 } else {
-                    crafted = rollResult(crafted, gazAtCraft, player.level().random, player.level().registryAccess());
+                    if (!crafted.is(GranatometMod.MANAGAN.get()) && !crafted.is(GranatometMod.BASTION.get())
+                            && !crafted.is(GranatometMod.ENRICHED_MALACHITE.get()))
+                        crafted = rollResult(crafted, gazAtCraft, player.level().random, player.level().registryAccess());
                 }
                 if (!player.getInventory().add(crafted)) player.drop(crafted, false);
                 for (int i = 0; i < 9; i++) {
                     ItemStack input = craftSlots.getItem(i);
-                    if (!input.isEmpty()) craftSlots.removeItem(i, 1);
+                    if (!input.isEmpty()) {
+                        ItemStack remainder = input.getItem().getCraftingRemainingItem(input);
+                        craftSlots.removeItem(i, 1);
+                        if (!remainder.isEmpty()) {
+                            if (craftSlots.getItem(i).isEmpty()) craftSlots.setItem(i, remainder);
+                            else if (!player.getInventory().add(remainder)) player.drop(remainder, false);
+                        }
+                    }
                 }
                 ItemStack fuel = sacrifice.getItem(0);
                 if (!fuel.isEmpty()) {
@@ -246,7 +277,6 @@ public class MalachiteWorkbenchMenu extends AbstractContainerMenu implements Con
                 player.level().playSound(null, pos, SoundEvents.LIGHTNING_BOLT_THUNDER, SoundSource.BLOCKS, 0.9F, 1.0F);
                 player.level().playSound(null, pos, SoundEvents.LIGHTNING_BOLT_IMPACT, SoundSource.BLOCKS, 0.9F, 1.0F);
                 player.level().playSound(null, pos, SoundEvents.ANVIL_USE, SoundSource.BLOCKS, 1.0F, 1.05F);
-                player.closeContainer();
             }
             return;
         }

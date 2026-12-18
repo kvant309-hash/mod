@@ -108,7 +108,7 @@ public final class SusloManager {
             if (stack.getItem() instanceof DagonItem || stack.getItem() instanceof MeatHookItem
                     || stack.getItem() instanceof PsiAmuletItem || stack.getItem() instanceof WitherStaffItem
                     || stack.getItem() instanceof StaffOfExtinctionItem || stack.getItem() instanceof ArterItem
-                    || stack.getItem() instanceof DuneSabreItem || stack.getItem() instanceof IntelligentBladeItem
+                    || stack.getItem() instanceof DuneSabreItem || stack.getItem() instanceof ManaganItem || stack.getItem() instanceof IntelligentBladeItem
                     || stack.getItem() instanceof SerenadeItem || stack.getItem() instanceof MegagandonItem || stack.getItem() instanceof MalachiteGloveItem || stack.getItem() instanceof EndDaggerItem) return true;
         }
         return false;

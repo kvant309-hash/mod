@@ -60,11 +60,19 @@ public class MalachiteWorkbenchEmiPlugin implements EmiPlugin {
                 Map.of('S', Items.WITHER_SKELETON_SKULL, 'R', GranatometMod.WITHER_RIB.get()),
                 GranatometMod.WITHER_STAFF.get());
         add(registry, "staff_of_extinction", new String[]{" MS", " BM", "B  "},
-                Map.of('M', GranatometMod.MALACHITE_INGOT.get(), 'S', GranatometMod.SNIFFER_SOUL.get(), 'B', Items.STICK),
+                Map.of('M', GranatometMod.ENRICHED_MALACHITE.get(), 'S', GranatometMod.SNIFFER_SOUL.get(), 'B', Items.STICK),
                 GranatometMod.STAFF_OF_EXTINCTION.get());
         add(registry, "intelligent_blade", new String[]{" M ", " S ", " T "},
-                Map.of('M', GranatometMod.MALACHITE_INGOT.get(), 'S', GranatometMod.DESERT_STEEL.get(), 'T', Items.STICK),
+                Map.of('M', GranatometMod.ENRICHED_MALACHITE.get(), 'S', GranatometMod.DESERT_STEEL.get(), 'T', Items.STICK),
                 GranatometMod.INTELLIGENT_BLADE.get());
+        add(registry, "enriched_malachite", new String[]{"   ", " M ", "   "},
+                Map.of('M', GranatometMod.MALACHITE_INGOT.get()), GranatometMod.ENRICHED_MALACHITE.get());
+        add(registry, "managan", new String[]{"IMM", "DEE", "  L"},
+                Map.of('I', Items.IRON_INGOT, 'M', Items.MILK_BUCKET, 'D', Items.DISPENSER,
+                        'E', GranatometMod.ENRICHED_MALACHITE.get(), 'L', Items.LEVER), GranatometMod.MANAGAN.get());
+        add(registry, "bastion", new String[]{" E ", "EME", " E "},
+                Map.of('E', GranatometMod.ENRICHED_MALACHITE.get(), 'M', Items.PHANTOM_MEMBRANE),
+                GranatometMod.BASTION.get());
         addMagicBook(registry, "suslyari", GranatometMod.STRANGE_LEAF_SUSLYARI.get(), GranatometMod.SUSLYARI.get());
         addMagicBook(registry, "susloemkost", GranatometMod.STRANGE_LEAF_SUSLOEMKOST.get(), GranatometMod.SUSLOEMKOST.get());
         addMagicBook(registry, "asuslan", GranatometMod.STRANGE_LEAF_ASUSLAN.get(), GranatometMod.ASUSLAN.get());
@@ -122,8 +130,12 @@ public class MalachiteWorkbenchEmiPlugin implements EmiPlugin {
                 widgets.addSlot(grid[i], (i % 3) * 18, (i / 3) * 18);
             widgets.addSlot(outputs.get(0), 112, 20).recipeContext(this);
             String path = id.getPath();
-            if (path.endsWith("delayed_damage_clock"))
+            if (path.endsWith("delayed_damage_clock") || path.endsWith("managan"))
                 widgets.addText(Component.literal("GAZ ≥ 15"), 73, 58, 0xFF20D8D0, false);
+            else if (path.endsWith("bastion"))
+                widgets.addText(Component.literal("GAZ ≥ 50"), 73, 58, 0xFF20D8D0, false);
+            else if (path.endsWith("enriched_malachite"))
+                widgets.addText(Component.literal("GAZ ≥ 75"), 73, 58, 0xFF20D8D0, false);
             else if (path.endsWith("infused_leather"))
                 widgets.addText(Component.literal("GAZ ≥ 45"), 73, 58, 0xFF20D8D0, false);
             else if (path.endsWith("staff_of_extinction") || path.endsWith("intelligent_blade"))

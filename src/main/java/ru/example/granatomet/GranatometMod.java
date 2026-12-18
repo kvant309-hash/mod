@@ -47,6 +47,12 @@ public class GranatometMod {
             () -> new Item(new Item.Properties()));
     public static final RegistryObject<Item> MALACHITE_INGOT = ITEMS.register("malachite_ingot",
             () -> new Item(new Item.Properties()));
+    public static final RegistryObject<Item> ENRICHED_MALACHITE = ITEMS.register("enriched_malachite",
+            () -> new Item(new Item.Properties()));
+    public static final RegistryObject<Item> SHINY_THREAD = ITEMS.register("shiny_thread",
+            () -> new Item(new Item.Properties()));
+    public static final RegistryObject<Item> MANAGAN = ITEMS.register("managan",
+            () -> new ManaganItem(new Item.Properties().stacksTo(1).durability(1337)));
     public static final RegistryObject<Item> STRANGE_LEAF_SUSLYARI = ITEMS.register("strange_leaf_suslyari", () -> new Item(new Item.Properties()));
     public static final RegistryObject<Item> STRANGE_LEAF_SUSLOEMKOST = ITEMS.register("strange_leaf_susloemkost", () -> new Item(new Item.Properties()));
     public static final RegistryObject<Item> STRANGE_LEAF_ASUSLAN = ITEMS.register("strange_leaf_asuslan", () -> new Item(new Item.Properties()));
@@ -79,6 +85,9 @@ public class GranatometMod {
             () -> EntityType.Builder.<MalachiteDecoyEntity>of(MalachiteDecoyEntity::new, MobCategory.MISC).sized(0.6F, 1.8F).clientTrackingRange(12).updateInterval(2).build("malachite_decoy"));
     public static final RegistryObject<EntityType<FinskiyBulletEntity>> FINSKIY_BULLET = ENTITIES.register("finskiy_bullet",
             () -> EntityType.Builder.<FinskiyBulletEntity>of(FinskiyBulletEntity::new, MobCategory.MISC).sized(0.22F, 0.22F).clientTrackingRange(12).updateInterval(1).build("finskiy_bullet"));
+    public static final RegistryObject<EntityType<ManaganStreamEntity>> MANAGAN_STREAM = ENTITIES.register("managan_stream",
+            () -> EntityType.Builder.<ManaganStreamEntity>of(ManaganStreamEntity::new, MobCategory.MISC)
+                    .sized(0.18F, 0.18F).clientTrackingRange(8).updateInterval(1).build("managan_stream"));
     public static final RegistryObject<Item> MALACHITE_TEMPLATE = ITEMS.register("malachite_upgrade_smithing_template",
             () -> new Item(new Item.Properties().stacksTo(64)));
     public static final RegistryObject<Item> ADIDAS_JACKET = ITEMS.register("adidas_jacket", () -> new AdidasJacketItem(false));
@@ -151,6 +160,9 @@ public class GranatometMod {
                 output.accept(MALACHITE_WORKBENCH_ITEM.get());
                 output.accept(RAW_MALACHITE.get());
                 output.accept(MALACHITE_INGOT.get());
+                output.accept(ENRICHED_MALACHITE.get());
+                output.accept(SHINY_THREAD.get());
+                output.accept(MANAGAN.get());
                 output.accept(STRANGE_LEAF_SUSLYARI.get());
                 output.accept(STRANGE_LEAF_SUSLOEMKOST.get());
                 output.accept(STRANGE_LEAF_ASUSLAN.get());
