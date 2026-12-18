@@ -5,7 +5,7 @@ import net.minecraft.core.particles.DustParticleOptions;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.Vec3;
@@ -39,12 +39,10 @@ public final class BurmaldanEvents {
 
     @SubscribeEvent
     public static void onMobDeath(LivingDeathEvent event) {
-        if (!(event.getEntity().level() instanceof ServerLevel level) || level.isClientSide
-                || event.getEntity() instanceof Player) return;
+        if (!(event.getEntity() instanceof Mob mob) || !(mob.level() instanceof ServerLevel level) || level.isClientSide) return;
         if (level.dimension() != net.minecraft.world.level.Level.NETHER) return;
         if (!BurmaldanData.world(level.getServer()).isInfusionUnlocked()) return;
 
-        LivingEntity mob = event.getEntity();
         BlockPos origin = mob.blockPosition();
         BlockPos.betweenClosedStream(origin.offset(-8, -8, -8), origin.offset(8, 8, 8)).forEach(pos -> {
             if (Vec3.atCenterOf(pos).distanceToSqr(mob.position()) > 64.0D

@@ -6,6 +6,8 @@ import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.damagesource.DamageType;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.Level;
 
 public final class MagicDamage {
@@ -26,6 +28,17 @@ public final class MagicDamage {
         return direct instanceof KotletaEntity || causing instanceof KotletaEntity
                 || (direct != null && direct.getPersistentData().getBoolean(MARKER))
                 || (causing != null && causing.getPersistentData().getBoolean(MARKER));
+    }
+
+    public static Player getAttacker(DamageSource source) {
+        if (source.getEntity() instanceof Player player) return player;
+        if (source.getDirectEntity() instanceof Player player) return player;
+        Entity causing = source.getEntity();
+        if (causing != null && causing.getPersistentData().hasUUID("DuneSabreOwner")
+                && causing.level() instanceof ServerLevel server) {
+            return server.getServer().getPlayerList().getPlayer(causing.getPersistentData().getUUID("DuneSabreOwner"));
+        }
+        return null;
     }
 
     public static boolean hurt(LivingEntity target, Level level, Entity attacker, Entity direct, float amount) {
