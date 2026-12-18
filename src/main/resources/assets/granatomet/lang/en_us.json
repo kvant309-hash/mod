@@ -70,5 +70,8 @@
   "tooltip.granatomet.stat.suslo_cost": "Suslo cost: %s",
   "tooltip.granatomet.stat.cooldown": "Cooldown: %s sec.",
   "death.attack.granatomet.magic": "%1$s was consumed by magic",
-  "death.attack.granatomet.magic.player": "%1$s was consumed by %2$s's magic"
+  "death.attack.granatomet.magic.player": "%1$s was consumed by %2$s's magic",
+  "tooltip.granatomet.stat.fat_ring_cost": "Suslo cost: %s per 0.5 hearts",
+  "tooltip.granatomet.stat.bastion_cost": "Suslo cost: %s per damage point absorbed",
+  "tooltip.granatomet.stat.suslo_cost_per_tick": "Suslo cost: %s per tick"
 }

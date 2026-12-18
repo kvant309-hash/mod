@@ -40,7 +40,7 @@ public final class BurmaldanEvents {
     @SubscribeEvent
     public static void onMobDeath(LivingDeathEvent event) {
         if (!(event.getEntity() instanceof Mob mob) || !(mob.level() instanceof ServerLevel level) || level.isClientSide) return;
-        if (level.dimension() != net.minecraft.world.level.Level.NETHER) return;
+        if (!level.dimension().equals(net.minecraft.world.level.Level.NETHER)) return;
         if (!BurmaldanData.world(level.getServer()).isInfusionUnlocked()) return;
 
         BlockPos origin = mob.blockPosition();

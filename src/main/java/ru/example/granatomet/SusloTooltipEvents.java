@@ -32,8 +32,14 @@ public final class SusloTooltipEvents {
                 : SusloManager.getEffectiveCost(baseCost, stack, player);
         int baseCooldown = fatRing ? 60 : SusloManager.getBaseCooldownTicks(stack);
         int cooldown = baseCooldown <= 0 ? 0 : (fatRing ? baseCooldown : SusloManager.getEffectiveCooldownTicks(baseCooldown, stack, player));
-        event.getToolTip().add(Component.translatable("tooltip.granatomet.stat.suslo_cost",
-                String.format(Locale.ROOT, "%.1f", cost)).withStyle(ChatFormatting.DARK_GREEN));
+        String formattedCost = String.format(Locale.ROOT, "%.1f", cost);
+        Component costLine = fatRing
+                ? Component.translatable("tooltip.granatomet.stat.fat_ring_cost", formattedCost)
+                : bastion ? Component.translatable("tooltip.granatomet.stat.bastion_cost", formattedCost)
+                : stack.is(GranatometMod.MANAGAN.get())
+                    ? Component.translatable("tooltip.granatomet.stat.suslo_cost_per_tick", formattedCost)
+                    : Component.translatable("tooltip.granatomet.stat.suslo_cost", formattedCost);
+        event.getToolTip().add(costLine.withStyle(ChatFormatting.DARK_GREEN));
         event.getToolTip().add(Component.translatable("tooltip.granatomet.stat.cooldown",
                 String.format(Locale.ROOT, "%.2f", cooldown / 20.0D)).withStyle(ChatFormatting.AQUA));
         if (stack.is(GranatometMod.SERENADE.get())) {

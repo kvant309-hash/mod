@@ -81,5 +81,8 @@
   "tooltip.granatomet.stat.suslo_cost": "Расход сусла: %s",
   "tooltip.granatomet.stat.cooldown": "Перезарядка: %s сек.",
   "death.attack.granatomet.magic": "%1$s поглотила магия",
-  "death.attack.granatomet.magic.player": "%1$s была поглощена магией %2$s"
+  "death.attack.granatomet.magic.player": "%1$s была поглощена магией %2$s",
+  "tooltip.granatomet.stat.fat_ring_cost": "Расход сусла: %s за 0,5 сердца",
+  "tooltip.granatomet.stat.bastion_cost": "Расход сусла: %s за единицу поглощённого урона",
+  "tooltip.granatomet.stat.suslo_cost_per_tick": "Расход сусла: %s за тик"
 }
