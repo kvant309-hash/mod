@@ -61,12 +61,15 @@ public final class CuriosArtifactEvents {
         if (event.getAmount() <= 0.0F || !net.minecraftforge.fml.ModList.get().isLoaded("curios")) return;
         net.minecraft.world.damagesource.DamageSource source = event.getSource();
         if (source.getEntity() instanceof Player attacker && !attacker.level().isClientSide) {
-            if (source.is(net.minecraft.tags.DamageTypeTags.IS_MAGIC)
-                    && CuriosCompat.hasItem(attacker, "head", GranatometMod.FIRST_SORCERER_REGALIA.get())) {
+            net.minecraft.world.entity.Entity direct = source.getDirectEntity();
+            boolean spellDamage = source.is(net.minecraft.tags.DamageTypeTags.IS_MAGIC)
+                    || direct instanceof KotletaEntity
+                    || (direct != null && direct.getPersistentData().getBoolean("GranatometWitherStaffSkull"));
+            if (spellDamage && CuriosCompat.hasItem(attacker, "head", GranatometMod.FIRST_SORCERER_REGALIA.get())) {
                 event.setAmount(event.getAmount() * 1.25F);
-            } else if (source.getDirectEntity() == attacker
+            } else if (direct == attacker
                     && !source.is(net.minecraft.tags.DamageTypeTags.IS_PROJECTILE)
-                    && !source.is(net.minecraft.tags.DamageTypeTags.IS_MAGIC)) {
+                    && !spellDamage) {
                 int poorRings = CuriosCompat.countItem(attacker, "ring", GranatometMod.POOR_SORCERER_RING.get());
                 if (poorRings > 0) event.setAmount(event.getAmount() * (float)Math.max(0.0D, 1.0D - 0.07D * poorRings));
             }
