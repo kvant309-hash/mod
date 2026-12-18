@@ -44,7 +44,6 @@ public class BioethanolStationEmiPlugin implements EmiPlugin {
         add(registry,"staff_of_extinction",new String[]{" MS"," BM","B  "},Map.of('M',GranatometMod.ENRICHED_MALACHITE.get(),'S',GranatometMod.SNIFFER_SOUL.get(),'B',Items.STICK),GranatometMod.STAFF_OF_EXTINCTION.get());
         add(registry,"intelligent_blade",new String[]{" M "," S "," T "},Map.of('M',GranatometMod.ENRICHED_MALACHITE.get(),'S',GranatometMod.DESERT_STEEL.get(),'T',Items.STICK),GranatometMod.INTELLIGENT_BLADE.get());
         add(registry,"managan",new String[]{"IBB","DMM","  L"},Map.of('I',Items.IRON_INGOT,'B',Items.MILK_BUCKET,'D',Items.DISPENSER,'M',GranatometMod.MALACHITE_INGOT.get(),'L',Items.LEVER),GranatometMod.MANAGAN.get());
-        add(registry,"enriched_malachite",new String[]{"   "," M ","   "},Map.of('M',GranatometMod.MALACHITE_INGOT.get()),GranatometMod.ENRICHED_MALACHITE.get());
     }
 
     private static void add(EmiRegistry registry,String path,String[] pattern,Map<Character,Item> keys,Item output) {

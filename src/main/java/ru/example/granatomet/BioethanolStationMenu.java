@@ -164,7 +164,7 @@ public class BioethanolStationMenu extends AbstractContainerMenu {
                 grid.removeItem(i,1);
                 if (!remainder.isEmpty() && !player.getInventory().add(remainder)) player.drop(remainder,false);
             }
-            craftProgress=0; qteSpeed=10; qteTarget=player.getRandom().nextInt(801);
+            craftProgress=0; qteSpeed=50; qteTarget=player.getRandom().nextInt(801);
             updateResult(); broadcastChanges();
             return;
         }
