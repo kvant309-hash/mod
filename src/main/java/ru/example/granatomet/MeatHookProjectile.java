@@ -35,6 +35,7 @@ public class MeatHookProjectile extends Entity {
     private Vec3 outboundDirection = Vec3.ZERO;
     private net.minecraft.world.item.ItemStack originalStack = ItemStack.EMPTY;
     private InteractionHand hand = InteractionHand.MAIN_HAND;
+    private int launchSlot = -1;
     private int flightTicks;
 
     public MeatHookProjectile(EntityType<? extends MeatHookProjectile> type, Level level) { super(type, level); noPhysics = true; }
@@ -71,6 +72,7 @@ public class MeatHookProjectile extends Entity {
     }
     public void setOriginalStack(net.minecraft.world.item.ItemStack value) { originalStack = value.copy(); }
     public void setHand(InteractionHand value) { hand = value; }
+    public void setLaunchSlot(int value) { launchSlot = value; }
     public InteractionHand getLaunchHand() { return hand; }
 
     @Override public void tick() {
@@ -131,25 +133,30 @@ public class MeatHookProjectile extends Entity {
 
     private void restoreHook(Player owner) {
         if (level().isClientSide || originalStack.isEmpty()) return;
-        InteractionHand restoreHand = hand;
         if(owner.containerMenu!=null&&owner.containerMenu.getCarried().is(GranatometMod.HOOK_CHAIN.get())) owner.containerMenu.setCarried(ItemStack.EMPTY);
         for(int i=0;i<owner.getInventory().items.size();i++) if(owner.getInventory().items.get(i).is(GranatometMod.HOOK_CHAIN.get())) owner.getInventory().items.set(i,ItemStack.EMPTY);
         for(int i=0;i<owner.getInventory().offhand.size();i++) if(owner.getInventory().offhand.get(i).is(GranatometMod.HOOK_CHAIN.get())) owner.getInventory().offhand.set(i,ItemStack.EMPTY);
-        // The chain may be moved to the opposite hand while the hook is away.
-        // Return the hook to its launch hand and preserve the displaced item;
-        // the moved chain remains untouched in the hand selected by the player.
-        ItemStack displaced = owner.getItemInHand(restoreHand);
-        owner.setItemInHand(restoreHand, originalStack.copy());
-        if (!displaced.isEmpty() && !displaced.is(GranatometMod.HOOK_CHAIN.get())) {
-            if (!owner.getInventory().add(displaced.copy())) owner.drop(displaced.copy(), false);
+        ItemStack displaced;
+        if(hand==InteractionHand.OFF_HAND){
+            displaced=owner.getOffhandItem();
+            owner.setItemInHand(InteractionHand.OFF_HAND,originalStack.copy());
+        }else if(launchSlot>=0&&launchSlot<owner.getInventory().items.size()){
+            displaced=owner.getInventory().items.get(launchSlot);
+            owner.getInventory().items.set(launchSlot,originalStack.copy());
+        }else{
+            displaced=ItemStack.EMPTY;
+            if(!owner.getInventory().add(originalStack.copy())) owner.drop(originalStack.copy(),false);
         }
-        originalStack = ItemStack.EMPTY;
+        if(!displaced.isEmpty()&&!displaced.is(GranatometMod.HOOK_CHAIN.get())){
+            if(!owner.getInventory().add(displaced.copy())) owner.drop(displaced.copy(),false);
+        }
+        originalStack=ItemStack.EMPTY;
     }
 
     @Override protected void addAdditionalSaveData(CompoundTag tag) {
         tag.putDouble("OriginX", origin.x); tag.putDouble("OriginY", origin.y); tag.putDouble("OriginZ", origin.z);
         tag.putDouble("DirX", outboundDirection.x); tag.putDouble("DirY", outboundDirection.y); tag.putDouble("DirZ", outboundDirection.z);
-        tag.putInt("FlightTicks", flightTicks); tag.putBoolean("HandOff", hand == InteractionHand.OFF_HAND);
+        tag.putInt("FlightTicks", flightTicks); tag.putBoolean("HandOff", hand == InteractionHand.OFF_HAND); tag.putInt("LaunchSlot", launchSlot);
         if (!originalStack.isEmpty()) tag.put("OriginalStack", originalStack.save(new CompoundTag()));
         entityData.get(OWNER).ifPresent(id -> tag.putUUID("Owner", id));
         entityData.get(VICTIM).ifPresent(id -> tag.putUUID("Victim", id));
@@ -159,7 +166,7 @@ public class MeatHookProjectile extends Entity {
     @Override protected void readAdditionalSaveData(CompoundTag tag) {
         origin = new Vec3(tag.getDouble("OriginX"), tag.getDouble("OriginY"), tag.getDouble("OriginZ"));
         outboundDirection = new Vec3(tag.getDouble("DirX"), tag.getDouble("DirY"), tag.getDouble("DirZ"));
-        flightTicks = tag.getInt("FlightTicks"); hand = tag.getBoolean("HandOff") ? InteractionHand.OFF_HAND : InteractionHand.MAIN_HAND;
+        flightTicks = tag.getInt("FlightTicks"); hand = tag.getBoolean("HandOff") ? InteractionHand.OFF_HAND : InteractionHand.MAIN_HAND; launchSlot = tag.getInt("LaunchSlot");
         if (tag.contains("OriginalStack")) originalStack = net.minecraft.world.item.ItemStack.of(tag.getCompound("OriginalStack"));
         if (tag.hasUUID("Owner")) entityData.set(OWNER, Optional.of(tag.getUUID("Owner")));
         if (tag.hasUUID("Victim")) entityData.set(VICTIM, Optional.of(tag.getUUID("Victim")));
