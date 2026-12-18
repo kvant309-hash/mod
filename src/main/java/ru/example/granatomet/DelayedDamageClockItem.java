@@ -28,7 +28,7 @@ public class DelayedDamageClockItem extends Item {
         public static void onHurt(LivingHurtEvent event) {
             if (!(event.getEntity() instanceof Player player) || player.level().isClientSide
                     || player.getPersistentData().getBoolean(REPLAY)
-                    || !CuriosCompat.hasItem(player, "amulet", GranatometMod.DELAYED_DAMAGE_CLOCK.get())) return;
+                    || !CuriosCompat.hasItem(player, "necklace", GranatometMod.DELAYED_DAMAGE_CLOCK.get())) return;
             float original = event.getAmount();
             if (original <= 0.0F) return;
             event.setAmount(original * 0.65F);
