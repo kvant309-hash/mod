@@ -15,10 +15,16 @@ public final class FinskiyIceEvents {
         ItemStack offhand = player.getOffhandItem();
         boolean rifleInMainHand = player.getMainHandItem().getItem() instanceof FinskiyIceItem;
         boolean rifleInOffhand = offhand.getItem() instanceof FinskiyIceItem;
-        if ((rifleInMainHand && !offhand.isEmpty()) || rifleInOffhand) {
-            ItemStack returned = offhand.copy();
+        if (rifleInOffhand) {
+            ItemStack rifle = offhand.copy();
+            ItemStack displaced = player.getMainHandItem().copy();
             player.setItemSlot(net.minecraft.world.entity.EquipmentSlot.OFFHAND, ItemStack.EMPTY);
-            if (!returned.isEmpty() && !player.getInventory().add(returned)) player.drop(returned, false);
+            player.setItemSlot(net.minecraft.world.entity.EquipmentSlot.MAINHAND, rifle);
+            if (!displaced.isEmpty() && !player.getInventory().add(displaced)) player.drop(displaced, false);
+        } else if (rifleInMainHand && !offhand.isEmpty()) {
+            ItemStack displaced = offhand.copy();
+            player.setItemSlot(net.minecraft.world.entity.EquipmentSlot.OFFHAND, ItemStack.EMPTY);
+            if (!player.getInventory().add(displaced)) player.drop(displaced, false);
         }
         int pending = player.getPersistentData().getInt("FinskiyPendingShots");
         if (pending <= 0 || level.getGameTime() < player.getPersistentData().getLong("FinskiyNextShotAt")) return;

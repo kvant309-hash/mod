@@ -68,14 +68,6 @@ public final class FinskiyIceClient {
         if (event.phase != TickEvent.Phase.END) return;
         Minecraft mc = Minecraft.getInstance();
         if (mc.player != null) {
-            ItemStack offhand = mc.player.getOffhandItem();
-            boolean rifleInMainHand = mc.player.getMainHandItem().getItem() instanceof FinskiyIceItem;
-            boolean rifleInOffhand = offhand.getItem() instanceof FinskiyIceItem;
-            if ((rifleInMainHand && !offhand.isEmpty()) || rifleInOffhand) {
-                ItemStack blocked = offhand.copy();
-                mc.player.setItemInHand(net.minecraft.world.InteractionHand.OFF_HAND, ItemStack.EMPTY);
-                if (!blocked.isEmpty()) mc.player.getInventory().add(blocked);
-            }
         }
         if (mc.player == null || !mc.player.getMainHandItem().is(GranatometMod.FINSKIY_ICE.get())) {
             scoped = false;
