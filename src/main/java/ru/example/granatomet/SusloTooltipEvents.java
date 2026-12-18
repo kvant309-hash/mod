@@ -26,7 +26,7 @@ public final class SusloTooltipEvents {
                     || (value.startsWith("пкм:") && value.contains("сусла"))
                     || value.contains("стоят 15 сусла") || value.contains("тратится 15 сусла");
         });
-        Player player = event.getEntity() instanceof Player p ? p : null;
+        Player player = event.getEntity();
         double cost = fatRing ? SusloManager.getEffectiveCost(15.0D, ItemStack.EMPTY, player)
                 : bastion ? SusloManager.getEffectiveCost(15.0D, ItemStack.EMPTY, player)
                 : SusloManager.getEffectiveCost(baseCost, stack, player);
