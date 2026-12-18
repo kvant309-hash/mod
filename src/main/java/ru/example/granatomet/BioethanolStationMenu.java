@@ -93,7 +93,7 @@ public class BioethanolStationMenu extends AbstractContainerMenu {
             return new ItemStack(GranatometMod.MALACHITE_GLOVE.get());
         if (matches(new String[]{" M ","ICI"," L "}, Map.of('M',GranatometMod.MALACHITE_INGOT.get(),'I',Items.IRON_INGOT,'C',Items.CLOCK,'L',Items.LAPIS_LAZULI)))
             return new ItemStack(GranatometMod.DELAYED_DAMAGE_CLOCK.get());
-        if (matches(new String[]{"S  ","NMG"," LV"}, Map.of('S',Items.NETHER_STAR,'N',Items.NETHERITE_SCRAP,'M',GranatometMod.MALACHITE_INGOT.get(),'G',Items.GLASS_PANE,'L',Items.LEVER,'V',GranatometMod.MALACHITE_INGOT.get()))
+        if (matches(new String[]{"S  ","NMG"," LV"}, Map.of('S',Items.NETHER_STAR,'N',Items.NETHERITE_SCRAP,'M',GranatometMod.MALACHITE_INGOT.get(),'G',Items.GLASS_PANE,'L',Items.LEVER,'V',GranatometMod.MALACHITE_INGOT.get())))
             return new ItemStack(GranatometMod.FINSKIY_ICE.get());
         if (matches(new String[]{"IBB","DMM","  L"}, Map.of('I',Items.IRON_INGOT,'B',Items.MILK_BUCKET,'D',Items.DISPENSER,'M',GranatometMod.MALACHITE_INGOT.get(),'L',Items.LEVER)))
             return new ItemStack(GranatometMod.MANAGAN.get());
