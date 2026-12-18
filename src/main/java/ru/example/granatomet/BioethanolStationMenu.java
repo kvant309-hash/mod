@@ -187,7 +187,9 @@ public class BioethanolStationMenu extends AbstractContainerMenu {
         Slot slot=slots.get(index); if (!slot.hasItem()) return ItemStack.EMPTY;
         ItemStack source=slot.getItem(), copy=source.copy();
         if (index>=11) {
-            if (!moveItemStackTo(source,0,9,false) && !moveItemStackTo(source,9,10,false)) return ItemStack.EMPTY;
+            if (source.is(GranatometMod.BURMALDAN.get())) {
+                if (!moveItemStackTo(source,9,10,false)) return ItemStack.EMPTY;
+            } else if (!moveItemStackTo(source,0,9,false)) return ItemStack.EMPTY;
         } else if (index!=10) {
             if (!moveItemStackTo(source,11,slots.size(),true)) return ItemStack.EMPTY;
         } else return ItemStack.EMPTY;
