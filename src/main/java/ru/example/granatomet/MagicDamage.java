@@ -22,8 +22,10 @@ public final class MagicDamage {
     public static boolean isMagic(DamageSource source) {
         if (source.is(TYPE)) return true;
         Entity direct = source.getDirectEntity();
-        return direct instanceof KotletaEntity
-                || (direct != null && direct.getPersistentData().getBoolean(MARKER));
+        Entity causing = source.getEntity();
+        return direct instanceof KotletaEntity || causing instanceof KotletaEntity
+                || (direct != null && direct.getPersistentData().getBoolean(MARKER))
+                || (causing != null && causing.getPersistentData().getBoolean(MARKER));
     }
 
     public static boolean hurt(LivingEntity target, Level level, Entity attacker, Entity direct, float amount) {

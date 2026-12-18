@@ -92,7 +92,7 @@ public class MeatHookProjectile extends Entity {
                 LivingEntity target = findHit(position(), next, owner);
                 setPos(next.x, next.y, next.z);
                 if (target != null) {
-                    target.hurt(level().damageSources().thrown(this, owner), 4.0F);
+                    MagicDamage.hurt(target, level(), owner, this, 4.0F);
                     target.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 60, 0));
                     target.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, 60, 0));
                     setVictim(target);

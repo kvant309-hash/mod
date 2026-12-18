@@ -73,5 +73,9 @@
   "item.granatomet.first_sorcerer_regalia": "Регалия первого колдуна",
   "emi.category.granatomet.malachite_workbench": "Создание на малафитовом верстаке",
   "emi.category.granatometmod.malachite_workbench": "Создание на малафитовом верстаке",
-  "item.granatomet.managan": "Манаган"
+  "item.granatomet.managan": "Манаган",
+  "block.granatomet.burmaldan_ore": "Бурмальдановая руда",
+  "item.granatomet.burmaldan": "Бурмальдан",
+  "attribute.name.granatomet.magic_resistance": "Сопротивление магическому урону",
+  "tooltip.granatomet.stat.parry_cooldown": "Перезарядка при успешном парировании: %s сек."
 }

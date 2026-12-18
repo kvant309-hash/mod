@@ -62,5 +62,9 @@
   "item.granatomet.strange_leaf_suslyari": "Strange Leaf: Suslyari",
   "item.granatomet.strange_leaf_susloemkost": "Strange Leaf: Suslo Capacity",
   "item.granatomet.strange_leaf_asuslan": "Strange Leaf: Asuslan",
-  "item.granatomet.infused_leather": "Infused Leather"
+  "item.granatomet.infused_leather": "Infused Leather",
+  "block.granatomet.burmaldan_ore": "Burmaldan Ore",
+  "item.granatomet.burmaldan": "Burmaldan",
+  "attribute.name.granatomet.magic_resistance": "Magic damage resistance",
+  "tooltip.granatomet.stat.parry_cooldown": "Cooldown after a successful parry: %s sec."
 }

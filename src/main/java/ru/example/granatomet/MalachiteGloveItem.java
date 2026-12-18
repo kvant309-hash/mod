@@ -72,7 +72,7 @@ public class MalachiteGloveItem extends Item implements SusloEnchantedItem, Cool
     @Override public boolean canApplyAtEnchantingTable(ItemStack s,Enchantment e){return e==GranatometMod.ARCANE.get()||e==GranatometMod.APEX.get()||e==GranatometMod.MEAT_MOUNTAIN.get()||e==GranatometMod.SUSLOVAR.get();}
     @Override public void appendHoverText(ItemStack s,Level l,List<Component> t,TooltipFlag f){
         t.add(Component.literal("4 урона | скорость атаки ×2").withStyle(ChatFormatting.GRAY));
-        t.add(Component.literal("ПКМ: копия на 8 сек. | 100 сусла").withStyle(ChatFormatting.GRAY));
+        t.add(Component.literal("ПКМ: копия на 8 сек.").withStyle(ChatFormatting.GRAY));
         t.add(Component.literal("Повторный ПКМ: телепортация к копии").withStyle(ChatFormatting.GRAY));
     }
 }

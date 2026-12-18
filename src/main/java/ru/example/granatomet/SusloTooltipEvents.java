@@ -34,5 +34,10 @@ public final class SusloTooltipEvents {
                 String.format(Locale.ROOT, "%.1f", cost)).withStyle(ChatFormatting.DARK_GREEN));
         event.getToolTip().add(Component.translatable("tooltip.granatomet.stat.cooldown",
                 String.format(Locale.ROOT, "%.2f", cooldown / 20.0D)).withStyle(ChatFormatting.AQUA));
+        if (stack.is(GranatometMod.SERENADE.get())) {
+            int parryCooldown = SusloManager.getEffectiveCooldownTicks(4, stack, player);
+            event.getToolTip().add(Component.translatable("tooltip.granatomet.stat.parry_cooldown",
+                    String.format(Locale.ROOT, "%.2f", parryCooldown / 20.0D)).withStyle(ChatFormatting.AQUA));
+        }
     }
 }

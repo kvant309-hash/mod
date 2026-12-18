@@ -61,5 +61,5 @@ public class EndDaggerItem extends SwordItem implements SusloEnchantedItem, Cool
     @Override public boolean isEnchantable(ItemStack s){return true;}
     @Override public int getEnchantmentValue(){return 18;}
     @Override public boolean canApplyAtEnchantingTable(ItemStack s,Enchantment e){return e.category.canEnchant(this)||e==GranatometMod.ARCANE.get()||e==GranatometMod.APEX.get()||e==GranatometMod.SUSLOVAR.get()||e==GranatometMod.MEAT_MOUNTAIN.get();}
-    @Override public void appendHoverText(ItemStack s,Level l,List<Component> t,TooltipFlag f){super.appendHoverText(s,l,t,f);t.add(Component.literal("4 сердца урона | скорость атаки ×1,3").withStyle(ChatFormatting.DARK_GRAY));t.add(Component.literal("Приседание: скрытность и усиленный удар").withStyle(ChatFormatting.DARK_PURPLE));t.add(Component.literal("ПКМ: телепортация за спину | 50 сусла | 10 сек.").withStyle(ChatFormatting.DARK_GRAY));}
+    @Override public void appendHoverText(ItemStack s,Level l,List<Component> t,TooltipFlag f){super.appendHoverText(s,l,t,f);t.add(Component.literal("4 сердца урона | скорость атаки ×1,3").withStyle(ChatFormatting.DARK_GRAY));t.add(Component.literal("Приседание: скрытность и усиленный удар").withStyle(ChatFormatting.DARK_PURPLE));t.add(Component.literal("ПКМ: телепортация за спину.").withStyle(ChatFormatting.DARK_GRAY));}
 }
