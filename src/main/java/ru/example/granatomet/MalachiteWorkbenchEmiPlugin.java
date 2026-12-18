@@ -70,9 +70,6 @@ public class MalachiteWorkbenchEmiPlugin implements EmiPlugin {
         add(registry, "managan", new String[]{"IBB", "DMM", "  L"},
                 Map.of('I', Items.IRON_INGOT, 'B', Items.MILK_BUCKET, 'D', Items.DISPENSER,
                         'M', GranatometMod.MALACHITE_INGOT.get(), 'L', Items.LEVER), GranatometMod.MANAGAN.get());
-        add(registry, "bastion", new String[]{" E ", "EME", " E "},
-                Map.of('E', GranatometMod.ENRICHED_MALACHITE.get(), 'M', Items.PHANTOM_MEMBRANE),
-                GranatometMod.BASTION.get());
         addMagicBook(registry, "suslyari", GranatometMod.STRANGE_LEAF_SUSLYARI.get(), GranatometMod.SUSLYARI.get());
         addMagicBook(registry, "susloemkost", GranatometMod.STRANGE_LEAF_SUSLOEMKOST.get(), GranatometMod.SUSLOEMKOST.get());
         addMagicBook(registry, "asuslan", GranatometMod.STRANGE_LEAF_ASUSLAN.get(), GranatometMod.ASUSLAN.get());
@@ -132,8 +129,6 @@ public class MalachiteWorkbenchEmiPlugin implements EmiPlugin {
             String path = id.getPath();
             if (path.endsWith("delayed_damage_clock") || path.endsWith("managan"))
                 widgets.addText(Component.literal("GAZ ≥ 15"), 73, 58, 0xFF20D8D0, false);
-            else if (path.endsWith("bastion"))
-                widgets.addText(Component.literal("GAZ ≥ 50"), 73, 58, 0xFF20D8D0, false);
             else if (path.endsWith("enriched_malachite"))
                 widgets.addText(Component.literal("GAZ ≥ 75"), 73, 58, 0xFF20D8D0, false);
             else if (path.endsWith("infused_leather"))
