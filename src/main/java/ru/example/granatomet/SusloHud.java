@@ -43,9 +43,9 @@ public final class SusloHud {
         Minecraft mc = Minecraft.getInstance();
         if (mc.player == null) return;
         GuiGraphics g = event.getGuiGraphics();
+        int width = 72, height = 6;
         int x = Math.max(2, screen.getGuiLeft() - width - 12);
         int y = screen.getGuiTop() + 8;
-        int width = 72, height = 6;
         double max = SusloManager.getMax(mc.player);
         double current = Math.max(0.0D, Math.min(max, value));
         int fill = (int)Math.round(width * current / Math.max(1.0D, max));
