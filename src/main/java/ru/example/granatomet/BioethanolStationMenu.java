@@ -25,7 +25,7 @@ public class BioethanolStationMenu extends AbstractContainerMenu {
     private final Container fuel;
     private final ContainerLevelAccess access;
     private final BlockPos pos;
-    private int qtePosition, qteDirection = 1, qteTarget = 350, craftProgress, qteSpeed = 10;
+    private int qtePosition, qteDirection = 1, qteTarget = 350, craftProgress, qteSpeed = 50;
     private final DataSlot qtePositionData = DataSlot.standalone();
     private final DataSlot qteDirectionData = DataSlot.standalone();
     private final DataSlot qteTargetData = DataSlot.standalone();
@@ -89,10 +89,10 @@ public class BioethanolStationMenu extends AbstractContainerMenu {
             return new ItemStack(GranatometMod.UDAV_RING.get());
         if (matches(new String[]{" MI","M M"," M "}, Map.of('M',GranatometMod.MALACHITE_INGOT.get(),'I',Items.BLAZE_POWDER)))
             return new ItemStack(GranatometMod.YOSYP_RING.get());
-        if (matches(new String[]{"PMP","BBB","PPP"}, Map.of('P',Items.POLISHED_BLACKSTONE,'M',GranatometMod.ENRICHED_MALACHITE.get(),'B',GranatometMod.BURMALDAN.get())))
-            return new ItemStack(GranatometMod.BIOETHANOL_STATION_ITEM.get());
         if (matches(new String[]{"IMI","LIL"," L "}, Map.of('I',Items.IRON_INGOT,'M',GranatometMod.MALACHITE_INGOT.get(),'L',Items.LEATHER)))
             return new ItemStack(GranatometMod.MALACHITE_GLOVE.get());
+        if (matches(new String[]{" M ","ICI"," L "}, Map.of('M',GranatometMod.MALACHITE_INGOT.get(),'I',Items.IRON_INGOT,'C',Items.CLOCK,'L',Items.LAPIS_LAZULI)))
+            return new ItemStack(GranatometMod.DELAYED_DAMAGE_CLOCK.get());
         if (matches(new String[]{"S  ","NMG"," LV"}, Map.of('S',Items.NETHER_STAR,'N',Items.NETHERITE_SCRAP,'M',GranatometMod.MALACHITE_INGOT.get(),'G',Items.GLASS_PANE,'L',Items.LEVER,'V',GranatometMod.MALACHITE_INGOT.get()))
             return new ItemStack(GranatometMod.FINSKIY_ICE.get());
         if (matches(new String[]{"IBB","DMM","  L"}, Map.of('I',Items.IRON_INGOT,'B',Items.MILK_BUCKET,'D',Items.DISPENSER,'M',GranatometMod.MALACHITE_INGOT.get(),'L',Items.LEVER)))
@@ -140,11 +140,11 @@ public class BioethanolStationMenu extends AbstractContainerMenu {
         fuel.removeItem(0,cost); fuel.setChanged();
         if (hit) {
             craftProgress = Math.min(100, craftProgress+20);
-            qteSpeed = Math.min(50, qteSpeed+2);
+            qteSpeed += 10;
             qteTarget = player.getRandom().nextInt(801);
         } else {
             craftProgress = Math.max(0, craftProgress-40);
-            qteSpeed = 10;
+            qteSpeed = 50;
         }
         updateResult(); broadcastChanges();
         return true;
@@ -155,6 +155,8 @@ public class BioethanolStationMenu extends AbstractContainerMenu {
             if (craftProgress < 100 || player.level().isClientSide) return;
             ItemStack output = findRecipe();
             if (output.isEmpty()) return;
+            if (output.is(GranatometMod.DAGON.get()) && player instanceof ServerPlayer serverPlayer)
+                BurmaldanEvents.award(serverPlayer, new net.minecraft.resources.ResourceLocation(GranatometMod.MOD_ID, "tabellnoe"), "crafted");
             if (!player.getInventory().add(output.copy())) player.drop(output.copy(), false);
             for (int i=0;i<9;i++) if (!grid.getItem(i).isEmpty()) {
                 ItemStack input = grid.getItem(i);
@@ -167,6 +169,16 @@ public class BioethanolStationMenu extends AbstractContainerMenu {
             return;
         }
         super.clicked(slotId,button,clickType,player);
+    }
+
+    @Override public void removed(Player player) {
+        super.removed(player);
+        if (!player.level().isClientSide) {
+            for (int i=0;i<9;i++) {
+                ItemStack stack = grid.removeItemNoUpdate(i);
+                if (!stack.isEmpty() && !player.getInventory().add(stack)) player.drop(stack,false);
+            }
+        }
     }
 
     @Override public boolean stillValid(Player player) { return stillValid(access,player,GranatometMod.BIOETHANOL_STATION.get()); }

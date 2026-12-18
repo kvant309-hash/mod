@@ -32,6 +32,7 @@ public class BioethanolStationEmiPlugin implements EmiPlugin {
         add(registry,"poor_sorcerer_ring",new String[]{" MI","M M"," M "},Map.of('M',GranatometMod.MALACHITE_INGOT.get(),'I',Items.COAL),GranatometMod.POOR_SORCERER_RING.get());
         add(registry,"udav_ring",new String[]{" MI","M M"," M "},Map.of('M',GranatometMod.MALACHITE_INGOT.get(),'I',Items.SPIDER_EYE),GranatometMod.UDAV_RING.get());
         add(registry,"yosyp_ring",new String[]{" MI","M M"," M "},Map.of('M',GranatometMod.MALACHITE_INGOT.get(),'I',Items.BLAZE_POWDER),GranatometMod.YOSYP_RING.get());
+        add(registry,"delayed_damage_clock",new String[]{" M ","ICI"," L "},Map.of('M',GranatometMod.MALACHITE_INGOT.get(),'I',Items.IRON_INGOT,'C',Items.CLOCK,'L',Items.LAPIS_LAZULI),GranatometMod.DELAYED_DAMAGE_CLOCK.get());
         add(registry,"malachite_glove",new String[]{"IMI","LIL"," L "},Map.of('I',Items.IRON_INGOT,'M',GranatometMod.MALACHITE_INGOT.get(),'L',Items.LEATHER),GranatometMod.MALACHITE_GLOVE.get());
         add(registry,"delayed_damage_clock",new String[]{" M ","ICI"," L "},Map.of('M',GranatometMod.MALACHITE_INGOT.get(),'I',Items.IRON_INGOT,'C',Items.CLOCK,'L',Items.LAPIS_LAZULI),GranatometMod.DELAYED_DAMAGE_CLOCK.get());
         add(registry,"finskiy_ice",new String[]{"S  ","NMG"," LV"},Map.of('S',Items.NETHER_STAR,'N',Items.NETHERITE_SCRAP,'M',GranatometMod.MALACHITE_INGOT.get(),'G',Items.GLASS_PANE,'L',Items.LEVER,'V',GranatometMod.MALACHITE_INGOT.get()),GranatometMod.FINSKIY_ICE.get());

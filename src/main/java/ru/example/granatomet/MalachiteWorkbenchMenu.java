@@ -94,10 +94,6 @@ public class MalachiteWorkbenchMenu extends AbstractContainerMenu implements Con
     private ItemStack findWorkbenchRecipe() {
         if (getGaz() >= 75 && hasSingleItemRecipe(GranatometMod.MALACHITE_INGOT.get()))
             return new ItemStack(GranatometMod.ENRICHED_MALACHITE.get());
-        if (getGaz() >= 15 && matches(new String[]{" M ", "ICI", " L "}, Map.of(
-                'M', Ingredient.of(GranatometMod.MALACHITE_INGOT.get()), 'I', Ingredient.of(Items.IRON_INGOT),
-                'C', Ingredient.of(Items.CLOCK), 'L', Ingredient.of(Items.LAPIS_LAZULI))))
-            return new ItemStack(GranatometMod.DELAYED_DAMAGE_CLOCK.get());
 
 
         ItemStack book = findMagicBookRecipe();
