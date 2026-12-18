@@ -18,6 +18,8 @@ import java.util.UUID;
 public final class CuriosArtifactEvents {
     private static final UUID BASTION_HEALTH_ID = UUID.fromString("5e2e8b81-9a7b-4ad0-9c2a-0f47e2a30101");
     private static final UUID RING_SPEED_ID = UUID.fromString("5e2e8b81-9a7b-4ad0-9c2a-0f47e2a30102");
+    private static final UUID UDAV_MOVE_ID = UUID.fromString("5e2e8b81-9a7b-4ad0-9c2a-0f47e2a30103");
+    private static final UUID UDAV_ATTACK_ID = UUID.fromString("5e2e8b81-9a7b-4ad0-9c2a-0f47e2a30104");
     private CuriosArtifactEvents() {}
 
     @SubscribeEvent
@@ -44,6 +46,10 @@ public final class CuriosArtifactEvents {
             }
         }
 
+        int udavRings = CuriosCompat.countItem(player, "ring", GranatometMod.UDAV_RING.get());
+        applyRingBonus(player.getAttribute(Attributes.MOVEMENT_SPEED), UDAV_MOVE_ID, "Udav movement bonus", udavRings);
+        applyRingBonus(player.getAttribute(Attributes.ATTACK_SPEED), UDAV_ATTACK_ID, "Udav attack speed bonus", udavRings);
+
         AttributeInstance attack = player.getAttribute(Attributes.ATTACK_SPEED);
         if (attack != null) {
             int rings = CuriosCompat.countItem(player, "ring", GranatometMod.QUICK_SORCERER_RING.get());
@@ -54,6 +60,14 @@ public final class CuriosArtifactEvents {
             if (rings > 0 && attack.getModifier(RING_SPEED_ID) == null)
                 attack.addTransientModifier(new AttributeModifier(RING_SPEED_ID, "Quick sorcerer rings attack penalty", penalty, AttributeModifier.Operation.MULTIPLY_TOTAL));
         }
+    }
+
+    private static void applyRingBonus(AttributeInstance attribute, UUID id, String name, int count) {
+        if (attribute == null) return;
+        AttributeModifier current = attribute.getModifier(id);
+        double amount = 0.05D * count;
+        if (current != null && (count == 0 || Math.abs(current.getAmount() - amount) > 1.0E-6D)) attribute.removeModifier(id);
+        if (count > 0 && attribute.getModifier(id) == null) attribute.addTransientModifier(new AttributeModifier(id, name, amount, AttributeModifier.Operation.MULTIPLY_TOTAL));
     }
 
     @SubscribeEvent
@@ -98,6 +112,13 @@ public final class CuriosArtifactEvents {
         } else if (stack.is(GranatometMod.POOR_SORCERER_RING.get())) {
             event.getToolTip().add(Component.literal("Каждое кольцо снижает любой расход сусла на 15%.").withStyle(ChatFormatting.GRAY));
             event.getToolTip().add(Component.literal("Но каждое кольцо уменьшает ближний урон на 7%.").withStyle(ChatFormatting.RED));
+        } else if (stack.is(GranatometMod.UDAV_RING.get())) {
+            event.getToolTip().add(Component.literal("Каждое кольцо ускоряет восстановление сусла на 4%.").withStyle(ChatFormatting.GREEN));
+            event.getToolTip().add(Component.literal("Каждое кольцо увеличивает скорость передвижения и атаки на 5%.").withStyle(ChatFormatting.GREEN));
+            event.getToolTip().add(Component.literal("Каждое кольцо уменьшает магический урон на 8%.").withStyle(ChatFormatting.RED));
+        } else if (stack.is(GranatometMod.YOSYP_RING.get())) {
+            event.getToolTip().add(Component.literal("Каждое кольцо увеличивает магический урон на 7%.").withStyle(ChatFormatting.GREEN));
+            event.getToolTip().add(Component.literal("Каждое кольцо увеличивает расход сусла на 5%.").withStyle(ChatFormatting.RED));
         } else if (stack.is(GranatometMod.FIRST_SORCERER_REGALIA.get())) {
             event.getToolTip().add(Component.literal("Получаемый урон увеличивается в 1.5 раза.").withStyle(ChatFormatting.RED));
             event.getToolTip().add(Component.literal("Перезарядки всех предметов короче на 15%.").withStyle(ChatFormatting.GREEN));

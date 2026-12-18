@@ -11,6 +11,7 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.material.MapColor;
 import net.minecraft.world.item.enchantment.Enchantment;
@@ -38,17 +39,24 @@ public class GranatometMod {
     public static final DeferredRegister<MobEffect> EFFECTS = DeferredRegister.create(ForgeRegistries.MOB_EFFECTS, MOD_ID);
     public static final DeferredRegister<Enchantment> ENCHANTMENTS = DeferredRegister.create(ForgeRegistries.ENCHANTMENTS, MOD_ID);
     public static final DeferredRegister<MenuType<?>> MENUS = DeferredRegister.create(ForgeRegistries.MENU_TYPES, MOD_ID);
+    public static final DeferredRegister<BlockEntityType<?>> BLOCK_ENTITIES = DeferredRegister.create(ForgeRegistries.BLOCK_ENTITY_TYPES, MOD_ID);
     public static final DeferredRegister<CreativeModeTab> CREATIVE_TABS = DeferredRegister.create(Registries.CREATIVE_MODE_TAB, MOD_ID);
 
     public static final RegistryObject<Block> MALACHITE_ORE = BLOCKS.register("malachite_ore",
             () -> new Block(BlockBehaviour.Properties.of().mapColor(MapColor.STONE).strength(5.0F, 6.0F).requiresCorrectToolForDrops()));
     public static final RegistryObject<Block> BURMALDAN_ORE = BLOCKS.register("burmaldan_ore",
             () -> new Block(BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_RED).strength(3.0F, 3.0F).requiresCorrectToolForDrops()));
+    public static final RegistryObject<Block> BIOETHANOL_STATION = BLOCKS.register("bioethanol_station",
+            () -> new BioethanolStationBlock(BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_RED).strength(5.0F).requiresCorrectToolForDrops()));
     public static final RegistryObject<Block> MALACHITE_WORKBENCH = BLOCKS.register("malachite_workbench",
             () -> new MalachiteWorkbenchBlock(BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_CYAN).strength(4.0F)));
     public static final RegistryObject<Item> BURMALDAN_ORE_ITEM = ITEMS.register("burmaldan_ore",
             () -> new net.minecraft.world.item.BlockItem(BURMALDAN_ORE.get(), new Item.Properties()));
     public static final RegistryObject<Item> BURMALDAN = ITEMS.register("burmaldan", () -> new Item(new Item.Properties()));
+    public static final RegistryObject<Item> BIOETHANOL_STATION_ITEM = ITEMS.register("bioethanol_station",
+            () -> new net.minecraft.world.item.BlockItem(BIOETHANOL_STATION.get(), new Item.Properties()));
+    public static final RegistryObject<BlockEntityType<BioethanolStationBlockEntity>> BIOETHANOL_STATION_BE = BLOCK_ENTITIES.register("bioethanol_station",
+            () -> BlockEntityType.Builder.of(BioethanolStationBlockEntity::new, BIOETHANOL_STATION.get()).build(null));
     public static final RegistryObject<Item> MALACHITE_WORKBENCH_ITEM = ITEMS.register("malachite_workbench",
             () -> new net.minecraft.world.item.BlockItem(MALACHITE_WORKBENCH.get(), new Item.Properties()));
     public static final RegistryObject<Item> MALACHITE_ORE_ITEM = ITEMS.register("malachite_ore",
@@ -71,6 +79,8 @@ public class GranatometMod {
     public static final RegistryObject<Item> QUICK_SORCERER_RING = ITEMS.register("quick_sorcerer_ring", () -> new QuickSorcererRingItem(new Item.Properties().stacksTo(1)));
     public static final RegistryObject<Item> FAT_SORCERER_RING = ITEMS.register("fat_sorcerer_ring", () -> new Item(new Item.Properties().stacksTo(1)));
     public static final RegistryObject<Item> POOR_SORCERER_RING = ITEMS.register("poor_sorcerer_ring", () -> new Item(new Item.Properties().stacksTo(1)));
+    public static final RegistryObject<Item> UDAV_RING = ITEMS.register("udav_ring", () -> new Item(new Item.Properties().stacksTo(1)));
+    public static final RegistryObject<Item> YOSYP_RING = ITEMS.register("yosyp_ring", () -> new Item(new Item.Properties().stacksTo(1)));
     public static final RegistryObject<Item> FIRST_SORCERER_REGALIA = ITEMS.register("first_sorcerer_regalia", () -> new FirstSorcererRegaliaItem(new Item.Properties().stacksTo(1)));
     public static final RegistryObject<Item> DESERT_STEEL = ITEMS.register("desert_steel",
             () -> new AncientSteelItem(new Item.Properties()));
@@ -172,6 +182,7 @@ public class GranatometMod {
                 output.accept(MALACHITE_ORE_ITEM.get());
                 output.accept(BURMALDAN_ORE_ITEM.get());
                 output.accept(BURMALDAN.get());
+                output.accept(BIOETHANOL_STATION_ITEM.get());
                 output.accept(MALACHITE_WORKBENCH_ITEM.get());
                 output.accept(RAW_MALACHITE.get());
                 output.accept(MALACHITE_INGOT.get());
@@ -186,6 +197,8 @@ public class GranatometMod {
                 output.accept(QUICK_SORCERER_RING.get());
                 output.accept(FAT_SORCERER_RING.get());
                 output.accept(POOR_SORCERER_RING.get());
+                output.accept(UDAV_RING.get());
+                output.accept(YOSYP_RING.get());
                 output.accept(FIRST_SORCERER_REGALIA.get());
                 output.accept(DESERT_STEEL.get());
                 output.accept(DUNE_SABRE.get());
@@ -231,6 +244,7 @@ public class GranatometMod {
         ENCHANTMENTS.register(bus);
         EFFECTS.register(bus);
         MENUS.register(bus);
+        BLOCK_ENTITIES.register(bus);
         SusloNetwork.register();
         // Force custom gamerule registration before any world is created.
         LenientDeathRule.register();

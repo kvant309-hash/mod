@@ -34,6 +34,10 @@ public final class SusloManager {
             int level = EnchantmentHelper.getItemEnchantmentLevel(GranatometMod.SUSLYARI.get(), armor);
             if (level > 0) regeneration += 1.0D + level;
         }
+        if (net.minecraftforge.fml.ModList.get().isLoaded("curios")) {
+            int udavRings = CuriosCompat.countItem(player, "ring", GranatometMod.UDAV_RING.get());
+            regeneration *= 1.0D + 0.04D * udavRings;
+        }
         return regeneration;
     }
 
@@ -68,7 +72,12 @@ public final class SusloManager {
     }
 
     public static double getEffectiveCost(double baseCost, ItemStack stack, Player player) {
-        return getEffectiveCost(baseCost, stack) * getCuriosCostMultiplier(player);
+        double multiplier = getCuriosCostMultiplier(player);
+        if (player != null && net.minecraftforge.fml.ModList.get().isLoaded("curios")) {
+            int yosypRings = CuriosCompat.countItem(player, "ring", GranatometMod.YOSYP_RING.get());
+            multiplier *= Math.pow(1.05D, yosypRings);
+        }
+        return getEffectiveCost(baseCost, stack) * multiplier;
     }
 
     public static double getBaseCost(ItemStack stack) {
