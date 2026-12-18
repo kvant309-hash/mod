@@ -63,6 +63,6 @@ public final class SusloHud {
         g.fill(x - 1, y - 1, x + width + 1, y + height + 1, bg);
         g.fill(x, y, x + width, y + height, (a << 24) | 0x00404048);
         g.fill(x, y, x + (int)(width * fillRatio), y + height, fill);
-        g.fill(x, y, x + (int)(width * value / SusloManager.MAX_SUSLO), y + 1, (a << 24) | edgeRgb);
+        g.fill(x, y, x + (int)(width * fillRatio), y + 1, (a << 24) | edgeRgb);
     }
 }

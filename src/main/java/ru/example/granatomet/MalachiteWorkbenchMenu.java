@@ -22,6 +22,8 @@ import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.enchantment.Enchantment;
 import net.minecraft.world.item.enchantment.EnchantmentHelper;
+import net.minecraft.world.item.enchantment.EnchantmentInstance;
+import net.minecraft.world.item.enchantment.EnchantedBookItem;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.level.Level;
@@ -124,9 +126,52 @@ public class MalachiteWorkbenchMenu extends AbstractContainerMenu implements Con
         if (matches(new String[]{"  S", " R ", "R  "}, Map.of(
                 'S', Ingredient.of(Items.WITHER_SKELETON_SKULL), 'R', Ingredient.of(GranatometMod.WITHER_RIB.get()))))
             return new ItemStack(GranatometMod.WITHER_STAFF.get());
+        ItemStack book = findMagicBookRecipe();
+        if (!book.isEmpty()) return book;
+        if (getGaz() >= 45 && hasSingleLeatherRecipe()) return new ItemStack(GranatometMod.INFUSED_LEATHER.get());
         return ItemStack.EMPTY;
     }
 
+    private boolean hasSingleLeatherRecipe() {
+        int leather = 0;
+        for (int i = 0; i < 9; i++) {
+            ItemStack stack = craftSlots.getItem(i);
+            if (stack.isEmpty()) continue;
+            if (!stack.is(Items.LEATHER) || stack.getCount() != 1) return false;
+            leather += stack.getCount();
+        }
+        return leather == 1;
+    }
+
+    private ItemStack findMagicBookRecipe() {
+        int leather = 0;
+        int leaves = 0;
+        net.minecraft.world.item.Item leafType = null;
+        for (int i = 0; i < 9; i++) {
+            ItemStack stack = craftSlots.getItem(i);
+            if (stack.isEmpty()) continue;
+            if (stack.is(GranatometMod.INFUSED_LEATHER.get())) {
+                leather += stack.getCount();
+                continue;
+            }
+            net.minecraft.world.item.Item item = stack.getItem();
+            if (item == GranatometMod.STRANGE_LEAF_SUSLYARI.get()
+                    || item == GranatometMod.STRANGE_LEAF_SUSLOEMKOST.get()
+                    || item == GranatometMod.STRANGE_LEAF_ASUSLAN.get()) {
+                if (leafType != null && leafType != item) return ItemStack.EMPTY;
+                leafType = item;
+                leaves += stack.getCount();
+            } else return ItemStack.EMPTY;
+        }
+        if (leather != 1 || leaves < 1 || leaves > 3 || leafType == null) return ItemStack.EMPTY;
+        Enchantment enchantment = leafType == GranatometMod.STRANGE_LEAF_SUSLYARI.get()
+                ? GranatometMod.SUSLYARI.get()
+                : leafType == GranatometMod.STRANGE_LEAF_SUSLOEMKOST.get()
+                ? GranatometMod.SUSLOEMKOST.get() : GranatometMod.ASUSLAN.get();
+        ItemStack book = new ItemStack(Items.ENCHANTED_BOOK);
+        EnchantedBookItem.addEnchantment(book, new EnchantmentInstance(enchantment, leaves));
+        return book;
+    }
 
     private boolean matches(String[] pattern, Map<Character, Ingredient> keys) {
         for (int mirror = 0; mirror < 2; mirror++) {
@@ -168,14 +213,30 @@ public class MalachiteWorkbenchMenu extends AbstractContainerMenu implements Con
             if (button == 0 && clickType == ClickType.PICKUP && !player.level().isClientSide) {
                 ItemStack preview = result.getItem(0);
                 if (preview.isEmpty() || !isAllowedOutput(preview)) return;
-                ItemStack crafted = rollResult(preview.copy(), getGaz(), player.level().random, player.level().registryAccess());
+                int gazAtCraft = getGaz();
+                ItemStack crafted = preview.copy();
+                if (crafted.is(Items.ENCHANTED_BOOK)) {
+                    int curseChance = Math.max(0, Math.min(100, 100 - gazAtCraft));
+                    if (curseChance > 0 && player.level().random.nextInt(100) < curseChance) {
+                        List<Enchantment> curses = BuiltInRegistries.ENCHANTMENT.stream().filter(Enchantment::isCurse).toList();
+                        if (!curses.isEmpty()) {
+                            Enchantment curse = curses.get(player.level().random.nextInt(curses.size()));
+                            EnchantedBookItem.addEnchantment(crafted, new EnchantmentInstance(curse, 1));
+                        }
+                    }
+                } else {
+                    crafted = rollResult(crafted, gazAtCraft, player.level().random, player.level().registryAccess());
+                }
                 if (!player.getInventory().add(crafted)) player.drop(crafted, false);
                 for (int i = 0; i < 9; i++) {
                     ItemStack input = craftSlots.getItem(i);
-                    if (!input.isEmpty()) craftSlots.removeItem(i, 1);
+                    if (!input.isEmpty()) craftSlots.removeItem(i, preview.is(Items.ENCHANTED_BOOK) && !input.is(GranatometMod.INFUSED_LEATHER.get()) ? input.getCount() : 1);
                 }
                 ItemStack fuel = sacrifice.getItem(0);
-                if (!fuel.isEmpty()) sacrifice.removeItem(0, 1);
+                if (!fuel.isEmpty()) {
+                    EnchantmentHelper.setEnchantments(Map.of(), fuel);
+                    sacrifice.setChanged();
+                }
                 spawnCraftParticles(player.level());
                 player.level().playSound(null, pos, SoundEvents.LIGHTNING_BOLT_THUNDER, SoundSource.BLOCKS, 0.9F, 1.0F);
                 player.level().playSound(null, pos, SoundEvents.LIGHTNING_BOLT_IMPACT, SoundSource.BLOCKS, 0.9F, 1.0F);

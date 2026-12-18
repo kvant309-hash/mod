@@ -137,6 +137,11 @@ public final class FinskiyIceClient {
 
     @SubscribeEvent public static void hideHand(RenderHandEvent event) {
         Minecraft mc = Minecraft.getInstance();
+        if (event.getHand() == net.minecraft.world.InteractionHand.OFF_HAND && mc.player != null
+                && mc.player.getOffhandItem().getItem() instanceof FinskiyIceItem) {
+            event.setCanceled(true);
+            return;
+        }
         // Hide the vanilla first-person hand only after scope animation completes.
         // As soon as unscope begins, scoped becomes false and the rifle is visible.
         if (scoped && !enteringScope && !leavingScope && mc.player != null

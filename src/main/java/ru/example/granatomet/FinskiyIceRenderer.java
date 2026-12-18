@@ -15,6 +15,14 @@ public class FinskiyIceRenderer extends GeoItemRenderer<FinskiyIceItem> {
     }
 
     @Override
+    public void renderByItem(ItemStack stack, ItemDisplayContext context, PoseStack poseStack,
+                             MultiBufferSource bufferSource, int packedLight, int packedOverlay) {
+        if (context == ItemDisplayContext.FIRST_PERSON_LEFT_HAND
+                || context == ItemDisplayContext.THIRD_PERSON_LEFT_HAND) return;
+        super.renderByItem(stack, context, poseStack, bufferSource, packedLight, packedOverlay);
+    }
+
+    @Override
     protected void renderInGui(ItemDisplayContext context, PoseStack poseStack,
                                MultiBufferSource bufferSource, int packedLight, int packedOverlay) {
         Minecraft mc = Minecraft.getInstance();
