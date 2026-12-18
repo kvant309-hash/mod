@@ -85,5 +85,19 @@
   "tooltip.granatomet.stat.fat_ring_cost": "Расход сусла: %s за 0,5 сердца",
   "tooltip.granatomet.stat.bastion_cost": "Расход сусла: %s за единицу поглощённого урона",
   "tooltip.granatomet.stat.suslo_cost_per_tick": "Расход сусла: %s за тик",
-  "item.granatomet.yosyp_ring": "Кольцо йосыпа колдуна"
+  "item.granatomet.yosyp_ring": "Кольцо йосыпа колдуна",
+  "block.granatomet.bioethanol_station": "Биоэтиловая станция",
+  "item.granatomet.bioethanol_station": "Биоэтиловая станция",
+  "item.granatomet.udav_ring": "Кольцо удава",
+  "emi.category.granatomet.bioethanol_station": "Биоэтиловое создание",
+  "advancements.granatomet.malafit.title": "Малафит",
+  "advancements.granatomet.malafit.description": "Добудьте необработанный малафит.",
+  "advancements.granatomet.craft_drunk_order.title": "Крафт пьяного порядка",
+  "advancements.granatomet.craft_drunk_order.description": "Создайте и откройте малафитовый верстак.",
+  "advancements.granatomet.potuzhny_metal.title": "Потужный металл",
+  "advancements.granatomet.potuzhny_metal.description": "Получите первый обогащённый малафит.",
+  "advancements.granatomet.tabellnoe.title": "Табельное",
+  "advancements.granatomet.tabellnoe.description": "Создайте свой первый Дагон.",
+  "advancements.granatomet.zakus.title": "Закусь",
+  "advancements.granatomet.zakus.description": "Поднимите первый бурмальдан."
 }

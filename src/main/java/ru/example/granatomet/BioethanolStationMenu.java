@@ -141,7 +141,9 @@ public class BioethanolStationMenu extends AbstractContainerMenu {
         if (hit) {
             craftProgress = Math.min(100, craftProgress+20);
             qteSpeed += 10;
+            int previousTarget = qteTarget;
             qteTarget = player.getRandom().nextInt(801);
+            if (qteTarget == previousTarget) qteTarget = (previousTarget + 1) % 801;
         } else {
             craftProgress = Math.max(0, craftProgress-40);
             qteSpeed = 50;

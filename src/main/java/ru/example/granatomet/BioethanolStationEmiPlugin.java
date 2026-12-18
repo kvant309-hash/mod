@@ -53,27 +53,30 @@ public class BioethanolStationEmiPlugin implements EmiPlugin {
             EmiIngredient ingredient=EmiIngredient.of(Ingredient.of(keys.get(c)));
             grid[row*3+col]=ingredient; inputs.add(ingredient);
         }
-        registry.addRecipe(new StationRecipe(new ResourceLocation(GranatometMod.MOD_ID,"bioethanol_station/"+path),grid,inputs,EmiStack.of(new ItemStack(output))));
+        EmiIngredient fuel = EmiIngredient.of(Ingredient.of(GranatometMod.BURMALDAN.get()));
+        inputs.add(fuel);
+        registry.addRecipe(new StationRecipe(new ResourceLocation(GranatometMod.MOD_ID,"bioethanol_station/"+path),grid,inputs,fuel,EmiStack.of(new ItemStack(output))));
     }
 
     private static final class StationRecipe implements EmiRecipe {
-        private final ResourceLocation id; private final EmiIngredient[] grid; private final List<EmiIngredient> inputs; private final List<EmiStack> outputs;
-        private StationRecipe(ResourceLocation id,EmiIngredient[] grid,List<EmiIngredient> inputs,EmiStack output) {
-            this.id=id; this.grid=grid; this.inputs=List.copyOf(inputs); this.outputs=List.of(output);
+        private final ResourceLocation id; private final EmiIngredient[] grid; private final List<EmiIngredient> inputs; private final List<EmiStack> outputs; private final EmiIngredient fuel;
+        private StationRecipe(ResourceLocation id,EmiIngredient[] grid,List<EmiIngredient> inputs,EmiIngredient fuel,EmiStack output) {
+            this.id=id; this.grid=grid; this.inputs=List.copyOf(inputs); this.fuel=fuel; this.outputs=List.of(output);
         }
         @Override public EmiRecipeCategory getCategory(){return CATEGORY;}
         @Override public ResourceLocation getId(){return id;}
         @Override public List<EmiIngredient> getInputs(){return inputs;}
         @Override public List<EmiStack> getOutputs(){return outputs;}
         @Override public int getDisplayWidth(){return 150;}
-        @Override public int getDisplayHeight(){return 82;}
+        @Override public int getDisplayHeight(){return 94;}
         @Override public boolean supportsRecipeTree(){return false;}
         @Override public void addWidgets(WidgetHolder widgets) {
             widgets.addTexture(EmiTexture.EMPTY_ARROW,68,20);
             for(int i=0;i<grid.length;i++) if(grid[i]!=null) widgets.addSlot(grid[i],(i%3)*18,(i/3)*18);
             widgets.addSlot(outputs.get(0),112,20).recipeContext(this);
-            widgets.addText(net.minecraft.network.chat.Component.literal("QTE · 5 нажатий"),73,58,0xFFB73535,false);
-            widgets.addText(net.minecraft.network.chat.Component.literal("Топливо: бурмальдан"),73,69,0xFF8C2828,false);
+            widgets.addSlot(fuel,80,48);
+            widgets.addText(net.minecraft.network.chat.Component.literal("QTE · 5 попаданий"),73,70,0xFFB73535,false);
+            widgets.addText(net.minecraft.network.chat.Component.literal("Бурмальдан: 2/4 за клик"),73,82,0xFF8C2828,false);
         }
     }
 }
