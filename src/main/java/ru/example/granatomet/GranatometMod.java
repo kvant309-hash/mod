@@ -47,8 +47,13 @@ public class GranatometMod {
 
     public static final RegistryObject<Block> MALACHITE_ORE = BLOCKS.register("malachite_ore",
             () -> new Block(BlockBehaviour.Properties.of().mapColor(MapColor.STONE).strength(5.0F, 6.0F).requiresCorrectToolForDrops()));
+    public static final RegistryObject<Block> BURMALDAN_ORE = BLOCKS.register("burmaldan_ore",
+            () -> new Block(BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_RED).strength(3.0F, 3.0F).requiresCorrectToolForDrops()));
     public static final RegistryObject<Block> MALACHITE_WORKBENCH = BLOCKS.register("malachite_workbench",
             () -> new MalachiteWorkbenchBlock(BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_CYAN).strength(4.0F)));
+    public static final RegistryObject<Item> BURMALDAN_ORE_ITEM = ITEMS.register("burmaldan_ore",
+            () -> new net.minecraft.world.item.BlockItem(BURMALDAN_ORE.get(), new Item.Properties()));
+    public static final RegistryObject<Item> BURMALDAN = ITEMS.register("burmaldan", () -> new Item(new Item.Properties()));
     public static final RegistryObject<Item> MALACHITE_WORKBENCH_ITEM = ITEMS.register("malachite_workbench",
             () -> new net.minecraft.world.item.BlockItem(MALACHITE_WORKBENCH.get(), new Item.Properties()));
     public static final RegistryObject<Item> MALACHITE_ORE_ITEM = ITEMS.register("malachite_ore",
@@ -170,6 +175,8 @@ public class GranatometMod {
             .icon(() -> new ItemStack(MALACHITE_WORKBENCH_ITEM.get()))
             .displayItems((parameters, output) -> {
                 output.accept(MALACHITE_ORE_ITEM.get());
+                output.accept(BURMALDAN_ORE_ITEM.get());
+                output.accept(BURMALDAN.get());
                 output.accept(MALACHITE_WORKBENCH_ITEM.get());
                 output.accept(RAW_MALACHITE.get());
                 output.accept(MALACHITE_INGOT.get());

@@ -22,7 +22,9 @@ public final class SusloTooltipEvents {
         event.getToolTip().removeIf(line -> {
             String value = line.getString().toLowerCase(Locale.ROOT);
             return value.startsWith("расход сусла:") || value.startsWith("расход маны:")
-                    || value.startsWith("перезарядка:");
+                    || value.contains("перезарядка") || value.startsWith("затраты:")
+                    || (value.startsWith("пкм:") && value.contains("сусла"))
+                    || value.contains("стоят 15 сусла") || value.contains("тратится 15 сусла");
         });
         Player player = event.getEntity() instanceof Player p ? p : null;
         double cost = fatRing ? SusloManager.getEffectiveCost(15.0D, ItemStack.EMPTY, player)
