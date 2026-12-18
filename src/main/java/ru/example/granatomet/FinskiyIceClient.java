@@ -2,6 +2,7 @@ package ru.example.granatomet;
 
 import com.mojang.blaze3d.platform.InputConstants;
 import net.minecraft.client.Minecraft;
+import net.minecraft.world.item.ItemStack;
 import net.minecraftforge.client.event.RenderGuiOverlayEvent;
 import net.minecraftforge.client.event.RenderHandEvent;
 import net.minecraftforge.client.event.InputEvent;
@@ -66,6 +67,12 @@ public final class FinskiyIceClient {
     @SubscribeEvent public static void onClientTick(TickEvent.ClientTickEvent event) {
         if (event.phase != TickEvent.Phase.END) return;
         Minecraft mc = Minecraft.getInstance();
+        if (mc.player != null && mc.player.getOffhandItem().is(GranatometMod.FINSKIY_ICE.get())) {
+            // Client-side guard: never let the custom animated renderer see the rifle in offhand.
+            ItemStack blocked = mc.player.getOffhandItem().copy();
+            mc.player.setItemInHand(net.minecraft.world.InteractionHand.OFF_HAND, ItemStack.EMPTY);
+            mc.player.getInventory().add(blocked);
+        }
         if (mc.player == null || !mc.player.getMainHandItem().is(GranatometMod.FINSKIY_ICE.get())) {
             scoped = false;
             enteringScope = false;
