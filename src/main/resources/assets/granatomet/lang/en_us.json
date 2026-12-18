@@ -66,5 +66,9 @@
   "block.granatomet.burmaldan_ore": "Burmaldan Ore",
   "item.granatomet.burmaldan": "Burmaldan",
   "attribute.name.granatomet.magic_resistance": "Magic damage resistance",
-  "tooltip.granatomet.stat.parry_cooldown": "Cooldown after a successful parry: %s sec."
+  "tooltip.granatomet.stat.parry_cooldown": "Cooldown after a successful parry: %s sec.",
+  "tooltip.granatomet.stat.suslo_cost": "Suslo cost: %s",
+  "tooltip.granatomet.stat.cooldown": "Cooldown: %s sec.",
+  "death.attack.granatomet.magic": "%1$s was consumed by magic",
+  "death.attack.granatomet.magic.player": "%1$s was consumed by %2$s's magic"
 }

@@ -77,5 +77,9 @@
   "block.granatomet.burmaldan_ore": "Бурмальдановая руда",
   "item.granatomet.burmaldan": "Бурмальдан",
   "attribute.name.granatomet.magic_resistance": "Сопротивление магическому урону",
-  "tooltip.granatomet.stat.parry_cooldown": "Перезарядка при успешном парировании: %s сек."
+  "tooltip.granatomet.stat.parry_cooldown": "Перезарядка при успешном парировании: %s сек.",
+  "tooltip.granatomet.stat.suslo_cost": "Расход сусла: %s",
+  "tooltip.granatomet.stat.cooldown": "Перезарядка: %s сек.",
+  "death.attack.granatomet.magic": "%1$s поглотила магия",
+  "death.attack.granatomet.magic.player": "%1$s была поглощена магией %2$s"
 }
