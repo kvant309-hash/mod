@@ -14,9 +14,7 @@ public final class MagicDamageEvents {
     @SubscribeEvent
     public static void onMobJoin(EntityJoinLevelEvent event) {
         if (event.getLevel().isClientSide || !(event.getEntity() instanceof Mob mob)) return;
-        if (!mob.getAttributes().hasAttribute(GranatometMod.MAGIC_RESISTANCE.get())) {
-            mob.getAttributes().registerAttribute(GranatometMod.MAGIC_RESISTANCE.get()).setBaseValue(0.20D);
-        }
+        MagicResistance.ensure(mob);
     }
 
     @SubscribeEvent
@@ -29,13 +27,8 @@ public final class MagicDamageEvents {
             event.setAmount(event.getAmount() * 1.25F);
         }
         if (event.getEntity() instanceof Mob mob) {
-            var resistance = mob.getAttribute(GranatometMod.MAGIC_RESISTANCE.get());
-            if (resistance == null) {
-                resistance = mob.getAttributes().registerAttribute(GranatometMod.MAGIC_RESISTANCE.get());
-                resistance.setBaseValue(0.20D);
-            }
-            double value = Math.max(0.0D, Math.min(1.0D, resistance.getValue()));
-            event.setAmount((float)(event.getAmount() * (1.0D - value)));
+            double resistance = MagicResistance.get(mob);
+            event.setAmount((float)(event.getAmount() * (1.0D - resistance)));
         }
     }
 }

@@ -2,8 +2,6 @@ package ru.example.granatomet;
 
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.MobCategory;
-import net.minecraft.world.entity.ai.attributes.Attribute;
-import net.minecraft.world.entity.ai.attributes.RangedAttribute;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.Item;
@@ -34,9 +32,6 @@ public class GranatometMod {
     public static final DeferredRegister<SoundEvent> SOUND_EVENTS = DeferredRegister.create(ForgeRegistries.SOUND_EVENTS, MOD_ID);
     public static final RegistryObject<SoundEvent> RESPAWN_PLACEHOLDER_SOUND = SOUND_EVENTS.register("respawn_placeholder",
             () -> SoundEvent.createVariableRangeEvent(new ResourceLocation(MOD_ID, "respawn_placeholder")));
-    public static final DeferredRegister<Attribute> ATTRIBUTES = DeferredRegister.create(ForgeRegistries.ATTRIBUTES, MOD_ID);
-    public static final RegistryObject<Attribute> MAGIC_RESISTANCE = ATTRIBUTES.register("magic_resistance",
-            () -> new RangedAttribute("attribute.name.granatomet.magic_resistance", 0.20D, 0.0D, 1.0D).setSyncable(true));
     public static final DeferredRegister<Block> BLOCKS = DeferredRegister.create(ForgeRegistries.BLOCKS, MOD_ID);
     public static final DeferredRegister<Item> ITEMS = DeferredRegister.create(ForgeRegistries.ITEMS, MOD_ID);
     public static final DeferredRegister<EntityType<?>> ENTITIES = DeferredRegister.create(ForgeRegistries.ENTITY_TYPES, MOD_ID);
@@ -230,7 +225,6 @@ public class GranatometMod {
     public GranatometMod() {
         IEventBus bus = FMLJavaModLoadingContext.get().getModEventBus();
         SOUND_EVENTS.register(bus);
-        ATTRIBUTES.register(bus);
         BLOCKS.register(bus);
         ITEMS.register(bus);
         ENTITIES.register(bus);

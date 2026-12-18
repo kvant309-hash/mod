@@ -21,7 +21,9 @@ public final class MagicDamage {
     private MagicDamage() {}
 
     public static DamageSource source(Level level, Entity attacker, Entity direct) {
-        return level.damageSources().source(TYPE, direct, attacker);
+        return new DamageSource(level.registryAccess()
+                .registryOrThrow(net.minecraft.core.registries.Registries.DAMAGE_TYPE)
+                .getHolderOrThrow(TYPE), direct, attacker);
     }
 
     public static boolean isMagic(DamageSource source) {
