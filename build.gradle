@@ -1,0 +1,32 @@
+plugins { id 'eclipse'; id 'idea'; id 'maven-publish'; id 'net.minecraftforge.gradle' version '[6.0,6.2)' }
+group='ru.example.granatomet'; version='1.0.0'
+base { archivesName='GranatometMod' }
+java.toolchain.languageVersion=JavaLanguageVersion.of(17)
+repositories {
+    maven { name = 'GeckoLib'; url = 'https://dl.cloudsmith.io/public/geckolib3/geckolib/maven/' }
+    maven { name = 'Sleeping Town'; url = 'https://repo.sleeping.town/' }
+    maven { name = 'Curios'; url = 'https://maven.theillusivec4.top/' }
+}
+minecraft {
+ mappings channel:'official', version:'1.20.1'
+ runs {
+  client { workingDirectory project.file('run'); property 'forge.logging.console.level','debug'; property 'mixin.env.remapRefMap','true'; property 'mixin.env.refMapRemappingFile', "${projectDir}/build/createSrgToMcp/output.srg"; mods { granatomet { source sourceSets.main } } }
+  server { workingDirectory project.file('run'); property 'forge.logging.console.level','debug'; mods { granatomet { source sourceSets.main } } }
+ }
+}
+dependencies {
+ minecraft 'net.minecraftforge:forge:1.20.1-47.2.0'
+ // Optional compile-time API: EMI itself is not bundled or required by this mod.
+ compileOnly fg.deobf('dev.emi:emi-forge:1.1.23+1.20.1:api')
+ compileOnly fg.deobf('top.theillusivec4.curios:curios-forge:5.14.1+1.20.1:api')
+    implementation fg.deobf('software.bernie.geckolib:geckolib-forge-1.20.1:4.4.9')
+}
+tasks.named('processResources', ProcessResources).configure {
+ var props=[mod_id:'granatomet',mod_name:'Granatomet',mod_license:'MIT',mod_version:project.version,mod_authors:'You',mod_description:'Adds a grenade launcher and ammunition.']
+ inputs.properties props
+ filesMatching(['META-INF/mods.toml']) { expand props }
+}
+tasks.named('jar',Jar).configure { manifest { attributes(['Specification-Title':'granatomet','Specification-Version':'1','Implementation-Title':project.name,'Implementation-Version':project.version]) }; finalizedBy 'reobfJar' }
+
+// Keep source and resource text encoding deterministic across systems.
+tasks.withType(JavaCompile).configureEach { options.encoding = 'UTF-8' }
