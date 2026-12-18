@@ -166,7 +166,7 @@ public class MeatHookProjectile extends Entity {
     @Override protected void readAdditionalSaveData(CompoundTag tag) {
         origin = new Vec3(tag.getDouble("OriginX"), tag.getDouble("OriginY"), tag.getDouble("OriginZ"));
         outboundDirection = new Vec3(tag.getDouble("DirX"), tag.getDouble("DirY"), tag.getDouble("DirZ"));
-        flightTicks = tag.getInt("FlightTicks"); hand = tag.getBoolean("HandOff") ? InteractionHand.OFF_HAND : InteractionHand.MAIN_HAND; launchSlot = tag.getInt("LaunchSlot");
+        flightTicks = tag.getInt("FlightTicks"); hand = tag.getBoolean("HandOff") ? InteractionHand.OFF_HAND : InteractionHand.MAIN_HAND; launchSlot = tag.contains("LaunchSlot") ? tag.getInt("LaunchSlot") : -1;
         if (tag.contains("OriginalStack")) originalStack = net.minecraft.world.item.ItemStack.of(tag.getCompound("OriginalStack"));
         if (tag.hasUUID("Owner")) entityData.set(OWNER, Optional.of(tag.getUUID("Owner")));
         if (tag.hasUUID("Victim")) entityData.set(VICTIM, Optional.of(tag.getUUID("Victim")));
