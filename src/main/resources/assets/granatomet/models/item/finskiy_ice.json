@@ -41,18 +41,6 @@
         0
       ]
     },
-    "gui": {
-      "rotation": [
-        0,
-        87,
-        0
-      ],
-      "translation": [
-        2.75,
-        -13,
-        80
-      ]
-    },
     "head": {
       "translation": [
         0,
