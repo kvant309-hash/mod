@@ -54,6 +54,7 @@ public class MeatHookItem extends SwordItem implements SusloEnchantedItem, Coold
             hook.setOrigin(origin);
             hook.setOriginalStack(held.copy());
             hook.setHand(hand);
+            hook.setLaunchSlot(hand == InteractionHand.MAIN_HAND ? player.getInventory().selected : -1);
             hook.setPos(origin.add(direction.scale(0.65D)));
             hook.setOutboundDirection(direction);
             level.addFreshEntity(hook);
