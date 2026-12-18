@@ -32,7 +32,6 @@ public class MalachiteWorkbenchEmiPlugin implements EmiPlugin {
     public void register(EmiRegistry registry) {
         registry.addCategory(CATEGORY);
         registry.addWorkstation(CATEGORY, WORKBENCH);
-        add(registry, "malachite_glove", new String[]{"IMI", "LIL", " L "},
                 Map.of('I', Items.IRON_INGOT, 'M', GranatometMod.MALACHITE_INGOT.get(), 'L', Items.LEATHER),
                 GranatometMod.MALACHITE_GLOVE.get());
         add(registry, "delayed_damage_clock", new String[]{" M ", "ICI", " L "},
@@ -40,34 +39,25 @@ public class MalachiteWorkbenchEmiPlugin implements EmiPlugin {
                         'C', Items.CLOCK, 'L', Items.LAPIS_LAZULI), GranatometMod.DELAYED_DAMAGE_CLOCK.get());
         add(registry, "infused_leather", new String[]{"   ", " L ", "   "},
                 Map.of('L', Items.LEATHER), GranatometMod.INFUSED_LEATHER.get());
-        add(registry, "finskiy_ice", new String[]{"S  ", "NMG", " LV"},
                 Map.of('S', Items.NETHER_STAR, 'N', Items.NETHERITE_SCRAP, 'M', GranatometMod.MALACHITE_INGOT.get(),
                         'G', Items.GLASS_PANE, 'L', Items.LEVER, 'V', GranatometMod.MALACHITE_INGOT.get()),
                 GranatometMod.FINSKIY_ICE.get());
-        add(registry, "dagon", new String[]{" NS", " BN", "B  "},
                 Map.of('N', Items.NETHERITE_SCRAP, 'S', GranatometMod.DAGON_CORE.get(), 'B', Items.BLAZE_ROD),
                 GranatometMod.DAGON.get());
-        add(registry, "dagon_core", new String[]{" M ", "MFM", " M "},
                 Map.of('M', GranatometMod.MALACHITE_INGOT.get(), 'F', Items.FIRE_CHARGE),
                 GranatometMod.DAGON_CORE.get());
-        add(registry, "meat_hook", new String[]{"  H", " CM", "C M"},
                 Map.of('H', Items.TRIPWIRE_HOOK, 'C', Items.CHAIN, 'M', GranatometMod.MALACHITE_INGOT.get()),
                 GranatometMod.MEAT_HOOK.get());
-        add(registry, "psi_amulet", new String[]{"MGM", "GSG", "MGM"},
                 Map.of('M', GranatometMod.MALACHITE_INGOT.get(), 'G', Items.GOLD_INGOT, 'S', GranatometMod.WARDEN_SOUL.get()),
                 GranatometMod.PSI_AMULET.get());
-        add(registry, "wither_staff", new String[]{"  S", " R ", "R  "},
                 Map.of('S', Items.WITHER_SKELETON_SKULL, 'R', GranatometMod.WITHER_RIB.get()),
                 GranatometMod.WITHER_STAFF.get());
-        add(registry, "staff_of_extinction", new String[]{" MS", " BM", "B  "},
                 Map.of('M', GranatometMod.ENRICHED_MALACHITE.get(), 'S', GranatometMod.SNIFFER_SOUL.get(), 'B', Items.STICK),
                 GranatometMod.STAFF_OF_EXTINCTION.get());
-        add(registry, "intelligent_blade", new String[]{" M ", " S ", " T "},
                 Map.of('M', GranatometMod.ENRICHED_MALACHITE.get(), 'S', GranatometMod.DESERT_STEEL.get(), 'T', Items.STICK),
                 GranatometMod.INTELLIGENT_BLADE.get());
         add(registry, "enriched_malachite", new String[]{"   ", " M ", "   "},
                 Map.of('M', GranatometMod.MALACHITE_INGOT.get()), GranatometMod.ENRICHED_MALACHITE.get());
-        add(registry, "managan", new String[]{"IBB", "DMM", "  L"},
                 Map.of('I', Items.IRON_INGOT, 'B', Items.MILK_BUCKET, 'D', Items.DISPENSER,
                         'M', GranatometMod.MALACHITE_INGOT.get(), 'L', Items.LEVER), GranatometMod.MANAGAN.get());
         addMagicBook(registry, "suslyari", GranatometMod.STRANGE_LEAF_SUSLYARI.get(), GranatometMod.SUSLYARI.get());

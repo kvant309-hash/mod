@@ -155,7 +155,12 @@ public class BioethanolStationMenu extends AbstractContainerMenu {
             ItemStack output = findRecipe();
             if (output.isEmpty()) return;
             if (!player.getInventory().add(output.copy())) player.drop(output.copy(), false);
-            for (int i=0;i<9;i++) if (!grid.getItem(i).isEmpty()) grid.removeItem(i,1);
+            for (int i=0;i<9;i++) if (!grid.getItem(i).isEmpty()) {
+                ItemStack input = grid.getItem(i);
+                ItemStack remainder = input.getItem().getCraftingRemainingItem(input);
+                grid.removeItem(i,1);
+                if (!remainder.isEmpty() && !player.getInventory().add(remainder)) player.drop(remainder,false);
+            }
             craftProgress=0; qteSpeed=10; qteTarget=player.getRandom().nextInt(801);
             updateResult(); broadcastChanges();
             return;

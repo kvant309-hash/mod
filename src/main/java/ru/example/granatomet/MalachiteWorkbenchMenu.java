@@ -94,48 +94,12 @@ public class MalachiteWorkbenchMenu extends AbstractContainerMenu implements Con
     private ItemStack findWorkbenchRecipe() {
         if (getGaz() >= 75 && hasSingleItemRecipe(GranatometMod.MALACHITE_INGOT.get()))
             return new ItemStack(GranatometMod.ENRICHED_MALACHITE.get());
-        if (matches(new String[]{"IMI", "LIL", " L "}, Map.of(
-                'I', Ingredient.of(Items.IRON_INGOT), 'M', Ingredient.of(GranatometMod.MALACHITE_INGOT.get()),
-                'L', Ingredient.of(Items.LEATHER)))) return new ItemStack(GranatometMod.MALACHITE_GLOVE.get());
-        if (matches(new String[]{"S  ", "NMG", " LV"}, Map.of(
-                'S', Ingredient.of(Items.NETHER_STAR), 'N', Ingredient.of(Items.NETHERITE_SCRAP),
-                'M', Ingredient.of(GranatometMod.MALACHITE_INGOT.get()), 'G', Ingredient.of(Items.GLASS_PANE),
-                'L', Ingredient.of(Items.LEVER), 'V', Ingredient.of(GranatometMod.MALACHITE_INGOT.get()))))
-            return new ItemStack(GranatometMod.FINSKIY_ICE.get());
-        if (getGaz() >= 15 && matches(new String[]{"IBB", "DMM", "  L"}, Map.of(
-                'I', Ingredient.of(Items.IRON_INGOT), 'B', Ingredient.of(Items.MILK_BUCKET),
-                'D', Ingredient.of(Items.DISPENSER), 'M', Ingredient.of(GranatometMod.MALACHITE_INGOT.get()),
-                'L', Ingredient.of(Items.LEVER)))) return new ItemStack(GranatometMod.MANAGAN.get());
         if (getGaz() >= 15 && matches(new String[]{" M ", "ICI", " L "}, Map.of(
                 'M', Ingredient.of(GranatometMod.MALACHITE_INGOT.get()), 'I', Ingredient.of(Items.IRON_INGOT),
                 'C', Ingredient.of(Items.CLOCK), 'L', Ingredient.of(Items.LAPIS_LAZULI))))
             return new ItemStack(GranatometMod.DELAYED_DAMAGE_CLOCK.get());
-        if (getGaz() >= 75 && matches(new String[]{" M ", " S ", " T "}, Map.of(
-                'M', Ingredient.of(GranatometMod.ENRICHED_MALACHITE.get()),
-                'S', Ingredient.of(GranatometMod.DESERT_STEEL.get()),
-                'T', Ingredient.of(Items.STICK)))) return new ItemStack(GranatometMod.INTELLIGENT_BLADE.get());
-        if (getGaz() >= 75 && matches(new String[]{" MS", " BM", "B  "}, Map.of(
-                'M', Ingredient.of(GranatometMod.ENRICHED_MALACHITE.get()),
-                'S', Ingredient.of(GranatometMod.SNIFFER_SOUL.get()),
-                'B', Ingredient.of(Items.STICK))))
-            return new ItemStack(GranatometMod.STAFF_OF_EXTINCTION.get());
 
 
-        if (matches(new String[]{" NS", " BN", "B  "}, Map.of(
-                'N', Ingredient.of(Items.NETHERITE_SCRAP), 'S', Ingredient.of(GranatometMod.DAGON_CORE.get()),
-                'B', Ingredient.of(Items.BLAZE_ROD)))) return new ItemStack(GranatometMod.DAGON.get());
-        if (matches(new String[]{" M ", "MFM", " M "}, Map.of(
-                'M', Ingredient.of(GranatometMod.MALACHITE_INGOT.get()), 'F', Ingredient.of(Items.FIRE_CHARGE))))
-            return new ItemStack(GranatometMod.DAGON_CORE.get());
-        if (matches(new String[]{"  H", " CM", "C M"}, Map.of(
-                'H', Ingredient.of(Items.TRIPWIRE_HOOK), 'C', Ingredient.of(Items.CHAIN),
-                'M', Ingredient.of(GranatometMod.MALACHITE_INGOT.get())))) return new ItemStack(GranatometMod.MEAT_HOOK.get());
-        if (matches(new String[]{"MGM", "GSG", "MGM"}, Map.of(
-                'M', Ingredient.of(GranatometMod.MALACHITE_INGOT.get()), 'G', Ingredient.of(Items.GOLD_INGOT),
-                'S', Ingredient.of(GranatometMod.WARDEN_SOUL.get())))) return new ItemStack(GranatometMod.PSI_AMULET.get());
-        if (matches(new String[]{"  S", " R ", "R  "}, Map.of(
-                'S', Ingredient.of(Items.WITHER_SKELETON_SKULL), 'R', Ingredient.of(GranatometMod.WITHER_RIB.get()))))
-            return new ItemStack(GranatometMod.WITHER_STAFF.get());
         ItemStack book = findMagicBookRecipe();
         if (!book.isEmpty()) return book;
         if (getGaz() >= 45 && hasSingleLeatherRecipe()) return new ItemStack(GranatometMod.INFUSED_LEATHER.get());

@@ -84,5 +84,6 @@
   "death.attack.granatomet.magic.player": "%1$s была поглощена магией %2$s",
   "tooltip.granatomet.stat.fat_ring_cost": "Расход сусла: %s за 0,5 сердца",
   "tooltip.granatomet.stat.bastion_cost": "Расход сусла: %s за единицу поглощённого урона",
-  "tooltip.granatomet.stat.suslo_cost_per_tick": "Расход сусла: %s за тик"
+  "tooltip.granatomet.stat.suslo_cost_per_tick": "Расход сусла: %s за тик",
+  "item.granatomet.yosyp_ring": "Кольцо йосыпа колдуна"
 }

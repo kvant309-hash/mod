@@ -73,5 +73,20 @@
   "death.attack.granatomet.magic.player": "%1$s was consumed by %2$s's magic",
   "tooltip.granatomet.stat.fat_ring_cost": "Suslo cost: %s per 0.5 hearts",
   "tooltip.granatomet.stat.bastion_cost": "Suslo cost: %s per damage point absorbed",
-  "tooltip.granatomet.stat.suslo_cost_per_tick": "Suslo cost: %s per tick"
+  "tooltip.granatomet.stat.suslo_cost_per_tick": "Suslo cost: %s per tick",
+  "block.granatomet.bioethanol_station": "Bioethanol Station",
+  "item.granatomet.bioethanol_station": "Bioethanol Station",
+  "item.granatomet.udav_ring": "Boa Ring",
+  "item.granatomet.yosyp_ring": "Yosyp the Sorcerer's Ring",
+  "emi.category.granatomet.bioethanol_station": "Bioethanol Creation",
+  "advancements.granatomet.malafit.title": "First Malafite",
+  "advancements.granatomet.malafit.description": "Mine your first raw malafite.",
+  "advancements.granatomet.craft_drunk_order.title": "Drunken Order",
+  "advancements.granatomet.craft_drunk_order.description": "Craft and open a Malachite Workbench.",
+  "advancements.granatomet.potuzhny_metal.title": "Powerful Metal",
+  "advancements.granatomet.potuzhny_metal.description": "Obtain your first enriched malafite.",
+  "advancements.granatomet.tabellnoe.title": "Service Issue",
+  "advancements.granatomet.tabellnoe.description": "Craft your first Dagon.",
+  "advancements.granatomet.zakus.title": "Snack",
+  "advancements.granatomet.zakus.description": "Pick up your first Burmaldan."
 }
