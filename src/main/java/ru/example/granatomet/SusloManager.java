@@ -28,7 +28,7 @@ public final class SusloManager {
         return Math.max(1.0D, capacity * Math.max(0.0D, 1.0D - reduction / 100.0D));
     }
 
-    private static double getRegeneration(Player player) {
+    public static double getRegeneration(Player player) {
         double regeneration = 3.0D;
         for (ItemStack armor : player.getArmorSlots()) {
             int level = EnchantmentHelper.getItemEnchantmentLevel(GranatometMod.SUSLYARI.get(), armor);

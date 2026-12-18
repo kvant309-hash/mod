@@ -4,6 +4,8 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.client.event.RenderGuiOverlayEvent;
+import net.minecraftforge.client.event.ScreenEvent;
+import net.minecraft.client.gui.screens.inventory.InventoryScreen;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 
@@ -30,9 +32,30 @@ public final class SusloHud {
                     || stack.getItem() instanceof PsiAmuletItem || stack.getItem() instanceof WitherStaffItem
                     || stack.getItem() instanceof StaffOfExtinctionItem || stack.getItem() instanceof ArterItem
                     || stack.getItem() instanceof DuneSabreItem || stack.getItem() instanceof IntelligentBladeItem
-                    || stack.getItem() instanceof SerenadeItem) return true;
+                    || stack.getItem() instanceof SerenadeItem || stack.getItem() instanceof RadianceItem) return true;
         }
         return false;
+    }
+
+    @SubscribeEvent
+    public static void onInventoryRender(ScreenEvent.Render.Post event) {
+        if (!(event.getScreen() instanceof InventoryScreen screen)) return;
+        Minecraft mc = Minecraft.getInstance();
+        if (mc.player == null) return;
+        GuiGraphics g = event.getGuiGraphics();
+        int x = screen.getGuiLeft() + 8;
+        int y = screen.getGuiTop() + 8;
+        int width = 72, height = 6;
+        double max = SusloManager.getMax(mc.player);
+        double current = Math.max(0.0D, Math.min(max, value));
+        int fill = (int)Math.round(width * current / Math.max(1.0D, max));
+        g.fill(x - 1, y - 1, x + width + 1, y + height + 1, 0xDD101018);
+        g.fill(x, y, x + width, y + height, 0xFF404048);
+        g.fill(x, y, x + fill, y + height, 0xFF38D8C8);
+        String amount = String.format(java.util.Locale.ROOT, "%.1f/%.1f", current, max);
+        String regen = String.format(java.util.Locale.ROOT, "+%.1f сусла/с", SusloManager.getRegeneration(mc.player));
+        g.drawString(mc.font, amount, x, y + 9, 0xFFFFFFFF, true);
+        g.drawString(mc.font, regen, x, y + 19, 0xFFB8FFF0, true);
     }
 
     @SubscribeEvent

@@ -19,8 +19,7 @@ public class DelayedDamageClockItem extends Item {
 
     @Override public void appendHoverText(ItemStack stack, net.minecraft.world.level.Level level,
             List<Component> tooltip, TooltipFlag flags) {
-        tooltip.add(Component.literal("Curios: слот «амулет»").withStyle(ChatFormatting.GRAY));
-        tooltip.add(Component.literal("35% полученного урона откладывается на 7 секунд").withStyle(ChatFormatting.GRAY));
+        tooltip.add(Component.literal("холдит 35 процентов урона 7 секунд.").withStyle(ChatFormatting.GRAY));
     }
 
     @Mod.EventBusSubscriber(modid = GranatometMod.MOD_ID)

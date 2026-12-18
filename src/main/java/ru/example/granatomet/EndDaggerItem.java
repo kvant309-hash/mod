@@ -26,6 +26,7 @@ import java.util.*;
 public class EndDaggerItem extends SwordItem implements SusloEnchantedItem, CooldownEnchantedItem {
     private static final UUID SPEED=UUID.fromString("9b78c2d1-1ef0-4d40-88d2-8c8a9b120001");
     public EndDaggerItem(Properties p){super(Tiers.NETHERITE,4,-1.92F,p);}
+    @Override public Component getName(ItemStack stack){return super.getName(stack).copy().withStyle(ChatFormatting.RED);}
     @Override public Multimap<Attribute,AttributeModifier> getDefaultAttributeModifiers(EquipmentSlot slot){
         if(slot!=EquipmentSlot.MAINHAND)return super.getDefaultAttributeModifiers(slot);
         ImmutableMultimap.Builder<Attribute,AttributeModifier>b=ImmutableMultimap.builder();b.putAll(super.getDefaultAttributeModifiers(slot));

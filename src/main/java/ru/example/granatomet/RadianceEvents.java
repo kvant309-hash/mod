@@ -33,6 +33,11 @@ public final class RadianceEvents {
         {
             var stack=player.getMainHandItem().getItem() instanceof RadianceItem ? player.getMainHandItem() : player.getOffhandItem();
             if(!(stack.getItem() instanceof RadianceItem)||!stack.getOrCreateTag().getBoolean("RadianceActive"))break ItemStackCheck;
+            double drainPerSecond = SusloManager.getRegeneration(player) + 2.0D;
+            if (!SusloManager.trySpend(player, drainPerSecond / 20.0D, stack)) {
+                stack.getOrCreateTag().putBoolean("RadianceActive", false);
+                break ItemStackCheck;
+            }
             long time=level.getGameTime();
             long pulseStart=stack.getOrCreateTag().getLong("RadiancePulseStart");
             if(pulseStart<=0L)pulseStart=time;
