@@ -39,7 +39,7 @@ public final class SusloTooltipEvents {
                 : stack.is(GranatometMod.MANAGAN.get())
                     ? Component.translatable("tooltip.granatomet.stat.suslo_cost_per_tick", formattedCost)
                     : Component.translatable("tooltip.granatomet.stat.suslo_cost", formattedCost);
-        event.getToolTip().add(costLine.withStyle(ChatFormatting.DARK_GREEN));
+        event.getToolTip().add(costLine.copy().withStyle(ChatFormatting.DARK_GREEN));
         event.getToolTip().add(Component.translatable("tooltip.granatomet.stat.cooldown",
                 String.format(Locale.ROOT, "%.2f", cooldown / 20.0D)).withStyle(ChatFormatting.AQUA));
         if (stack.is(GranatometMod.SERENADE.get())) {
