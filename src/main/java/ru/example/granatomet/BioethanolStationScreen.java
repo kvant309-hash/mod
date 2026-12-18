@@ -41,7 +41,7 @@ public class BioethanolStationScreen extends AbstractContainerScreen<BioethanolS
         int hx=x+184, hy=y+158;
         g.fill(hx+5,hy+2,hx+14,hy+7,0xFF8F1721);
         g.fill(hx+17,hy+2,hx+26,hy+7,0xFF8F1721);
-        g.fill(hx+2,hy+6,hx+29,hy+19,0xFFB51F32);
+        g.fill(hx+2,hy+6,hx+29,hy+19,menu.getCraftProgress()>=100?0xFF6D6260:0xFFB51F32);
         g.fill(hx+5,hy+18,hx+26,hy+25,0xFFB51F32);
         g.fill(hx+10,hy+24,hx+21,hy+29,0xFF7E1422);
         g.fill(hx+7,hy+5,hx+11,hy+10,0xFFFF9A9F);

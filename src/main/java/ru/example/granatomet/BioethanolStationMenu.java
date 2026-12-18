@@ -133,7 +133,7 @@ public class BioethanolStationMenu extends AbstractContainerMenu {
     private boolean levelIsClient(){ return access.evaluate((l,p)->l.isClientSide, true); }
 
     @Override public boolean clickMenuButton(Player player, int id) {
-        if (id != 0 || player.level().isClientSide || !stillValid(player) || !hasRecipe() || getFuelCount() <= 0) return false;
+        if (id != 0 || player.level().isClientSide || !stillValid(player) || craftProgress >= 100 || !hasRecipe() || getFuelCount() <= 0) return false;
         boolean hit = qtePosition >= qteTarget && qtePosition <= qteTarget + 200;
         int cost = hit ? 2 : 4;
         if (fuel.getItem(0).getCount() < cost) return false;
