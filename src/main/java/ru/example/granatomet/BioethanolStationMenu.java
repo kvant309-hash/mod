@@ -151,8 +151,9 @@ public class BioethanolStationMenu extends AbstractContainerMenu {
     }
 
     @Override public void clicked(int slotId, int button, net.minecraft.world.inventory.ClickType clickType, Player player) {
-        if (slotId == 10 && clickType == net.minecraft.world.inventory.ClickType.PICKUP && button == 0) {
-            if (craftProgress < 100 || player.level().isClientSide) return;
+        if (slotId == 10) {
+            if (clickType != net.minecraft.world.inventory.ClickType.PICKUP || button != 0
+                    || craftProgress < 100 || player.level().isClientSide) return;
             ItemStack output = findRecipe();
             if (output.isEmpty()) return;
             if (output.is(GranatometMod.DAGON.get()) && player instanceof ServerPlayer serverPlayer)
