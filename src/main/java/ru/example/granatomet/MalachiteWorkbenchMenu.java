@@ -100,6 +100,10 @@ public class MalachiteWorkbenchMenu extends AbstractContainerMenu implements Con
                 'M', Ingredient.of(GranatometMod.MALACHITE_INGOT.get()), 'G', Ingredient.of(Items.GLASS_PANE),
                 'L', Ingredient.of(Items.LEVER), 'V', Ingredient.of(GranatometMod.MALACHITE_INGOT.get()))))
             return new ItemStack(GranatometMod.FINSKIY_ICE.get());
+        if (getGaz() >= 15 && matches(new String[]{" M ", "ICI", " L "}, Map.of(
+                'M', Ingredient.of(GranatometMod.MALACHITE_INGOT.get()), 'I', Ingredient.of(Items.IRON_INGOT),
+                'C', Ingredient.of(Items.CLOCK), 'L', Ingredient.of(Items.LAPIS_LAZULI))))
+            return new ItemStack(GranatometMod.DELAYED_DAMAGE_CLOCK.get());
         if (getGaz() >= 75 && matches(new String[]{" M ", " S ", " T "}, Map.of(
                 'M', Ingredient.of(GranatometMod.MALACHITE_INGOT.get()),
                 'S', Ingredient.of(GranatometMod.DESERT_STEEL.get()),
@@ -144,14 +148,14 @@ public class MalachiteWorkbenchMenu extends AbstractContainerMenu implements Con
     }
 
     private ItemStack findMagicBookRecipe() {
-        int leather = 0;
-        int leaves = 0;
+        int leatherSlots = 0;
+        int leafSlots = 0;
         net.minecraft.world.item.Item leafType = null;
         for (int i = 0; i < 9; i++) {
             ItemStack stack = craftSlots.getItem(i);
             if (stack.isEmpty()) continue;
             if (stack.is(GranatometMod.INFUSED_LEATHER.get())) {
-                leather += stack.getCount();
+                if (++leatherSlots > 1) return ItemStack.EMPTY;
                 continue;
             }
             net.minecraft.world.item.Item item = stack.getItem();
@@ -160,16 +164,16 @@ public class MalachiteWorkbenchMenu extends AbstractContainerMenu implements Con
                     || item == GranatometMod.STRANGE_LEAF_ASUSLAN.get()) {
                 if (leafType != null && leafType != item) return ItemStack.EMPTY;
                 leafType = item;
-                leaves += stack.getCount();
+                if (++leafSlots > 3) return ItemStack.EMPTY;
             } else return ItemStack.EMPTY;
         }
-        if (leather != 1 || leaves < 1 || leaves > 3 || leafType == null) return ItemStack.EMPTY;
+        if (leatherSlots != 1 || leafSlots < 1 || leafType == null) return ItemStack.EMPTY;
         Enchantment enchantment = leafType == GranatometMod.STRANGE_LEAF_SUSLYARI.get()
                 ? GranatometMod.SUSLYARI.get()
                 : leafType == GranatometMod.STRANGE_LEAF_SUSLOEMKOST.get()
                 ? GranatometMod.SUSLOEMKOST.get() : GranatometMod.ASUSLAN.get();
         ItemStack book = new ItemStack(Items.ENCHANTED_BOOK);
-        EnchantedBookItem.addEnchantment(book, new EnchantmentInstance(enchantment, leaves));
+        EnchantedBookItem.addEnchantment(book, new EnchantmentInstance(enchantment, leafSlots));
         return book;
     }
 
@@ -198,7 +202,8 @@ public class MalachiteWorkbenchMenu extends AbstractContainerMenu implements Con
         return stack.is(GranatometMod.DAGON.get()) || stack.is(GranatometMod.MEAT_HOOK.get())
                 || stack.is(GranatometMod.DAGON_CORE.get()) || stack.is(GranatometMod.PSI_AMULET.get())
                 || stack.is(GranatometMod.WITHER_STAFF.get()) || stack.is(GranatometMod.STAFF_OF_EXTINCTION.get())
-                || stack.is(GranatometMod.INTELLIGENT_BLADE.get()) || stack.is(GranatometMod.FINSKIY_ICE.get()) || stack.is(GranatometMod.MALACHITE_GLOVE.get()) || stack.is(GranatometMod.INFUSED_LEATHER.get()) || stack.is(Items.ENCHANTED_BOOK);
+                || stack.is(GranatometMod.INTELLIGENT_BLADE.get()) || stack.is(GranatometMod.FINSKIY_ICE.get()) || stack.is(GranatometMod.MALACHITE_GLOVE.get()) || stack.is(GranatometMod.INFUSED_LEATHER.get())
+                || stack.is(GranatometMod.DELAYED_DAMAGE_CLOCK.get()) || stack.is(Items.ENCHANTED_BOOK);
     }
 
     public int getGaz() {
@@ -230,7 +235,7 @@ public class MalachiteWorkbenchMenu extends AbstractContainerMenu implements Con
                 if (!player.getInventory().add(crafted)) player.drop(crafted, false);
                 for (int i = 0; i < 9; i++) {
                     ItemStack input = craftSlots.getItem(i);
-                    if (!input.isEmpty()) craftSlots.removeItem(i, preview.is(Items.ENCHANTED_BOOK) && !input.is(GranatometMod.INFUSED_LEATHER.get()) ? input.getCount() : 1);
+                    if (!input.isEmpty()) craftSlots.removeItem(i, 1);
                 }
                 ItemStack fuel = sacrifice.getItem(0);
                 if (!fuel.isEmpty()) {
