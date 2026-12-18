@@ -8,7 +8,7 @@ import java.util.*;
 
 final class CuriosCompat {
     private static final String API="top.theillusivec4.curios.api.CuriosApi";
-    private static final String HANDLER="top.theillusivec4.curios.api.type.inventory.ICuriosItemHandler";
+    private static final String HANDLER="top.theillusivec4.curios.api.type.capability.ICuriosItemHandler";
     private static final String STACKS="top.theillusivec4.curios.api.type.inventory.ICurioStacksHandler";
     private static final String ITEM_HANDLER="net.minecraftforge.items.IItemHandler";
     private static final String MODIFIABLE="net.minecraftforge.items.IItemHandlerModifiable";
