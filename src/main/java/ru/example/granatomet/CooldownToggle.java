@@ -17,7 +17,12 @@ public final class CooldownToggle {
     private CooldownToggle() {}
     public static boolean disabled(Player player) { return player.getPersistentData().getBoolean(KEY); }
     public static boolean isOnCooldown(Player player, Item item) { return !disabled(player) && player.getCooldowns().isOnCooldown(item); }
-    public static void addCooldown(Player player, Item item, int ticks) { if (!disabled(player)) player.getCooldowns().addCooldown(item, ticks); }
+    public static void addCooldown(Player player, Item item, int ticks) {
+        if (disabled(player)) return;
+        int rings = CuriosCompat.countItem(player, "ring", GranatometMod.QUICK_SORCERER_RING.get());
+        double reduction = Math.min(0.90D, rings * 0.10D);
+        player.getCooldowns().addCooldown(item, Math.max(1, (int)Math.ceil(ticks * (1.0D - reduction))));
+    }
     private static java.util.List<Item> cooldownItems() {
         return java.util.List.of(GranatometMod.DAGON.get(), GranatometMod.DAGON_II.get(), GranatometMod.DAGON_III.get(),
                 GranatometMod.DAGON_IV.get(), GranatometMod.DAGON_V.get(), GranatometMod.MEAT_HOOK.get(),

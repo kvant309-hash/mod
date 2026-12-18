@@ -51,6 +51,8 @@ public class GranatometMod {
     public static final RegistryObject<Item> STRANGE_LEAF_SUSLOEMKOST = ITEMS.register("strange_leaf_susloemkost", () -> new Item(new Item.Properties()));
     public static final RegistryObject<Item> STRANGE_LEAF_ASUSLAN = ITEMS.register("strange_leaf_asuslan", () -> new Item(new Item.Properties()));
     public static final RegistryObject<Item> INFUSED_LEATHER = ITEMS.register("infused_leather", () -> new Item(new Item.Properties()));
+    public static final RegistryObject<Item> BASTION = ITEMS.register("bastion", () -> new Item(new Item.Properties().stacksTo(1)));
+    public static final RegistryObject<Item> QUICK_SORCERER_RING = ITEMS.register("quick_sorcerer_ring", () -> new QuickSorcererRingItem(new Item.Properties().stacksTo(1)));
     public static final RegistryObject<Item> DESERT_STEEL = ITEMS.register("desert_steel",
             () -> new AncientSteelItem(new Item.Properties()));
     public static final RegistryObject<Item> DUNE_SABRE = ITEMS.register("dune_sabre",
@@ -153,6 +155,8 @@ public class GranatometMod {
                 output.accept(STRANGE_LEAF_SUSLOEMKOST.get());
                 output.accept(STRANGE_LEAF_ASUSLAN.get());
                 output.accept(INFUSED_LEATHER.get());
+                output.accept(BASTION.get());
+                output.accept(QUICK_SORCERER_RING.get());
                 output.accept(DESERT_STEEL.get());
                 output.accept(DUNE_SABRE.get());
                 output.accept(INTELLIGENT_BLADE.get());

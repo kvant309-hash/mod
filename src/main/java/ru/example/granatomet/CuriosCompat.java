@@ -28,17 +28,21 @@ final class CuriosCompat {
         Object sh=((Optional<?>)optional).orElse(null);
         return sh==null?null:invoke(STACKS,sh,"getStacks",new Class<?>[0]);
     }
-    static boolean hasItem(LivingEntity entity,String slot,net.minecraft.world.item.Item item){
-        Object root=handler(entity);if(root==null)return false;
+    static int countItem(LivingEntity entity,String slot,net.minecraft.world.item.Item item){
+        Object root=handler(entity);if(root==null)return 0;
         try{
-            Object curios=invoke(HANDLER,root,"getCurios",new Class<?>[0]);
-            if(!(curios instanceof Map<?,?> map))return false;
-            for(Object slotHandler:map.values()){
-                Object inv=invoke(STACKS,slotHandler,"getStacks",new Class<?>[0]);
-                int n=(int)invoke(ITEM_HANDLER,inv,"getSlots",new Class<?>[0]);
-                for(int i=0;i<n;i++){ItemStack s=(ItemStack)invoke(ITEM_HANDLER,inv,"getStackInSlot",new Class<?>[]{int.class},i);if(s.is(item))return true;}
+            Object inv=stacks(root,slot);if(inv==null)return 0;
+            int n=(int)invoke(ITEM_HANDLER,inv,"getSlots",new Class<?>[0]);
+            int count=0;
+            for(int i=0;i<n;i++){
+                ItemStack stack=(ItemStack)invoke(ITEM_HANDLER,inv,"getStackInSlot",new Class<?>[]{int.class},i);
+                if(stack.is(item))count+=stack.getCount();
             }
-        }catch(Throwable ignored){}return false;
+            return count;
+        }catch(Throwable ignored){return 0;}
+    }
+    static boolean hasItem(LivingEntity entity,String slot,net.minecraft.world.item.Item item){
+        return countItem(entity,slot,item)>0;
     }
     static List<CompoundTag> saveAll(LivingEntity entity){
         List<CompoundTag> out=new ArrayList<>();Object root=handler(entity);if(root==null)return out;

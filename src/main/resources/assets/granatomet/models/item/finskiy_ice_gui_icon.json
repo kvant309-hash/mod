@@ -1,4 +1,0 @@
-{
-  "parent": "minecraft:item/generated",
-  "textures": { "layer0": "granatomet:item/finskiy_ice_gui_placeholder" }
-}

@@ -1,9 +1,0 @@
-{
-  "type": "minecraft:crafting_shaped",
-  "pattern": ["MM ", "PP ", "PP "],
-  "key": {
-    "M": {"item": "granatomet:malachite_ingot"},
-    "P": {"tag": "minecraft:planks"}
-  },
-  "result": {"item": "granatomet:malachite_workbench", "count": 1}
-}

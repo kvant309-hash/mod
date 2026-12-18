@@ -1,0 +1,56 @@
+package ru.example.granatomet;
+
+import net.minecraft.world.entity.ai.attributes.AttributeInstance;
+import net.minecraft.world.entity.ai.attributes.AttributeModifier;
+import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
+import net.minecraftforge.event.TickEvent;
+import net.minecraftforge.event.entity.living.LivingHurtEvent;
+import net.minecraftforge.eventbus.api.SubscribeEvent;
+import net.minecraftforge.fml.common.Mod;
+import java.util.UUID;
+
+@Mod.EventBusSubscriber(modid = GranatometMod.MOD_ID)
+public final class CuriosArtifactEvents {
+    private static final UUID BASTION_HEALTH_ID = UUID.fromString("5e2e8b81-9a7b-4ad0-9c2a-0f47e2a30101");
+    private static final UUID RING_SPEED_ID = UUID.fromString("5e2e8b81-9a7b-4ad0-9c2a-0f47e2a30102");
+    private CuriosArtifactEvents() {}
+
+    @SubscribeEvent
+    public static void onPlayerTick(TickEvent.PlayerTickEvent event) {
+        if (event.phase != TickEvent.Phase.END || event.player.level().isClientSide) return;
+        Player player = event.player;
+        if (!net.minecraftforge.fml.ModList.get().isLoaded("curios")) return;
+        AttributeInstance health = player.getAttribute(Attributes.MAX_HEALTH);
+        if (health != null) {
+            boolean hasBastion = CuriosCompat.hasItem(player, "body", GranatometMod.BASTION.get());
+            if (hasBastion && health.getModifier(BASTION_HEALTH_ID) == null) {
+                health.addPermanentModifier(new AttributeModifier(BASTION_HEALTH_ID, "Bastion health penalty", -0.5D, AttributeModifier.Operation.MULTIPLY_TOTAL));
+                player.setHealth(Math.min(player.getHealth(), player.getMaxHealth()));
+            } else if (!hasBastion && health.getModifier(BASTION_HEALTH_ID) != null) {
+                health.removeModifier(BASTION_HEALTH_ID);
+            }
+        }
+        AttributeInstance attack = player.getAttribute(Attributes.ATTACK_SPEED);
+        if (attack != null) {
+            int rings = CuriosCompat.countItem(player, "ring", GranatometMod.QUICK_SORCERER_RING.get());
+            AttributeModifier current = attack.getModifier(RING_SPEED_ID);
+            double penalty = -0.05D * rings;
+            if (current != null) attack.removeModifier(RING_SPEED_ID);
+            if (rings > 0) attack.addTransientModifier(new AttributeModifier(RING_SPEED_ID, "Quick sorcerer rings attack penalty", penalty, AttributeModifier.Operation.MULTIPLY_TOTAL));
+        }
+    }
+
+    @SubscribeEvent
+    public static void onHurt(LivingHurtEvent event) {
+        if (!(event.getEntity() instanceof Player player) || player.level().isClientSide
+                || !net.minecraftforge.fml.ModList.get().isLoaded("curios")
+                || !CuriosCompat.hasItem(player, "body", GranatometMod.BASTION.get())) return;
+        float incoming = event.getAmount();
+        if (incoming <= 0.0F) return;
+        // Four fifths of the hit are converted to suslo at 15 units per damage point.
+        if (SusloManager.trySpend(player, incoming * 4.0D * 15.0D, ItemStack.EMPTY))
+            event.setAmount(incoming / 5.0F);
+    }
+}
