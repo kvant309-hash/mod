@@ -32,7 +32,7 @@
   "entity.granatomet.meat_hook_projectile": "Thrown Meat Hook",
   "item.granatomet.suslo_brew": "Suslo Brew",
   "enchantment.granatomet.arcane": "Arcane",
-  "tooltip.granatomet.suslo": "Suslo: %s/120",
+  "tooltip.granatomet.suslo": "Suslo: %s/%s",
   "block.granatomet.malachite_workbench": "Malachite Workbench",
   "itemGroup.granatomet": "Granatomet",
   "item.granatomet.adidas_jacket": "Adidas Jacket",
@@ -56,7 +56,11 @@
   "item.granatomet.malachite_glove": "Malachite Glove",
   "item.granatomet.delayed_damage_clock": "Delayed Damage Clock",
   "item.granatomet.end_dagger": "End Dagger",
-  "curios.identifier.amulet": "Amulet",
-  "item.granatomet.end_dagger": "End Dagger",
-  "curios.identifier.amulet": "Amulet"
+  "enchantment.granatomet.suslyari": "Suslyari",
+  "enchantment.granatomet.susloemkost": "Suslo Capacity",
+  "enchantment.granatomet.asuslan": "Asuslan",
+  "item.granatomet.strange_leaf_suslyari": "Strange Leaf",
+  "item.granatomet.strange_leaf_susloemkost": "Strange Leaf",
+  "item.granatomet.strange_leaf_asuslan": "Strange Leaf",
+  "item.granatomet.infused_leather": "Infused Leather"
 }

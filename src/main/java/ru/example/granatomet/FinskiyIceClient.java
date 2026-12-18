@@ -124,6 +124,7 @@ public final class FinskiyIceClient {
         if (mc.player == null || !(mc.player.getMainHandItem().getItem() instanceof FinskiyIceItem)) return;
         if (mc.options.keySwapOffhand.isActiveAndMatches(InputConstants.getKey(event.getKeyCode(), event.getScanCode()))) {
             event.setCanceled(true);
+            mc.options.keySwapOffhand.setDown(false);
         }
     }
 
@@ -131,7 +132,7 @@ public final class FinskiyIceClient {
     public static void blockOffhandSwap(InputEvent.Key event) {
         Minecraft mc=Minecraft.getInstance();
         if(mc.player==null||!(mc.player.getMainHandItem().getItem() instanceof FinskiyIceItem))return;
-        if(mc.options.keySwapOffhand.isActiveAndMatches(InputConstants.getKey(event.getKey(),event.getScanCode())))event.setCanceled(true);
+        if(mc.options.keySwapOffhand.isActiveAndMatches(InputConstants.getKey(event.getKey(),event.getScanCode()))){event.setCanceled(true);mc.options.keySwapOffhand.setDown(false);}
     }
 
     @SubscribeEvent public static void hideHand(RenderHandEvent event) {

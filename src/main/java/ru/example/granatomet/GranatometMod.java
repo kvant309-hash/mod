@@ -47,6 +47,10 @@ public class GranatometMod {
             () -> new Item(new Item.Properties()));
     public static final RegistryObject<Item> MALACHITE_INGOT = ITEMS.register("malachite_ingot",
             () -> new Item(new Item.Properties()));
+    public static final RegistryObject<Item> STRANGE_LEAF_SUSLYARI = ITEMS.register("strange_leaf_suslyari", () -> new Item(new Item.Properties()));
+    public static final RegistryObject<Item> STRANGE_LEAF_SUSLOEMKOST = ITEMS.register("strange_leaf_susloemkost", () -> new Item(new Item.Properties()));
+    public static final RegistryObject<Item> STRANGE_LEAF_ASUSLAN = ITEMS.register("strange_leaf_asuslan", () -> new Item(new Item.Properties()));
+    public static final RegistryObject<Item> INFUSED_LEATHER = ITEMS.register("infused_leather", () -> new Item(new Item.Properties()));
     public static final RegistryObject<Item> DESERT_STEEL = ITEMS.register("desert_steel",
             () -> new AncientSteelItem(new Item.Properties()));
     public static final RegistryObject<Item> DUNE_SABRE = ITEMS.register("dune_sabre",
@@ -133,6 +137,9 @@ public class GranatometMod {
     public static final RegistryObject<Enchantment> VTORIACHOK = ENCHANTMENTS.register("vtoriachok", GranatometEnchantment::new);
     public static final RegistryObject<Enchantment> MEAT_MOUNTAIN = ENCHANTMENTS.register("meat_mountain", MeatMountainEnchantment::new);
     public static final RegistryObject<Enchantment> SUSLOVAR = ENCHANTMENTS.register("suslovar", SuslovarEnchantment::new);
+    public static final RegistryObject<Enchantment> SUSLYARI = ENCHANTMENTS.register("suslyari", SuslyariEnchantment::new);
+    public static final RegistryObject<Enchantment> SUSLOEMKOST = ENCHANTMENTS.register("susloemkost", SusloemkostEnchantment::new);
+    public static final RegistryObject<Enchantment> ASUSLAN = ENCHANTMENTS.register("asuslan", AsuslanEnchantment::new);
 
     public static final RegistryObject<CreativeModeTab> MOD_TAB = CREATIVE_TABS.register("main", () -> CreativeModeTab.builder()
             .title(Component.translatable("itemGroup.granatomet"))
@@ -142,6 +149,10 @@ public class GranatometMod {
                 output.accept(MALACHITE_WORKBENCH_ITEM.get());
                 output.accept(RAW_MALACHITE.get());
                 output.accept(MALACHITE_INGOT.get());
+                output.accept(STRANGE_LEAF_SUSLYARI.get());
+                output.accept(STRANGE_LEAF_SUSLOEMKOST.get());
+                output.accept(STRANGE_LEAF_ASUSLAN.get());
+                output.accept(INFUSED_LEATHER.get());
                 output.accept(DESERT_STEEL.get());
                 output.accept(DUNE_SABRE.get());
                 output.accept(INTELLIGENT_BLADE.get());

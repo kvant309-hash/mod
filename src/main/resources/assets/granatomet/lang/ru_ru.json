@@ -31,7 +31,7 @@
   "entity.granatomet.meat_hook_projectile": "Брошенный мясницкий крюк",
   "item.granatomet.suslo_brew": "Варим сусло",
   "enchantment.granatomet.arcane": "Аркан",
-  "tooltip.granatomet.suslo": "Сусло: %s/120",
+  "tooltip.granatomet.suslo": "Сусло: %s/%s",
   "block.granatomet.malachite_workbench": "Малафитовый верстак",
   "itemGroup.granatomet": "Гранатомёт",
   "item.granatomet.adidas_jacket": "Куртка Adidas",
@@ -57,5 +57,11 @@
   "item.granatomet.malachite_glove": "Малафитовая перчатка",
   "item.granatomet.delayed_damage_clock": "Часики холжения",
   "item.granatomet.end_dagger": "Кинжал Энда",
-  "curios.identifier.amulet": "Амулет"
+  "enchantment.granatomet.suslyari": "Суслярий",
+  "enchantment.granatomet.susloemkost": "Суслоёмкость",
+  "enchantment.granatomet.asuslan": "Асуслан",
+  "item.granatomet.strange_leaf_suslyari": "Странный лист",
+  "item.granatomet.strange_leaf_susloemkost": "Странный лист",
+  "item.granatomet.strange_leaf_asuslan": "Странный лист",
+  "item.granatomet.infused_leather": "Напитанная кожа"
 }

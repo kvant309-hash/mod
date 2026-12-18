@@ -36,6 +36,14 @@ public final class MalachiteLootEvents {
                             .when(LootItemRandomChanceCondition.randomChance(0.10F))).build();
             event.getTable().addPool(sniffed);
         }
+        if (path.startsWith("chests/") && !path.startsWith("chests/village/") && !path.equals("chests/spawn_bonus_chest")) {
+            LootPool strangeLeaves = LootPool.lootPool().setRolls(ConstantValue.exactly(1.0F))
+                    .add(LootItem.lootTableItem(GranatometMod.STRANGE_LEAF_SUSLYARI.get()))
+                    .add(LootItem.lootTableItem(GranatometMod.STRANGE_LEAF_SUSLOEMKOST.get()))
+                    .add(LootItem.lootTableItem(GranatometMod.STRANGE_LEAF_ASUSLAN.get()))
+                    .when(LootItemRandomChanceCondition.randomChance(0.04F)).build();
+            event.getTable().addPool(strangeLeaves);
+        }
         if (path.startsWith("chests/")) {
             LootPool pool = LootPool.lootPool()
                     .setRolls(ConstantValue.exactly(1.0F))

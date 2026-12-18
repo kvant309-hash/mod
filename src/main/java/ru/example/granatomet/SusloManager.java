@@ -11,14 +11,45 @@ import net.minecraftforge.fml.common.Mod;
 @Mod.EventBusSubscriber(modid = GranatometMod.MOD_ID)
 public final class SusloManager {
     private static final String KEY = "GranatometSuslo";
-    public static final double MAX_SUSLO = 120.0D;
+    public static final double MAX_SUSLO = 100.0D;
     private static final String SHOW_UNTIL = "GranatometSusloShowUntil";
     private static final String LAST_SYNC = "GranatometSusloLastSync";
     private SusloManager() {}
 
+    public static double getMax(Player player) {
+        double capacity = MAX_SUSLO;
+        double reduction = 0.0D;
+        for (ItemStack armor : player.getArmorSlots()) {
+            int capacityLevel = EnchantmentHelper.getItemEnchantmentLevel(GranatometMod.SUSLOEMKOST.get(), armor);
+            if (capacityLevel > 0) capacity += 20.0D + 10.0D * capacityLevel;
+            int asuslanLevel = EnchantmentHelper.getItemEnchantmentLevel(GranatometMod.ASUSLAN.get(), armor);
+            if (asuslanLevel > 0) reduction += 10.0D + 5.0D * asuslanLevel;
+        }
+        return Math.max(1.0D, capacity * Math.max(0.0D, 1.0D - reduction / 100.0D));
+    }
+
+    private static double getRegeneration(Player player) {
+        double regeneration = 3.0D;
+        for (ItemStack armor : player.getArmorSlots()) {
+            int level = EnchantmentHelper.getItemEnchantmentLevel(GranatometMod.SUSLYARI.get(), armor);
+            if (level > 0) regeneration += 1.0D + level;
+        }
+        return regeneration;
+    }
+
+    public static double getAsuslanDamageBonus(Player player) {
+        double bonus = 0.0D;
+        for (ItemStack armor : player.getArmorSlots()) {
+            int level = EnchantmentHelper.getItemEnchantmentLevel(GranatometMod.ASUSLAN.get(), armor);
+            if (level > 0) bonus += 5.0D + 5.0D * level;
+        }
+        return bonus;
+    }
+
     public static double get(Player player) {
-        if (!player.getPersistentData().contains(KEY)) player.getPersistentData().putDouble(KEY, MAX_SUSLO);
-        double value = Math.max(0.0D, Math.min(MAX_SUSLO, player.getPersistentData().getDouble(KEY)));
+        double max = getMax(player);
+        if (!player.getPersistentData().contains(KEY)) player.getPersistentData().putDouble(KEY, max);
+        double value = Math.max(0.0D, Math.min(max, player.getPersistentData().getDouble(KEY)));
         if (value != player.getPersistentData().getDouble(KEY)) player.getPersistentData().putDouble(KEY, value);
         return value;
     }
@@ -54,7 +85,7 @@ public final class SusloManager {
     public static void add(Player player, double amount) {
         if (player.level().isClientSide || amount <= 0) return;
         double current = get(player);
-        player.getPersistentData().putDouble(KEY, Math.min(MAX_SUSLO, current + amount));
+        player.getPersistentData().putDouble(KEY, Math.min(getMax(player), current + amount));
         // A gain greater than 40 units in one second triggers the meter.
         if (amount > 2.0D) show(player);
         sync(player, amount > 2.0D);
@@ -96,7 +127,7 @@ public final class SusloManager {
         if (event.phase != TickEvent.Phase.END || event.player.level().isClientSide) return;
         Player player = event.player;
         double before = get(player);
-        double after = Math.min(MAX_SUSLO, before + 3.0D / 20.0D);
+        double after = Math.min(getMax(player), before + getRegeneration(player) / 20.0D);
         if (after != before) player.getPersistentData().putDouble(KEY, after);
         long now = player.level().getGameTime();
         if (holdsSusloItem(player)) show(player);

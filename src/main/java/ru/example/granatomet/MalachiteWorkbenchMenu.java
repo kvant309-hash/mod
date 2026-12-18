@@ -153,7 +153,7 @@ public class MalachiteWorkbenchMenu extends AbstractContainerMenu implements Con
         return stack.is(GranatometMod.DAGON.get()) || stack.is(GranatometMod.MEAT_HOOK.get())
                 || stack.is(GranatometMod.DAGON_CORE.get()) || stack.is(GranatometMod.PSI_AMULET.get())
                 || stack.is(GranatometMod.WITHER_STAFF.get()) || stack.is(GranatometMod.STAFF_OF_EXTINCTION.get())
-                || stack.is(GranatometMod.INTELLIGENT_BLADE.get()) || stack.is(GranatometMod.FINSKIY_ICE.get()) || stack.is(GranatometMod.MALACHITE_GLOVE.get());
+                || stack.is(GranatometMod.INTELLIGENT_BLADE.get()) || stack.is(GranatometMod.FINSKIY_ICE.get()) || stack.is(GranatometMod.MALACHITE_GLOVE.get()) || stack.is(GranatometMod.INFUSED_LEATHER.get()) || stack.is(Items.ENCHANTED_BOOK);
     }
 
     public int getGaz() {
