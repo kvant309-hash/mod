@@ -1,0 +1,7 @@
+{
+  "respawn_placeholder": {
+    "sounds": [
+      { "name": "minecraft:entity.player.burp", "type": "event" }
+    ]
+  }
+}

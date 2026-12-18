@@ -1,0 +1,9 @@
+{
+  "type": "minecraft:block",
+  "pools": [{
+    "rolls": 1,
+    "entries": [{ "type": "minecraft:item", "name": "granatomet:burmaldan" }],
+    "functions": [{ "function": "minecraft:set_count", "count": { "min": 1.0, "max": 3.0 }, "add": false }],
+    "conditions": [{ "condition": "minecraft:survives_explosion" }]
+  }]
+}

@@ -22,6 +22,7 @@ public class WitherStaffItem extends Item implements SusloEnchantedItem, Cooldow
             if (!SusloManager.trySpend(player, 60.0D, stack)) return InteractionResultHolder.fail(stack);
             Vec3 look = player.getLookAngle().normalize();
             WitherSkull skull = new WitherSkull(level, player, look.x, look.y, look.z);
+            MagicDamage.mark(skull);
             skull.getPersistentData().putBoolean("GranatometWitherStaffSkull", true);
             skull.setPos(player.getEyePosition().add(look.scale(0.8)));
             skull.setNoGravity(true);

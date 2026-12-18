@@ -103,7 +103,7 @@ public class DagonItem extends Item implements SusloEnchantedItem, CooldownEncha
                 }
                 if (touched) {
                     target.getPersistentData().putLong("GranatometDagonKillUntil", level.getGameTime());
-                    target.hurt(level.damageSources().indirectMagic(player, player), tier * 25);
+                    MagicDamage.hurt(target, level, player, player, tier * 25.0F);
                     target.setSecondsOnFire(5);
                 }
             }

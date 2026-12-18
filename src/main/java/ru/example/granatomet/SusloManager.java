@@ -71,6 +71,50 @@ public final class SusloManager {
         return getEffectiveCost(baseCost, stack) * getCuriosCostMultiplier(player);
     }
 
+    public static double getBaseCost(ItemStack stack) {
+        if (stack.getItem() instanceof DagonItem) return 80.0D + 20.0D * DagonItem.getLevel(stack);
+        if (stack.getItem() instanceof PsiAmuletItem) return 40.0D;
+        if (stack.getItem() instanceof WitherStaffItem) return 60.0D;
+        if (stack.getItem() instanceof StaffOfExtinctionItem) return 120.0D;
+        if (stack.getItem() instanceof MeatHookItem) return 75.0D;
+        if (stack.getItem() instanceof DuneSabreItem) return 50.0D;
+        if (stack.getItem() instanceof IntelligentBladeItem) return 30.0D;
+        if (stack.getItem() instanceof SerenadeItem) return 30.0D;
+        if (stack.getItem() instanceof MegagandonItem) return 30.0D;
+        if (stack.getItem() instanceof MalachiteGloveItem) return 100.0D;
+        if (stack.getItem() instanceof EndDaggerItem) return 50.0D;
+        if (stack.getItem() instanceof ArterItem) return 5.0D;
+        if (stack.getItem() instanceof ManaganItem) return 4.0D;
+        return 0.0D;
+    }
+
+    public static int getBaseCooldownTicks(ItemStack stack) {
+        if (stack.getItem() instanceof DagonItem) return (20 - 2 * DagonItem.getLevel(stack)) * 20;
+        if (stack.getItem() instanceof PsiAmuletItem) return 200;
+        if (stack.getItem() instanceof WitherStaffItem) return 5;
+        if (stack.getItem() instanceof StaffOfExtinctionItem) return 400;
+        if (stack.getItem() instanceof MeatHookItem) return 200;
+        if (stack.getItem() instanceof DuneSabreItem) return 200;
+        if (stack.getItem() instanceof IntelligentBladeItem) return 160;
+        if (stack.getItem() instanceof SerenadeItem) return 40;
+        if (stack.getItem() instanceof MegagandonItem) return 20;
+        if (stack.getItem() instanceof MalachiteGloveItem) return 200;
+        if (stack.getItem() instanceof EndDaggerItem) return 200;
+        return 0;
+    }
+
+    public static int getEffectiveCooldownTicks(int baseTicks, ItemStack stack, Player player) {
+        int ticks = getApexCooldownTicks(baseTicks, stack);
+        if (player != null && net.minecraftforge.fml.ModList.get().isLoaded("curios")) {
+            int rings = CuriosCompat.countItem(player, "ring", GranatometMod.QUICK_SORCERER_RING.get());
+            double reduction = Math.min(0.90D, rings * 0.10D);
+            if (CuriosCompat.hasItem(player, "head", GranatometMod.FIRST_SORCERER_REGALIA.get()))
+                reduction = 1.0D - (1.0D - reduction) * 0.85D;
+            ticks = Math.max(1, (int)Math.ceil(ticks * (1.0D - reduction)));
+        }
+        return ticks;
+    }
+
     public static int getApexCooldownTicks(int baseTicks, ItemStack stack) {
         int apex = EnchantmentHelper.getItemEnchantmentLevel(GranatometMod.APEX.get(), stack);
         double reduction = apex > 0 ? 0.10D + 0.05D * apex : 0.0D;

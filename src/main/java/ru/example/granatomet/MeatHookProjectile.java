@@ -38,7 +38,7 @@ public class MeatHookProjectile extends Entity {
     private int launchSlot = -1;
     private int flightTicks;
 
-    public MeatHookProjectile(EntityType<? extends MeatHookProjectile> type, Level level) { super(type, level); noPhysics = true; }
+    public MeatHookProjectile(EntityType<? extends MeatHookProjectile> type, Level level) { super(type, level); noPhysics = true; MagicDamage.mark(this); }
 
     @Override protected void defineSynchedData() {
         entityData.define(OWNER, Optional.empty());

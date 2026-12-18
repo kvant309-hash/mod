@@ -21,7 +21,7 @@ public class ManaganStreamEntity extends AbstractArrow {
     private static final double PARTICLE_SPACING = 0.05D;
 
     public ManaganStreamEntity(EntityType<? extends ManaganStreamEntity> type, Level level) {
-        super(type, level);
+        super(type, level); MagicDamage.mark(this);
         // A fully drawn bow arrow travels at speed 3. Its vanilla arrow damage
         // multiplier then yields approximately the requested 3 damage.
         setBaseDamage(1.0D);

@@ -2,6 +2,8 @@ package ru.example.granatomet;
 
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.MobCategory;
+import net.minecraft.world.entity.ai.attributes.Attribute;
+import net.minecraft.world.entity.ai.attributes.RangedAttribute;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.CreativeModeTab;
@@ -27,6 +29,9 @@ import net.minecraftforge.registries.RegistryObject;
 @Mod(GranatometMod.MOD_ID)
 public class GranatometMod {
     public static final String MOD_ID = "granatomet";
+    public static final DeferredRegister<Attribute> ATTRIBUTES = DeferredRegister.create(ForgeRegistries.ATTRIBUTES, MOD_ID);
+    public static final RegistryObject<Attribute> MAGIC_RESISTANCE = ATTRIBUTES.register("magic_resistance",
+            () -> new RangedAttribute("attribute.name.granatomet.magic_resistance", 0.20D, 0.0D, 1.0D).setSyncable(true));
     public static final DeferredRegister<Block> BLOCKS = DeferredRegister.create(ForgeRegistries.BLOCKS, MOD_ID);
     public static final DeferredRegister<Item> ITEMS = DeferredRegister.create(ForgeRegistries.ITEMS, MOD_ID);
     public static final DeferredRegister<EntityType<?>> ENTITIES = DeferredRegister.create(ForgeRegistries.ENTITY_TYPES, MOD_ID);
@@ -212,6 +217,7 @@ public class GranatometMod {
 
     public GranatometMod() {
         IEventBus bus = FMLJavaModLoadingContext.get().getModEventBus();
+        ATTRIBUTES.register(bus);
         BLOCKS.register(bus);
         ITEMS.register(bus);
         ENTITIES.register(bus);

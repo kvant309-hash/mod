@@ -106,9 +106,6 @@ public class MalachiteWorkbenchMenu extends AbstractContainerMenu implements Con
                 'I', Ingredient.of(Items.IRON_INGOT), 'B', Ingredient.of(Items.MILK_BUCKET),
                 'D', Ingredient.of(Items.DISPENSER), 'M', Ingredient.of(GranatometMod.MALACHITE_INGOT.get()),
                 'L', Ingredient.of(Items.LEVER)))) return new ItemStack(GranatometMod.MANAGAN.get());
-        if (getGaz() >= 50 && matches(new String[]{" E ", "EME", " E "}, Map.of(
-                'E', Ingredient.of(GranatometMod.ENRICHED_MALACHITE.get()),
-                'M', Ingredient.of(Items.PHANTOM_MEMBRANE)))) return new ItemStack(GranatometMod.BASTION.get());
         if (getGaz() >= 15 && matches(new String[]{" M ", "ICI", " L "}, Map.of(
                 'M', Ingredient.of(GranatometMod.MALACHITE_INGOT.get()), 'I', Ingredient.of(Items.IRON_INGOT),
                 'C', Ingredient.of(Items.CLOCK), 'L', Ingredient.of(Items.LAPIS_LAZULI))))
@@ -224,7 +221,7 @@ public class MalachiteWorkbenchMenu extends AbstractContainerMenu implements Con
                 || stack.is(GranatometMod.WITHER_STAFF.get()) || stack.is(GranatometMod.STAFF_OF_EXTINCTION.get())
                 || stack.is(GranatometMod.INTELLIGENT_BLADE.get()) || stack.is(GranatometMod.FINSKIY_ICE.get()) || stack.is(GranatometMod.MALACHITE_GLOVE.get()) || stack.is(GranatometMod.INFUSED_LEATHER.get())
                 || stack.is(GranatometMod.DELAYED_DAMAGE_CLOCK.get()) || stack.is(GranatometMod.MANAGAN.get())
-                || stack.is(GranatometMod.ENRICHED_MALACHITE.get()) || stack.is(GranatometMod.BASTION.get())
+                || stack.is(GranatometMod.ENRICHED_MALACHITE.get())
                 || stack.is(Items.ENCHANTED_BOOK);
     }
 
@@ -255,6 +252,12 @@ public class MalachiteWorkbenchMenu extends AbstractContainerMenu implements Con
                     if (!crafted.is(GranatometMod.MANAGAN.get()) && !crafted.is(GranatometMod.BASTION.get())
                             && !crafted.is(GranatometMod.ENRICHED_MALACHITE.get()))
                         crafted = rollResult(crafted, gazAtCraft, player.level().random, player.level().registryAccess());
+                }
+                if (player instanceof net.minecraft.server.level.ServerPlayer serverPlayer) {
+                    if (crafted.is(GranatometMod.DAGON.get()))
+                        BurmaldanEvents.award(serverPlayer, new net.minecraft.resources.ResourceLocation(GranatometMod.MOD_ID, "tabellnoe"), "crafted");
+                    if (crafted.is(GranatometMod.ENRICHED_MALACHITE.get()))
+                        BurmaldanEvents.award(serverPlayer, new net.minecraft.resources.ResourceLocation(GranatometMod.MOD_ID, "potuzhny_metal"), "enriched_malachite");
                 }
                 if (!player.getInventory().add(crafted)) player.drop(crafted, false);
                 for (int i = 0; i < 9; i++) {

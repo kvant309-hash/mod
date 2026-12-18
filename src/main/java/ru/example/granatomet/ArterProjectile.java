@@ -29,7 +29,7 @@ public class ArterProjectile extends Entity {
     private float curveSeed;
     private double curveAmplitude = 0.08D;
     private int age;
-    public ArterProjectile(EntityType<? extends ArterProjectile> type, Level level) { super(type, level); noPhysics = true; setNoGravity(true); }
+    public ArterProjectile(EntityType<? extends ArterProjectile> type, Level level) { super(type, level); noPhysics = true; setNoGravity(true); MagicDamage.mark(this); }
     public void setOwner(Player player) { ownerId = player.getUUID(); }
     public void setDamage(double value) { damage = value; }
     public void setMeatMountainLevel(int value) { meatMountainLevel = value; }

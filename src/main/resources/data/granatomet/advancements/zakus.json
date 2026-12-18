@@ -1,0 +1,20 @@
+{
+  "display": {
+    "icon": { "item": "granatomet:burmaldan" },
+    "title": { "translate": "advancements.granatomet.zakus.title" },
+    "description": { "translate": "advancements.granatomet.zakus.description" },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false,
+    "x": 3,
+    "y": 0
+  },
+  "parent": "granatomet:potuzhny_metal",
+  "criteria": {
+    "burmaldan": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": { "items": [{ "items": ["granatomet:burmaldan"] }] }
+    }
+  }
+}

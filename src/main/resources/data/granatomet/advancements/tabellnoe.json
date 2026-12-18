@@ -1,0 +1,15 @@
+{
+  "display": {
+    "icon": { "item": "granatomet:dagon" },
+    "title": { "translate": "advancements.granatomet.tabellnoe.title" },
+    "description": { "translate": "advancements.granatomet.tabellnoe.description" },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": true,
+    "x": 1,
+    "y": 1
+  },
+  "parent": "granatomet:craft_drunk_order",
+  "criteria": { "crafted": { "trigger": "minecraft:impossible" } }
+}

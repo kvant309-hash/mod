@@ -1,0 +1,15 @@
+{
+  "display": {
+    "icon": { "item": "granatomet:malachite_workbench" },
+    "title": { "translate": "advancements.granatomet.craft_drunk_order.title" },
+    "description": { "translate": "advancements.granatomet.craft_drunk_order.description" },
+    "frame": "task", "show_toast": true, "announce_to_chat": true, "hidden": false,
+    "x": 1, "y": 0
+  },
+  "parent": "granatomet:malafit",
+  "criteria": {
+    "crafted": { "trigger": "minecraft:impossible" },
+    "opened": { "trigger": "minecraft:impossible" }
+  },
+  "requirements": [["crafted"], ["opened"]]
+}
