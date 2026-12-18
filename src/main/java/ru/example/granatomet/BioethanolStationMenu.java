@@ -39,6 +39,7 @@ public class BioethanolStationMenu extends AbstractContainerMenu {
         this.access = ContainerLevelAccess.create(level, pos);
         BlockEntity be = level.getBlockEntity(pos);
         this.fuel = be instanceof BioethanolStationBlockEntity station ? station : new SimpleContainer(1);
+        grid.addListener(container -> { craftProgress = 0; qteSpeed = 50; updateResult(); });
         for (int row=0; row<3; row++) for (int col=0; col<3; col++)
             addSlot(new Slot(grid, row*3+col, 22+col*18, 22+row*18));
         addSlot(new Slot(fuel, 0, 111, 22) {
