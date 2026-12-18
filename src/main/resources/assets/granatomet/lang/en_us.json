@@ -59,8 +59,8 @@
   "enchantment.granatomet.suslyari": "Suslyari",
   "enchantment.granatomet.susloemkost": "Suslo Capacity",
   "enchantment.granatomet.asuslan": "Asuslan",
-  "item.granatomet.strange_leaf_suslyari": "Strange Leaf",
-  "item.granatomet.strange_leaf_susloemkost": "Strange Leaf",
-  "item.granatomet.strange_leaf_asuslan": "Strange Leaf",
+  "item.granatomet.strange_leaf_suslyari": "Strange Leaf: Suslyari",
+  "item.granatomet.strange_leaf_susloemkost": "Strange Leaf: Suslo Capacity",
+  "item.granatomet.strange_leaf_asuslan": "Strange Leaf: Asuslan",
   "item.granatomet.infused_leather": "Infused Leather"
 }

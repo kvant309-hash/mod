@@ -60,8 +60,8 @@
   "enchantment.granatomet.suslyari": "Суслярий",
   "enchantment.granatomet.susloemkost": "Суслоёмкость",
   "enchantment.granatomet.asuslan": "Асуслан",
-  "item.granatomet.strange_leaf_suslyari": "Странный лист",
-  "item.granatomet.strange_leaf_susloemkost": "Странный лист",
-  "item.granatomet.strange_leaf_asuslan": "Странный лист",
+  "item.granatomet.strange_leaf_suslyari": "Странный лист: Суслярий",
+  "item.granatomet.strange_leaf_susloemkost": "Странный лист: Суслоёмкость",
+  "item.granatomet.strange_leaf_asuslan": "Странный лист: Асуслан",
   "item.granatomet.infused_leather": "Напитанная кожа"
 }
