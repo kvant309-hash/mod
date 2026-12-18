@@ -1,11 +1,9 @@
 package ru.example.granatomet;
 
-import com.mojang.blaze3d.platform.InputConstants;
 import net.minecraft.client.Minecraft;
 import net.minecraft.world.item.ItemStack;
 import net.minecraftforge.client.event.RenderGuiOverlayEvent;
 import net.minecraftforge.client.event.RenderHandEvent;
-import net.minecraftforge.client.event.InputEvent;
 import net.minecraftforge.client.event.ViewportEvent;
 import net.minecraftforge.client.event.ScreenEvent;
 import net.minecraftforge.event.TickEvent;
@@ -108,23 +106,6 @@ public final class FinskiyIceClient {
         g.blit(new net.minecraft.resources.ResourceLocation(GranatometMod.MOD_ID, "textures/gui/finskiy_scope.png"),
                 0, 0, w, h, 0, 0, 512, 288, 512, 288);
         g.drawString(mc.font, "X" + LEVELS[zoom], cx + 8, cy + 8, 0xFFFFFFFF, true);
-    }
-
-    @SubscribeEvent
-    public static void blockOffhandSwapInScreens(ScreenEvent.KeyPressed.Pre event) {
-        Minecraft mc = Minecraft.getInstance();
-        if (mc.player == null || !(mc.player.getMainHandItem().getItem() instanceof FinskiyIceItem)) return;
-        if (mc.options.keySwapOffhand.isActiveAndMatches(InputConstants.getKey(event.getKeyCode(), event.getScanCode()))) {
-            event.setCanceled(true);
-            mc.options.keySwapOffhand.setDown(false);
-        }
-    }
-
-    @SubscribeEvent
-    public static void blockOffhandSwap(InputEvent.Key event) {
-        Minecraft mc=Minecraft.getInstance();
-        if(mc.player==null||!(mc.player.getMainHandItem().getItem() instanceof FinskiyIceItem))return;
-        if(mc.options.keySwapOffhand.isActiveAndMatches(InputConstants.getKey(event.getKey(),event.getScanCode()))){event.setCanceled(true);mc.options.keySwapOffhand.setDown(false);}
     }
 
     @SubscribeEvent public static void hideHand(RenderHandEvent event) {

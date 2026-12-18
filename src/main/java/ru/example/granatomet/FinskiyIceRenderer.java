@@ -28,7 +28,7 @@ public class FinskiyIceRenderer extends GeoItemRenderer<FinskiyIceItem> {
         Minecraft mc = Minecraft.getInstance();
         setupLightingForGuiRender();
         poseStack.pushPose();
-        poseStack.translate(8.0F / 16.0F, -18.0F / 16.0F, 0.0F);
+        poseStack.translate(8.0F / 16.0F, 5.0F / 16.0F, 0.0F);
         ItemStack icon = new ItemStack(GranatometMod.FINSKIY_ICE_GUI_ICON.get());
         mc.getItemRenderer().renderStatic(icon, ItemDisplayContext.NONE, packedLight, packedOverlay,
                 poseStack, bufferSource, mc.level, 0);

@@ -7,6 +7,9 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraftforge.event.TickEvent;
 import net.minecraftforge.event.entity.living.LivingHurtEvent;
+import net.minecraftforge.event.entity.player.ItemTooltipEvent;
+import net.minecraft.ChatFormatting;
+import net.minecraft.network.chat.Component;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 import java.util.UUID;
@@ -51,8 +54,22 @@ public final class CuriosArtifactEvents {
                 || !CuriosCompat.hasItem(player, "body", GranatometMod.BASTION.get())) return;
         float incoming = event.getAmount();
         if (incoming <= 0.0F) return;
-        // Four fifths of the hit are converted to suslo at 15 units per damage point.
-        if (SusloManager.trySpend(player, incoming * 4.0D * 15.0D, ItemStack.EMPTY))
-            event.setAmount(incoming / 5.0F);
+        double available = SusloManager.get(player);
+        double absorbed = Math.min(incoming * 0.8D, available / 15.0D);
+        if (absorbed > 0.0D && SusloManager.trySpend(player, absorbed * 15.0D, ItemStack.EMPTY))
+            event.setAmount((float)Math.max(0.0D, incoming - absorbed));
+    }
+
+    @SubscribeEvent
+    public static void addArtifactTooltips(ItemTooltipEvent event) {
+        ItemStack stack = event.getItemStack();
+        if (stack.is(GranatometMod.BASTION.get())) {
+            event.getToolTip().add(Component.literal("Снижает максимальное здоровье на 50%.").withStyle(ChatFormatting.GRAY));
+            event.getToolTip().add(Component.literal("Поглощает до 80% входящего урона за счёт сусла.").withStyle(ChatFormatting.GRAY));
+            event.getToolTip().add(Component.literal("На каждую единицу поглощённого урона тратится 15 сусла.").withStyle(ChatFormatting.GRAY));
+        } else if (stack.is(GranatometMod.QUICK_SORCERER_RING.get())) {
+            event.getToolTip().add(Component.literal("Каждое кольцо сокращает перезарядку предметов на 10%.").withStyle(ChatFormatting.GRAY));
+            event.getToolTip().add(Component.literal("Каждое кольцо снижает скорость атаки на 5%.").withStyle(ChatFormatting.GRAY));
+        }
     }
 }
