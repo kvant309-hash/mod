@@ -16,6 +16,8 @@ import net.minecraft.world.item.*;
 import net.minecraft.world.item.enchantment.Enchantment;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.Level;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
@@ -40,7 +42,18 @@ public class EndDaggerItem extends SwordItem implements SusloEnchantedItem, Cool
                 .stream().filter(e->e.getBoundingBox().inflate(.25).clip(start,end).isPresent()&&start.distanceTo(e.position())<=max)
                 .min(Comparator.comparingDouble(e->start.distanceToSqr(e.position()))).orElse(null);
         if(target!=null){Vec3 facing=target.getLookAngle();Vec3 behind=target.position().subtract(new Vec3(facing.x,0,facing.z).normalize().scale(1.35));
-            if(level.noCollision(player,player.getBoundingBox().move(behind.subtract(player.position()))))player.teleportTo(behind.x,behind.y,behind.z);}
+            Vec3 initial=player.position();
+            if(level.noCollision(player,player.getBoundingBox().move(behind.subtract(player.position())))){
+                player.teleportTo(behind.x,behind.y,behind.z);
+                Vec3 finish=player.position(),line=finish.subtract(initial);
+                if(level instanceof ServerLevel server){
+                    int steps=Math.max(2,(int)Math.ceil(line.length()*9.0D));
+                    for(int i=0;i<=steps;i++){
+                        Vec3 point=initial.add(line.scale(i/(double)steps));
+                        server.sendParticles(ParticleTypes.PORTAL,point.x,point.y+0.9D,point.z,2,0.025D,0.025D,0.025D,0.015D);
+                    }
+                }
+            }}
         CooldownToggle.addCooldown(player,this,SusloManager.getApexCooldownTicks(200,stack));
         return InteractionResultHolder.sidedSuccess(stack,false);
     }
