@@ -5,6 +5,7 @@ java.toolchain.languageVersion=JavaLanguageVersion.of(17)
 repositories {
     maven { name = 'GeckoLib'; url = 'https://dl.cloudsmith.io/public/geckolib3/geckolib/maven/' }
     maven { name = 'Sleeping Town'; url = 'https://repo.sleeping.town/' }
+    maven { name = 'Curios'; url = 'https://maven.theillusivec4.top/' }
 }
 minecraft {
  mappings channel:'official', version:'1.20.1'
@@ -17,6 +18,7 @@ dependencies {
  minecraft 'net.minecraftforge:forge:1.20.1-47.2.0'
  // Optional compile-time API: EMI itself is not bundled or required by this mod.
  compileOnly fg.deobf('dev.emi:emi-forge:1.1.23+1.20.1:api')
+ compileOnly fg.deobf('top.theillusivec4.curios:curios-forge:5.14.1+1.20.1:api')
     implementation fg.deobf('software.bernie.geckolib:geckolib-forge-1.20.1:4.4.9')
 }
 tasks.named('processResources', ProcessResources).configure {

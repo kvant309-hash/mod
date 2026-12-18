@@ -15,4 +15,12 @@ public class AsuslanEnchantment extends Enchantment {
     @Override public int getMinCost(int level) { return 18 + (level - 1) * 15; }
     @Override public int getMaxCost(int level) { return getMinCost(level) + 22; }
     @Override public boolean canEnchant(ItemStack stack) { return stack.getItem() instanceof ArmorItem; }
+    @Override
+    protected boolean checkCompatibility(Enchantment other) {
+        boolean susloFamily = other instanceof SuslyariEnchantment
+                || other instanceof SusloemkostEnchantment
+                || other instanceof AsuslanEnchantment;
+        return !susloFamily && super.checkCompatibility(other);
+    }
+
 }

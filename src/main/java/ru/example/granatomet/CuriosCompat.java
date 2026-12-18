@@ -31,9 +31,13 @@ final class CuriosCompat {
     static boolean hasItem(LivingEntity entity,String slot,net.minecraft.world.item.Item item){
         Object root=handler(entity);if(root==null)return false;
         try{
-            Object inv=stacks(root,slot);if(inv==null)return false;
-            int n=(int)invoke(ITEM_HANDLER,inv,"getSlots",new Class<?>[0]);
-            for(int i=0;i<n;i++){ItemStack s=(ItemStack)invoke(ITEM_HANDLER,inv,"getStackInSlot",new Class<?>[]{int.class},i);if(s.is(item))return true;}
+            Object curios=invoke(HANDLER,root,"getCurios",new Class<?>[0]);
+            if(!(curios instanceof Map<?,?> map))return false;
+            for(Object slotHandler:map.values()){
+                Object inv=invoke(STACKS,slotHandler,"getStacks",new Class<?>[0]);
+                int n=(int)invoke(ITEM_HANDLER,inv,"getSlots",new Class<?>[0]);
+                for(int i=0;i<n;i++){ItemStack s=(ItemStack)invoke(ITEM_HANDLER,inv,"getStackInSlot",new Class<?>[]{int.class},i);if(s.is(item))return true;}
+            }
         }catch(Throwable ignored){}return false;
     }
     static List<CompoundTag> saveAll(LivingEntity entity){

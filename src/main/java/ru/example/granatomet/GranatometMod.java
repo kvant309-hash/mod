@@ -199,6 +199,7 @@ public class GranatometMod {
         SusloNetwork.register();
         // Force custom gamerule registration before any world is created.
         LenientDeathRule.register();
+        if (net.minecraftforge.fml.ModList.get().isLoaded("curios")) CuriosDropRuleCompat.register();
         CREATIVE_TABS.register(bus);
         bus.addListener(ClientSetup::registerRenderers);
         bus.addListener(ClientSetup::registerLayerDefinitions);
