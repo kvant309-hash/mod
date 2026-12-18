@@ -73,6 +73,12 @@ public final class FinskiyIceClient {
             mc.player.setItemInHand(net.minecraft.world.InteractionHand.OFF_HAND, ItemStack.EMPTY);
             mc.player.getInventory().add(blocked);
         }
+        if (mc.player != null && mc.player.getOffhandItem().is(GranatometMod.FINSKIY_ICE.get())) {
+            // Client-side guard: never let the custom animated renderer see the rifle in offhand.
+            ItemStack blocked = mc.player.getOffhandItem().copy();
+            mc.player.setItemInHand(net.minecraft.world.InteractionHand.OFF_HAND, ItemStack.EMPTY);
+            mc.player.getInventory().add(blocked);
+        }
         if (mc.player == null || !mc.player.getMainHandItem().is(GranatometMod.FINSKIY_ICE.get())) {
             scoped = false;
             enteringScope = false;
