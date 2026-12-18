@@ -21,6 +21,8 @@ public final class CooldownToggle {
         if (disabled(player)) return;
         int rings = CuriosCompat.countItem(player, "ring", GranatometMod.QUICK_SORCERER_RING.get());
         double reduction = Math.min(0.90D, rings * 0.10D);
+        if (CuriosCompat.hasItem(player, "head", GranatometMod.FIRST_SORCERER_REGALIA.get()))
+            reduction = 1.0D - (1.0D - reduction) * 0.85D;
         player.getCooldowns().addCooldown(item, Math.max(1, (int)Math.ceil(ticks * (1.0D - reduction))));
     }
     private static java.util.List<Item> cooldownItems() {

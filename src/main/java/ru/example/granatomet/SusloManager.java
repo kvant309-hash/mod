@@ -60,6 +60,17 @@ public final class SusloManager {
         return baseCost * (1.0D - reduction);
     }
 
+    private static double getCuriosCostMultiplier(Player player) {
+        if (player == null || !net.minecraftforge.fml.ModList.get().isLoaded("curios")) return 1.0D;
+        int reductions = CuriosCompat.countItem(player, "ring", GranatometMod.POOR_SORCERER_RING.get());
+        if (CuriosCompat.hasItem(player, "head", GranatometMod.FIRST_SORCERER_REGALIA.get())) reductions++;
+        return Math.max(0.0D, 1.0D - 0.15D * reductions);
+    }
+
+    public static double getEffectiveCost(double baseCost, ItemStack stack, Player player) {
+        return getEffectiveCost(baseCost, stack) * getCuriosCostMultiplier(player);
+    }
+
     public static int getApexCooldownTicks(int baseTicks, ItemStack stack) {
         int apex = EnchantmentHelper.getItemEnchantmentLevel(GranatometMod.APEX.get(), stack);
         double reduction = apex > 0 ? 0.10D + 0.05D * apex : 0.0D;
@@ -68,7 +79,7 @@ public final class SusloManager {
 
     public static boolean trySpend(Player player, double baseCost, ItemStack stack) {
         if (player.getAbilities().instabuild) return true;
-        double cost = getEffectiveCost(baseCost, stack);
+        double cost = getEffectiveCost(baseCost, stack, player);
         double current = get(player);
         if (current + 1.0E-6D < cost) {
             show(player);

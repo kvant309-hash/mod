@@ -60,6 +60,8 @@ public class GranatometMod {
     public static final RegistryObject<Item> BASTION = ITEMS.register("bastion", () -> new Item(new Item.Properties().stacksTo(1)));
     public static final RegistryObject<Item> QUICK_SORCERER_RING = ITEMS.register("quick_sorcerer_ring", () -> new QuickSorcererRingItem(new Item.Properties().stacksTo(1)));
     public static final RegistryObject<Item> FAT_SORCERER_RING = ITEMS.register("fat_sorcerer_ring", () -> new Item(new Item.Properties().stacksTo(1)));
+    public static final RegistryObject<Item> POOR_SORCERER_RING = ITEMS.register("poor_sorcerer_ring", () -> new Item(new Item.Properties().stacksTo(1)));
+    public static final RegistryObject<Item> FIRST_SORCERER_REGALIA = ITEMS.register("first_sorcerer_regalia", () -> new FirstSorcererRegaliaItem(new Item.Properties().stacksTo(1)));
     public static final RegistryObject<Item> DESERT_STEEL = ITEMS.register("desert_steel",
             () -> new AncientSteelItem(new Item.Properties()));
     public static final RegistryObject<Item> DUNE_SABRE = ITEMS.register("dune_sabre",
@@ -171,6 +173,8 @@ public class GranatometMod {
                 output.accept(BASTION.get());
                 output.accept(QUICK_SORCERER_RING.get());
                 output.accept(FAT_SORCERER_RING.get());
+                output.accept(POOR_SORCERER_RING.get());
+                output.accept(FIRST_SORCERER_REGALIA.get());
                 output.accept(DESERT_STEEL.get());
                 output.accept(DUNE_SABRE.get());
                 output.accept(INTELLIGENT_BLADE.get());

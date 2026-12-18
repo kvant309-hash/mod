@@ -64,6 +64,10 @@ public class ClientSetup {
         event.enqueueWork(() -> {
             MenuScreens.register(GranatometMod.POUCH_MENU.get(), PouchScreen::new);
             MenuScreens.register(GranatometMod.MALACHITE_WORKBENCH_MENU.get(), MalachiteWorkbenchScreen::new);
+            if (net.minecraftforge.fml.ModList.get().isLoaded("curios")) {
+                top.theillusivec4.curios.api.client.CuriosRendererRegistry.register(
+                        GranatometMod.FIRST_SORCERER_REGALIA.get(), EmptyCurioRenderer::new);
+            }
         });
     }
 

@@ -16,9 +16,9 @@ import org.joml.Vector3f;
 
 public class ManaganStreamEntity extends AbstractArrow {
     private static final DustParticleOptions STREAM_PARTICLE =
-            new DustParticleOptions(new Vector3f(0.66F, 0.94F, 0.66F), 0.20F);
-    private static final int PARTICLE_COUNT = 20;
-    private static final double PARTICLE_SPACING = 0.10D;
+            new DustParticleOptions(new Vector3f(0.66F, 0.94F, 0.66F), 0.40F);
+    private static final int PARTICLE_COUNT = 40;
+    private static final double PARTICLE_SPACING = 0.05D;
 
     public ManaganStreamEntity(EntityType<? extends ManaganStreamEntity> type, Level level) {
         super(type, level);
@@ -57,7 +57,7 @@ public class ManaganStreamEntity extends AbstractArrow {
         super.tick();
         if (level().isClientSide || !isAlive() || !(level() instanceof ServerLevel server)) return;
 
-        // Emit a 20-dot chain along the exact path of the invisible arrow.
+        // Emit a 40-dot chain along the exact path of the invisible arrow.
         // Every game tick the whole chain advances, giving the visual motion
         // of a continuous water-like jet instead of a solid projectile.
         Vec3 direction = getDeltaMovement().normalize();

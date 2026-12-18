@@ -36,11 +36,10 @@ public final class CuriosArtifactEvents {
             }
         }
         int fatRings = CuriosCompat.countItem(player, "ring", GranatometMod.FAT_SORCERER_RING.get());
-        if (fatRings > 0 && player.tickCount % 20 == 0) {
+        if (fatRings > 0 && player.tickCount % 60 == 0) {
             for (int i = 0; i < fatRings && player.getHealth() < player.getMaxHealth(); i++) {
-                // One ring restores 0.5 hearts (1 health point) per second
-                // and pays 5 Suslo for each actual healing pulse.
-                if (SusloManager.trySpend(player, 5.0D, ItemStack.EMPTY)) player.heal(1.0F);
+                // Each ring restores half a heart every three seconds for 15 Suslo.
+                if (SusloManager.trySpend(player, 15.0D, ItemStack.EMPTY)) player.heal(1.0F);
                 else break;
             }
         }
@@ -59,15 +58,29 @@ public final class CuriosArtifactEvents {
 
     @SubscribeEvent
     public static void onHurt(LivingHurtEvent event) {
-        if (!(event.getEntity() instanceof Player player) || player.level().isClientSide
-                || !net.minecraftforge.fml.ModList.get().isLoaded("curios")
-                || !CuriosCompat.hasItem(player, "body", GranatometMod.BASTION.get())) return;
-        float incoming = event.getAmount();
-        if (incoming <= 0.0F) return;
-        double available = SusloManager.get(player);
-        double absorbed = Math.min(incoming * 0.8D, available / 15.0D);
-        if (absorbed > 0.0D && SusloManager.trySpend(player, absorbed * 15.0D, ItemStack.EMPTY))
-            event.setAmount((float)Math.max(0.0D, incoming - absorbed));
+        if (event.getAmount() <= 0.0F || !net.minecraftforge.fml.ModList.get().isLoaded("curios")) return;
+        net.minecraft.world.damagesource.DamageSource source = event.getSource();
+        if (source.getEntity() instanceof Player attacker && !attacker.level().isClientSide) {
+            if (source.is(net.minecraft.tags.DamageTypeTags.IS_MAGIC)
+                    && CuriosCompat.hasItem(attacker, "head", GranatometMod.FIRST_SORCERER_REGALIA.get())) {
+                event.setAmount(event.getAmount() * 1.25F);
+            } else if (source.getDirectEntity() == attacker
+                    && !source.is(net.minecraft.tags.DamageTypeTags.IS_PROJECTILE)
+                    && !source.is(net.minecraft.tags.DamageTypeTags.IS_MAGIC)) {
+                int poorRings = CuriosCompat.countItem(attacker, "ring", GranatometMod.POOR_SORCERER_RING.get());
+                if (poorRings > 0) event.setAmount(event.getAmount() * (float)Math.max(0.0D, 1.0D - 0.07D * poorRings));
+            }
+        }
+        if (!(event.getEntity() instanceof Player player) || player.level().isClientSide) return;
+        if (CuriosCompat.hasItem(player, "head", GranatometMod.FIRST_SORCERER_REGALIA.get()))
+            event.setAmount(event.getAmount() * 1.5F);
+        if (CuriosCompat.hasItem(player, "body", GranatometMod.BASTION.get())) {
+            float incoming = event.getAmount();
+            double available = SusloManager.get(player);
+            double absorbed = Math.min(incoming * 0.8D, available / 15.0D);
+            if (absorbed > 0.0D && SusloManager.trySpend(player, absorbed * 15.0D, ItemStack.EMPTY))
+                event.setAmount((float)Math.max(0.0D, incoming - absorbed));
+        }
     }
 
     @SubscribeEvent
@@ -81,8 +94,16 @@ public final class CuriosArtifactEvents {
             event.getToolTip().add(Component.literal("Каждое кольцо сокращает перезарядку предметов на 10%.").withStyle(ChatFormatting.GRAY));
             event.getToolTip().add(Component.literal("Каждое кольцо снижает скорость атаки на 5%.").withStyle(ChatFormatting.GRAY));
         } else if (stack.is(GranatometMod.FAT_SORCERER_RING.get())) {
-            event.getToolTip().add(Component.literal("Восстанавливает 0.5 сердца в секунду.").withStyle(ChatFormatting.GRAY));
-            event.getToolTip().add(Component.literal("Каждые 0.5 сердца стоят 5 сусла.").withStyle(ChatFormatting.DARK_GREEN));
+            event.getToolTip().add(Component.literal("Восстанавливает 0.5 сердца раз в 3 секунды.").withStyle(ChatFormatting.GRAY));
+            event.getToolTip().add(Component.literal("Каждые 0.5 сердца стоят 15 сусла.").withStyle(ChatFormatting.DARK_GREEN));
+        } else if (stack.is(GranatometMod.POOR_SORCERER_RING.get())) {
+            event.getToolTip().add(Component.literal("Каждое кольцо снижает любой расход сусла на 15%.").withStyle(ChatFormatting.GRAY));
+            event.getToolTip().add(Component.literal("Но каждое кольцо уменьшает ближний урон на 7%.").withStyle(ChatFormatting.RED));
+        } else if (stack.is(GranatometMod.FIRST_SORCERER_REGALIA.get())) {
+            event.getToolTip().add(Component.literal("Получаемый урон увеличивается в 1.5 раза.").withStyle(ChatFormatting.RED));
+            event.getToolTip().add(Component.literal("Перезарядки всех предметов короче на 15%.").withStyle(ChatFormatting.GREEN));
+            event.getToolTip().add(Component.literal("Любой расход сусла снижен на 15%.").withStyle(ChatFormatting.GREEN));
+            event.getToolTip().add(Component.literal("Урон от заклинаний увеличен на 25%.").withStyle(ChatFormatting.GREEN));
         }
     }
 }
