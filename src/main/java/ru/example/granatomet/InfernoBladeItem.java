@@ -36,20 +36,21 @@ public class InfernoBladeItem extends SwordItem implements SusloEnchantedItem, C
     @Override public void onUseTick(Level level, LivingEntity entity, ItemStack stack, int remaining) {
         if (!(entity instanceof Player player)) return;
 
-        // Only the server owns the resource and ability cooldown.
+        // The server spends Suslo; both sides apply the same view-directed velocity.
         if (!level.isClientSide && !SusloManager.trySpend(player, 1.0D, stack)) {
+            player.setNoGravity(false);
+            player.setDeltaMovement(Vec3.ZERO);
+            player.fallDistance = 0.0F;
             player.getCooldowns().addCooldown(this, SusloManager.getApexCooldownTicks(EXHAUSTION_COOLDOWN_TICKS, stack));
             player.stopUsingItem();
             return;
         }
 
-        // Move directly along the current view vector. Entity.move performs swept
-        // block collision resolution, so walls stop movement without cancelling flight.
+        // Let vanilla travel integrate this velocity and resolve swept block collisions.
+        // Replacing velocity every tick removes inertia while keeping movement smooth.
         Vec3 movement = player.getLookAngle().normalize().scale(FLIGHT_SPEED);
         player.setNoGravity(true);
         player.setDeltaMovement(movement);
-        player.move(MoverType.SELF, movement);
-        player.setDeltaMovement(Vec3.ZERO);
         player.hasImpulse = true;
         player.fallDistance = 0.0F;
 
@@ -59,8 +60,8 @@ public class InfernoBladeItem extends SwordItem implements SusloEnchantedItem, C
                 target.setSecondsOnFire(4);
             }
             if (level instanceof net.minecraft.server.level.ServerLevel server) {
-                server.sendParticles(ParticleTypes.FLAME, player.getX(), player.getY()+0.8D, player.getZ(), 12, 0.28D, 0.35D, 0.28D, 0.025D);
-                server.sendParticles(ParticleTypes.LAVA, player.getX(), player.getY()+0.8D, player.getZ(), 2, 0.18D, 0.22D, 0.18D, 0.0D);
+                server.sendParticles(ParticleTypes.FLAME, player.getX(), player.getY() + 0.8D, player.getZ(), 12, 0.28D, 0.35D, 0.28D, 0.025D);
+                server.sendParticles(ParticleTypes.LAVA, player.getX(), player.getY() + 0.8D, player.getZ(), 2, 0.18D, 0.22D, 0.18D, 0.0D);
             }
         }
     }
