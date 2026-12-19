@@ -49,7 +49,7 @@ public final class BurmaldanEvents {
                     || !level.getBlockState(pos).is(Blocks.NETHER_QUARTZ_ORE)) return;
             int deaths = BurmaldanData.dimension(level).addDeath(pos.asLong());
             spawnBloodTrail(level, mob.position().add(0.0D, mob.getBbHeight() * 0.5D, 0.0D), Vec3.atCenterOf(pos));
-            if (deaths >= 5) {
+            if (deaths >= 4) {
                 level.setBlock(pos, GranatometMod.BURMALDAN_ORE.get().defaultBlockState(), 3);
                 level.levelEvent(2001, pos, net.minecraft.world.level.block.Block.getId(Blocks.NETHER_QUARTZ_ORE.defaultBlockState()));
             }
