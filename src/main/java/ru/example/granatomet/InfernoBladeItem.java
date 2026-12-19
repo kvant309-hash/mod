@@ -7,6 +7,7 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResultHolder;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.MoverType;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.SwordItem;
@@ -18,8 +19,12 @@ import net.minecraft.world.phys.Vec3;
 import java.util.List;
 
 public class InfernoBladeItem extends SwordItem implements SusloEnchantedItem {
+    private static final int EXHAUSTION_COOLDOWN_TICKS = 6;
+    private static final double FLIGHT_SPEED = 0.35D;
+
     public InfernoBladeItem(Properties properties) { super(Tiers.DIAMOND, 6, -2.4F, properties.durability(2200)); }
     @Override public Component getName(ItemStack stack) { return Component.translatable(this.getDescriptionId(stack)).withStyle(ChatFormatting.RED); }
+
     @Override public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand hand) {
         ItemStack stack = player.getItemInHand(hand);
         if (player.getCooldowns().isOnCooldown(this)) return InteractionResultHolder.fail(stack);
@@ -27,27 +32,44 @@ public class InfernoBladeItem extends SwordItem implements SusloEnchantedItem {
         return InteractionResultHolder.consume(stack);
     }
     @Override public int getUseDuration(ItemStack stack) { return 72000; }
+
     @Override public void onUseTick(Level level, LivingEntity entity, ItemStack stack, int remaining) {
         if (level.isClientSide || !(entity instanceof Player player)) return;
-        if (!SusloManager.trySpend(player, 1.0D, stack)) { player.stopUsingItem(); return; }
-        Vec3 movement = player.getLookAngle().normalize().scale(0.35D); // 7 blocks/second.
-        AABB oldBox = player.getBoundingBox(), nextBox = oldBox.move(movement);
-        if (level.getBlockCollisions(player, nextBox).iterator().hasNext()) { player.stopUsingItem(); return; }
-        Vec3 next = player.position().add(movement);
-        player.teleportTo(next.x, next.y, next.z);
-        player.setDeltaMovement(Vec3.ZERO); player.hasImpulse = true; player.fallDistance = 0.0F; player.setNoGravity(true);
+        if (!SusloManager.trySpend(player, 1.0D, stack)) {
+            player.getCooldowns().addCooldown(this, EXHAUSTION_COOLDOWN_TICKS);
+            player.stopUsingItem();
+            return;
+        }
+
+        Vec3 desired = player.getLookAngle().normalize().scale(FLIGHT_SPEED);
+        Vec3 velocity = player.getDeltaMovement().lerp(desired, 0.28D);
+        if (velocity.lengthSqr() > 1.0E-8D) velocity = velocity.normalize().scale(FLIGHT_SPEED);
+        player.setNoGravity(true);
+        player.setDeltaMovement(velocity);
+        player.move(MoverType.SELF, velocity);
+        player.hasImpulse = true;
+        player.fallDistance = 0.0F;
+
+        if (player.horizontalCollision || player.verticalCollision) {
+            player.stopUsingItem();
+            return;
+        }
         if (level instanceof net.minecraft.server.level.ServerLevel server) {
             server.sendParticles(ParticleTypes.FLAME, player.getX(), player.getY()+0.8D, player.getZ(), 24, 0.34D, 0.45D, 0.34D, 0.035D);
             server.sendParticles(ParticleTypes.LAVA, player.getX(), player.getY()+0.8D, player.getZ(), 3, 0.24D, 0.3D, 0.24D, 0.0D);
         }
-        AABB swept = oldBox.minmax(player.getBoundingBox()).inflate(0.45D);
+        AABB swept = player.getBoundingBox().inflate(0.45D);
         for (Mob target : level.getEntitiesOfClass(Mob.class, swept, Mob::isAlive)) target.setSecondsOnFire(4);
     }
+
     @Override public void releaseUsing(ItemStack stack, Level level, LivingEntity entity, int timeLeft) {
         if (entity instanceof Player player) {
-            player.setNoGravity(false); player.setDeltaMovement(Vec3.ZERO); player.fallDistance = 0.0F;
+            player.setNoGravity(false);
+            player.setDeltaMovement(Vec3.ZERO);
+            player.fallDistance = 0.0F;
         }
     }
+
     @Override public boolean hurtEnemy(ItemStack stack, LivingEntity target, LivingEntity attacker) {
         if (!attacker.level().isClientSide) {
             target.setSecondsOnFire(6);
@@ -65,11 +87,8 @@ public class InfernoBladeItem extends SwordItem implements SusloEnchantedItem {
         }
         return super.hurtEnemy(stack, target, attacker);
     }
-    @Override public void inventoryTick(ItemStack stack, Level level, net.minecraft.world.entity.Entity entity, int slot, boolean selected) {
-        super.inventoryTick(stack, level, entity, slot, selected);
-    }
+
     @Override public void appendHoverText(ItemStack stack, Level level, List<Component> tooltip, TooltipFlag flag) {
-        super.appendHoverText(stack, level, tooltip, flag);
         tooltip.add(Component.literal("ПКМ: полёт по взгляду — 7 блоков/с, расход 20 сусла/с.").withStyle(ChatFormatting.GOLD));
         tooltip.add(Component.literal("Удар: огненный столп 2×2×4, подбрасывает и поджигает мобов.").withStyle(ChatFormatting.GRAY));
     }
