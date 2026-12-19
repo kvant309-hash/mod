@@ -33,7 +33,7 @@ public class InfernoBladeItem extends SwordItem implements SusloEnchantedItem {
         Vec3 direction = player.getLookAngle().normalize();
         Vec3 movement = direction.scale(0.35D); // 7 blocks/second at 20 ticks/second.
         AABB nextBox = player.getBoundingBox().move(movement);
-        if (!level.noCollision(player, nextBox)) { player.stopUsingItem(); return; }
+        if (!level.noBlockCollision(player, nextBox)) { player.stopUsingItem(); return; }
         player.setDeltaMovement(movement);
         player.hasImpulse = true;
         player.fallDistance = 0.0F;
