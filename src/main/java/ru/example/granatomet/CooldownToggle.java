@@ -3,6 +3,7 @@ package ru.example.granatomet;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
 import net.minecraftforge.event.RegisterCommandsEvent;
 import net.minecraftforge.event.TickEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
@@ -19,11 +20,9 @@ public final class CooldownToggle {
     public static boolean isOnCooldown(Player player, Item item) { return !disabled(player) && player.getCooldowns().isOnCooldown(item); }
     public static void addCooldown(Player player, Item item, int ticks) {
         if (disabled(player)) return;
-        int rings = CuriosCompat.countItem(player, "ring", GranatometMod.QUICK_SORCERER_RING.get());
-        double reduction = Math.min(0.90D, rings * 0.10D);
-        if (CuriosCompat.hasItem(player, "head", GranatometMod.FIRST_SORCERER_REGALIA.get()))
-            reduction = 1.0D - (1.0D - reduction) * 0.85D;
-        player.getCooldowns().addCooldown(item, Math.max(1, (int)Math.ceil(ticks * (1.0D - reduction))));
+        ItemStack held = player.getMainHandItem().is(item) ? player.getMainHandItem()
+                : player.getOffhandItem().is(item) ? player.getOffhandItem() : ItemStack.EMPTY;
+        player.getCooldowns().addCooldown(item, SusloManager.getEffectiveCooldownTicks(ticks, held, player));
     }
     private static java.util.List<Item> cooldownItems() {
         return java.util.List.of(GranatometMod.DAGON.get(), GranatometMod.DAGON_II.get(), GranatometMod.DAGON_III.get(),
@@ -31,7 +30,8 @@ public final class CooldownToggle {
                 GranatometMod.PSI_AMULET.get(), GranatometMod.WITHER_STAFF.get(), GranatometMod.STAFF_OF_EXTINCTION.get(),
                 GranatometMod.GRANATOMET.get(), GranatometMod.MALACHITE_GRANATOMET.get(),
                 GranatometMod.DUNE_SABRE.get(), GranatometMod.INTELLIGENT_BLADE.get(), GranatometMod.SERENADE.get(),
-                GranatometMod.MEGAGANDON.get(), GranatometMod.MALACHITE_GLOVE.get(), GranatometMod.END_DAGGER.get());
+                GranatometMod.MEGAGANDON.get(), GranatometMod.MALACHITE_GLOVE.get(), GranatometMod.END_DAGGER.get(),
+                GranatometMod.MALACHITE_AXE.get(), GranatometMod.MANAGAWK.get());
     }
     private static void clearAll(Player player, boolean syncClient) {
         for (Item item : cooldownItems()) {
