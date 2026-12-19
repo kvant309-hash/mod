@@ -67,6 +67,7 @@ public class GranatometMod {
             () -> new Item(new Item.Properties()));
     public static final RegistryObject<Item> ENRICHED_MALACHITE = ITEMS.register("enriched_malachite",
             () -> new Item(new Item.Properties()));
+    public static final RegistryObject<Item> BIOETHANOL_PLATE = ITEMS.register("bioethanol_plate", () -> new Item(new Item.Properties()));
     public static final RegistryObject<Item> SHINY_THREAD = ITEMS.register("shiny_thread", () -> new Item(new Item.Properties()));
     public static final RegistryObject<Item> HEMP_CLOTH = ITEMS.register("hemp_cloth", () -> new Item(new Item.Properties()));
     public static final RegistryObject<Item> HEMP_HELMET = ITEMS.register("hemp_helmet", () -> new HempArmorItem(net.minecraft.world.item.ArmorItem.Type.HELMET, new Item.Properties()));
@@ -200,6 +201,7 @@ public class GranatometMod {
                 output.accept(RAW_MALACHITE.get());
                 output.accept(MALACHITE_INGOT.get());
                 output.accept(ENRICHED_MALACHITE.get());
+                output.accept(BIOETHANOL_PLATE.get());
                 output.accept(SHINY_THREAD.get());
                 output.accept(HEMP_CLOTH.get()); output.accept(HEMP_HELMET.get()); output.accept(HEMP_CHESTPLATE.get()); output.accept(HEMP_LEGGINGS.get()); output.accept(HEMP_BOOTS.get());
                 output.accept(MALACHITE_AXE.get()); output.accept(MANAGAWK.get());
