@@ -6,11 +6,11 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Inventory;
 
 public class BioethanolStationScreen extends AbstractContainerScreen<BioethanolStationMenu> {
-    private static final int FRAME=0xFF786B5B, PANEL=0xFF302A25, INNER=0xFF211D1A, SLOT=0xFF11100F;
+    private static final int FRAME=0xFF786B5B, PANEL=0xFF302A25, INNER=0xFF211D1A;
 
     public BioethanolStationScreen(BioethanolStationMenu menu, Inventory inventory, Component title) {
         super(menu, inventory, title);
-        imageWidth=300;
+        imageWidth=250;
         imageHeight=250;
         inventoryLabelY=144;
         titleLabelX=10;
@@ -24,57 +24,49 @@ public class BioethanolStationScreen extends AbstractContainerScreen<BioethanolS
         g.fill(x+3,y+3,x+w-3,y+4,0xFF625447);
     }
 
-    private void slot(GuiGraphics g,int x,int y) {
-        g.fill(x-1,y-1,x+17,y+17,0xFF796B5A);
-        g.fill(x,y,x+16,y+16,SLOT);
-        g.fill(x+1,y+1,x+15,y+2,0xFF39312B);
-        g.fill(x+1,y+1,x+2,y+15,0xFF39312B);
-    }
-
-    private void largeCell(GuiGraphics g,int x,int y) {
-        g.fill(x,y,x+36,y+36,0xFF796B5A);
-        g.fill(x+1,y+1,x+35,y+35,SLOT);
-        g.fill(x+2,y+2,x+34,y+3,0xFF39312B);
-        g.fill(x+2,y+2,x+3,y+34,0xFF39312B);
+    private void slotFrame(GuiGraphics g,int x,int y) {
+        // Vanilla-sized 18x18 slot, with a 16x16 item area.
+        g.fill(x,y,x+18,y+18,0xFF8A8177);
+        g.fill(x+1,y+1,x+17,y+17,0xFF37332F);
+        g.fill(x+2,y+2,x+16,y+16,0xFF171513);
+        g.fill(x+2,y+2,x+16,y+3,0xFF504940);
+        g.fill(x+2,y+2,x+3,y+16,0xFF504940);
     }
 
     @Override protected void renderBg(GuiGraphics g,float partialTick,int mouseX,int mouseY) {
         int x=leftPos,y=topPos;
         g.fill(x,y,x+imageWidth,y+imageHeight,0xFFBEBAB3);
-        panel(g,x+3,y+3,294,244);
+        panel(g,x+3,y+3,244,244);
 
-        // Large 3x3 crafting grid on the left, with the real menu slots centered in each cell.
-        panel(g,x+10,y+14,130,128);
-        for(int row=0;row<3;row++) for(int col=0;col<3;col++) {
-            int cx=x+18+col*36, cy=y+22+row*36;
-            largeCell(g,cx,cy);
-        }
+        // 3x3 recipe grid on the left. Slots use the same coordinates and size as Menu.
+        panel(g,x+10,y+14,76,76);
+        for(int row=0;row<3;row++) for(int col=0;col<3;col++)
+            slotFrame(g,x+18+col*18,y+22+row*18);
 
-        // Fuel above the output in the central column.
-        panel(g,x+148,y+14,48,108);
-        slot(g,x+164,y+22);
-        g.fill(x+171,y+48,x+185,y+51,0xFF393633);
-        g.fill(x+177,y+51,x+179,y+65,0xFF393633);
-        g.fill(x+171,y+62,x+185,y+65,0xFF393633);
-        g.fill(x+171,y+62,x+173,y+68,0xFF393633);
-        g.fill(x+183,y+62,x+185,y+68,0xFF393633);
-        slot(g,x+164,y+83);
+        // Fuel slot, arrow and output in the central column.
+        panel(g,x+101,y+14,52,108);
+        slotFrame(g,x+110,y+22);
+        g.fill(x+116,y+49,x+137,y+53,0xFF5C554C);
+        g.fill(x+133,y+46,x+138,y+56,0xFF5C554C);
+        g.fill(x+117,y+58,x+137,y+62,0xFF5C554C);
+        slotFrame(g,x+110,y+83);
 
-        // Four QTE tracks on the right, with the heart button underneath.
-        panel(g,x+204,y+14,86,128);
-        int qx=x+214,qy=y+30,qw=66;
+        // One animated horizontal QTE gauge: moving fill and highlighted hit window.
+        panel(g,x+164,y+14,76,108);
+        int qx=x+171,qy=y+45,qw=62,qh=12;
         int pos=Math.max(0,Math.min(1000,menu.getQtePosition()));
         int target=Math.max(0,Math.min(800,menu.getQteTarget()));
-        int marker=qx+Math.round((qw-8)*pos/1000.0F);
-        int targetX=qx+Math.round((qw-8)*target/1000.0F);
-        for(int i=0;i<4;i++) {
-            int yy=qy+i*14;
-            g.fill(qx,yy,qx+qw,yy+3,0xFF7C756D);
-            g.fill(qx+2,yy+1,qx+qw-2,yy+2,0xFFECE7DE);
-            g.fill(targetX,yy-2,targetX+8,yy+5,0xFF668E70);
-            g.fill(marker,yy-3,marker+5,yy+6,0xFFB83F45);
-        }
-        int hx=x+232,hy=y+94;
+        g.fill(qx,qy,qx+qw,qy+qh,0xFF11100F);
+        g.fill(qx+1,qy+1,qx+qw-1,qy+qh-1,0xFF625B52);
+        int fill=qx+1+Math.round((qw-2)*pos/1000.0F);
+        g.fill(qx+1,qy+1,fill,qy+qh-1,0xFFB94A43);
+        int hitStart=qx+1+Math.round((qw-2)*target/1000.0F);
+        int hitEnd=qx+1+Math.round((qw-2)*Math.min(1000,target+200)/1000.0F);
+        g.fill(hitStart,qy,Math.max(hitStart+1,hitEnd),qy+qh,0x886FC68A);
+        g.fill(fill-1,qy-3,fill+1,qy+qh+3,0xFFFFE6B0);
+
+        // Heart button below the gauge.
+        int hx=x+188,hy=y+78;
         g.fill(hx+5,hy+1,hx+13,hy+7,0xFFB93442);
         g.fill(hx+17,hy+1,hx+25,hy+7,0xFFB93442);
         g.fill(hx+2,hy+6,hx+28,hy+16,0xFFB93442);
@@ -90,7 +82,7 @@ public class BioethanolStationScreen extends AbstractContainerScreen<BioethanolS
     }
 
     @Override public boolean mouseClicked(double mouseX,double mouseY,int button) {
-        if(button==0&&mouseX>=leftPos+229&&mouseX<=leftPos+268&&mouseY>=topPos+103&&mouseY<=topPos+139) {
+        if(button==0&&mouseX>=leftPos+186&&mouseX<=leftPos+218&&mouseY>=topPos+79&&mouseY<=topPos+108) {
             minecraft.gameMode.handleInventoryButtonClick(menu.containerId,0);
             return true;
         }
