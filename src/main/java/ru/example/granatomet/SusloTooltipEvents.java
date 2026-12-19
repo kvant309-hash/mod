@@ -18,7 +18,8 @@ public final class SusloTooltipEvents {
         boolean fatRing = stack.is(GranatometMod.FAT_SORCERER_RING.get());
         boolean bastion = stack.is(GranatometMod.BASTION.get());
         double baseCost = SusloManager.getBaseCost(stack);
-        if (baseCost <= 0.0D && !fatRing && !bastion) return;
+        boolean cooldownItem = stack.getItem() instanceof CooldownEnchantedItem;
+        if (baseCost <= 0.0D && !fatRing && !bastion && !cooldownItem) return;
         event.getToolTip().removeIf(line -> {
             String value = line.getString().toLowerCase(Locale.ROOT);
             return value.startsWith("расход сусла:") || value.startsWith("расход маны:")
@@ -44,9 +45,11 @@ public final class SusloTooltipEvents {
                     : stack.getItem() instanceof InfernoBladeItem
                     ? Component.translatable("tooltip.granatomet.stat.suslo_cost_per_second", formattedCost)
                     : Component.translatable("tooltip.granatomet.stat.suslo_cost", formattedCost);
-        event.getToolTip().add(costLine.copy().withStyle(ChatFormatting.DARK_GREEN));
-        event.getToolTip().add(Component.translatable("tooltip.granatomet.stat.cooldown",
-                String.format(Locale.ROOT, "%.2f", cooldown / 20.0D)).withStyle(ChatFormatting.AQUA));
+        if (baseCost > 0.0D || fatRing || bastion)
+            event.getToolTip().add(costLine.copy().withStyle(ChatFormatting.DARK_GREEN));
+        if (baseCooldown > 0)
+            event.getToolTip().add(Component.translatable("tooltip.granatomet.stat.cooldown",
+                    String.format(Locale.ROOT, "%.2f", cooldown / 20.0D)).withStyle(ChatFormatting.AQUA));
         if (stack.is(GranatometMod.SERENADE.get())) {
             int parryCooldown = SusloManager.getEffectiveCooldownTicks(4, stack, player);
             event.getToolTip().add(Component.translatable("tooltip.granatomet.stat.parry_cooldown",
