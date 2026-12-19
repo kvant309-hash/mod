@@ -48,7 +48,11 @@ public class ThrownWeaponProjectile extends Entity {
   }
   setPos(end.x,end.y,end.z);double gravity=isManagawk()?0.03D:0.10D;
   setDeltaMovement(velocity.x*0.99D,(velocity.y-gravity)*0.99D,velocity.z*0.99D);
-  if(isManagawk()&&level() instanceof ServerLevel server){var dust=new net.minecraft.core.particles.DustParticleOptions(new org.joml.Vector3f(0.66F,0.94F,0.66F),0.4F);server.sendParticles(dust,getX(),getY(),getZ(),3,0.025D,0.025D,0.025D,0.0D);}
+  if(isManagawk()&&level() instanceof ServerLevel server){
+   var dust=new net.minecraft.core.particles.DustParticleOptions(new org.joml.Vector3f(0.66F,0.94F,0.66F),0.4F);
+   Vec3 direction=getDeltaMovement().normalize();
+   for(int i=0;i<40;i++){Vec3 point=position().subtract(direction.scale(i*0.05D));server.sendParticles(dust,point.x,point.y,point.z,1,0.0D,0.0D,0.0D,0.0D);}
+  }
   if(age>40)discard();
  }
  @Override protected void addAdditionalSaveData(CompoundTag t){if(ownerId!=null)t.putUUID("Owner",ownerId);t.putBoolean("Managawk",isManagawk());t.putFloat("Damage",damage);t.putInt("Age",age);}
