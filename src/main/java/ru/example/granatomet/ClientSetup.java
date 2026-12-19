@@ -35,6 +35,7 @@ public class ClientSetup {
 
     public static void registerRenderers(EntityRenderersEvent.RegisterRenderers event) {
         event.registerEntityRenderer(GranatometMod.SNARYAD_PROJECTILE.get(), ThrownItemRenderer::new);
+        event.registerBlockEntityRenderer(GranatometMod.BIOETHANOL_STATION_BE.get(), BioethanolStationRenderer::new);
         event.registerEntityRenderer(GranatometMod.MEAT_HOOK_PROJECTILE.get(), MeatHookRenderer::new);
         event.registerEntityRenderer(GranatometMod.GNOME_BASTARD.get(), GnomeBastardRenderer::new);
         event.registerEntityRenderer(GranatometMod.MOZGOEB.get(), MozgoebRenderer::new);
