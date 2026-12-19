@@ -42,10 +42,10 @@ public class BioethanolStationMenu extends AbstractContainerMenu {
         grid.addListener(container -> { craftProgress = 0; qteSpeed = 50; updateResult(); });
         for (int row=0; row<3; row++) for (int col=0; col<3; col++)
             addSlot(new Slot(grid, row*3+col, 18+col*18, 22+row*18));
-        addSlot(new Slot(fuel, 0, 164, 22) {
+        addSlot(new Slot(fuel, 0, 110, 22) {
             @Override public boolean mayPlace(ItemStack stack) { return stack.is(GranatometMod.BURMALDAN.get()); }
         });
-        addSlot(new Slot(result, 0, 164, 83) {
+        addSlot(new Slot(result, 0, 110, 83) {
             @Override public boolean mayPlace(ItemStack stack) { return false; }
             @Override public boolean mayPickup(Player player) { return craftProgress >= 100 && !getItem().isEmpty(); }
         });
