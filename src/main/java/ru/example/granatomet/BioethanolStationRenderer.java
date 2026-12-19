@@ -1,9 +1,10 @@
 package ru.example.granatomet;
 
+import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
 import software.bernie.geckolib.renderer.GeoBlockRenderer;
 
 public class BioethanolStationRenderer extends GeoBlockRenderer<BioethanolStationBlockEntity> {
-    public BioethanolStationRenderer() {
+    public BioethanolStationRenderer(BlockEntityRendererProvider.Context context) {
         super(new BioethanolStationModel());
     }
 }

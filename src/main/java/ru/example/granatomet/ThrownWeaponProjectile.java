@@ -36,7 +36,6 @@ public class ThrownWeaponProjectile extends Entity {
  public void setDamage(float v){damage=v;}
  public boolean isManagawk(){return entityData.get(MANAGAWK);}
  public Player owner(){return ownerId==null?null:level().getPlayerByUUID(ownerId);}
- @Override protected void defineSynchedData(){}
  @Override public void tick(){
   super.tick();age++;Vec3 start=position(),velocity=getDeltaMovement(),end=start.add(velocity);
   if(!level().isClientSide){
