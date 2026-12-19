@@ -54,7 +54,7 @@ public class GranatometMod {
             () -> new net.minecraft.world.item.BlockItem(BURMALDAN_ORE.get(), new Item.Properties()));
     public static final RegistryObject<Item> BURMALDAN = ITEMS.register("burmaldan", () -> new Item(new Item.Properties()));
     public static final RegistryObject<Item> BIOETHANOL_STATION_ITEM = ITEMS.register("bioethanol_station",
-            () -> new net.minecraft.world.item.BlockItem(BIOETHANOL_STATION.get(), new Item.Properties()));
+            () -> new BioethanolStationItem(BIOETHANOL_STATION.get(), new Item.Properties()));
     public static final RegistryObject<BlockEntityType<BioethanolStationBlockEntity>> BIOETHANOL_STATION_BE = BLOCK_ENTITIES.register("bioethanol_station",
             () -> BlockEntityType.Builder.of(BioethanolStationBlockEntity::new, BIOETHANOL_STATION.get()).build(null));
     public static final RegistryObject<Item> MALACHITE_WORKBENCH_ITEM = ITEMS.register("malachite_workbench",
