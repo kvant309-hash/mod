@@ -18,7 +18,7 @@ import net.minecraft.world.phys.Vec3;
 import java.util.List;
 
 public class InfernoBladeItem extends SwordItem implements SusloEnchantedItem {
-    public InfernoBladeItem(Properties properties) { super(Tiers.DIAMOND, 5.0F, -2.4F, properties.durability(2200)); }
+    public InfernoBladeItem(Properties properties) { super(Tiers.DIAMOND, 8, -2.4F, properties.durability(2200)); }
     @Override public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand hand) {
         ItemStack stack = player.getItemInHand(hand);
         if (player.getCooldowns().isOnCooldown(this)) return InteractionResultHolder.fail(stack);
@@ -33,7 +33,7 @@ public class InfernoBladeItem extends SwordItem implements SusloEnchantedItem {
         Vec3 direction = player.getLookAngle().normalize();
         Vec3 movement = direction.scale(0.35D); // 7 blocks/second at 20 ticks/second.
         AABB nextBox = player.getBoundingBox().move(movement);
-        if (!level.noBlockCollision(player, nextBox)) { player.stopUsingItem(); return; }
+        if (!!level.getBlockCollisions(player, nextBox).iterator().hasNext()) { player.stopUsingItem(); return; }
         player.setDeltaMovement(movement);
         player.hasImpulse = true;
         player.fallDistance = 0.0F;
