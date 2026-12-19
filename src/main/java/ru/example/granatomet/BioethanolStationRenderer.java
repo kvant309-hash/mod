@@ -1,19 +1,16 @@
 package ru.example.granatomet;
 
-import com.mojang.blaze3d.vertex.PoseStack;
-import net.minecraft.client.renderer.LightTexture;
-import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.phys.Vec3;
 import software.bernie.geckolib.renderer.GeoBlockRenderer;
 
 public class BioethanolStationRenderer extends GeoBlockRenderer<BioethanolStationBlockEntity> {
-    public BioethanolStationRenderer(BlockEntityRendererProvider.Context context) {
+    public BioethanolStationRenderer() {
         super(new BioethanolStationBlockModel());
     }
 
     @Override
-    public void render(BioethanolStationBlockEntity entity, float partialTick, PoseStack poseStack,
-                       MultiBufferSource bufferSource, int packedLight, int packedOverlay) {
-        super.render(entity, partialTick, poseStack, bufferSource, LightTexture.FULL_BRIGHT, packedOverlay);
+    public boolean shouldRenderOffScreen(BioethanolStationBlockEntity entity) {
+        return true;
     }
 }
