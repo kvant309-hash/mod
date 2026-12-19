@@ -96,6 +96,8 @@ public class BioethanolStationMenu extends AbstractContainerMenu {
             return new ItemStack(GranatometMod.FINSKIY_ICE.get());
         if (matches(new String[]{"IBB","DMM","  L"}, Map.of('I',Items.IRON_INGOT,'B',Items.MILK_BUCKET,'D',Items.DISPENSER,'M',GranatometMod.MALACHITE_INGOT.get(),'L',Items.LEVER)))
             return new ItemStack(GranatometMod.MANAGAN.get());
+        if (matches(new String[]{"A  ","E  ","M  "}, Map.of('A',GranatometMod.MALACHITE_AXE.get(),'E',GranatometMod.ENRICHED_MALACHITE.get(),'M',GranatometMod.MANAGAN.get())))
+            return new ItemStack(GranatometMod.MANAGAWK.get());
         if (matches(new String[]{" M ","MFM"," M "}, Map.of('M',GranatometMod.MALACHITE_INGOT.get(),'F',Items.FIRE_CHARGE)))
             return new ItemStack(GranatometMod.DAGON_CORE.get());
         if (matches(new String[]{" NS"," BN","B  "}, Map.of('N',Items.NETHERITE_SCRAP,'S',GranatometMod.DAGON_CORE.get(),'B',Items.BLAZE_ROD)))

@@ -67,8 +67,14 @@ public class GranatometMod {
             () -> new Item(new Item.Properties()));
     public static final RegistryObject<Item> ENRICHED_MALACHITE = ITEMS.register("enriched_malachite",
             () -> new Item(new Item.Properties()));
-    public static final RegistryObject<Item> SHINY_THREAD = ITEMS.register("shiny_thread",
-            () -> new Item(new Item.Properties()));
+    public static final RegistryObject<Item> SHINY_THREAD = ITEMS.register("shiny_thread", () -> new Item(new Item.Properties()));
+    public static final RegistryObject<Item> HEMP_CLOTH = ITEMS.register("hemp_cloth", () -> new Item(new Item.Properties()));
+    public static final RegistryObject<Item> HEMP_HELMET = ITEMS.register("hemp_helmet", () -> new HempArmorItem(net.minecraft.world.item.ArmorItem.Type.HELMET, new Item.Properties()));
+    public static final RegistryObject<Item> HEMP_CHESTPLATE = ITEMS.register("hemp_chestplate", () -> new HempArmorItem(net.minecraft.world.item.ArmorItem.Type.CHESTPLATE, new Item.Properties()));
+    public static final RegistryObject<Item> HEMP_LEGGINGS = ITEMS.register("hemp_leggings", () -> new HempArmorItem(net.minecraft.world.item.ArmorItem.Type.LEGGINGS, new Item.Properties()));
+    public static final RegistryObject<Item> HEMP_BOOTS = ITEMS.register("hemp_boots", () -> new HempArmorItem(net.minecraft.world.item.ArmorItem.Type.BOOTS, new Item.Properties()));
+    public static final RegistryObject<Item> MALACHITE_AXE = ITEMS.register("malachite_axe", () -> new MalachiteAxeItem(new Item.Properties().stacksTo(1)));
+    public static final RegistryObject<Item> MANAGAWK = ITEMS.register("managawk", () -> new ManagawkItem(new Item.Properties().stacksTo(1)));
     public static final RegistryObject<Item> MANAGAN = ITEMS.register("managan",
             () -> new ManaganItem(new Item.Properties().stacksTo(1).durability(1337)));
     public static final RegistryObject<Item> STRANGE_LEAF_SUSLYARI = ITEMS.register("strange_leaf_suslyari", () -> new Item(new Item.Properties()));
@@ -110,6 +116,8 @@ public class GranatometMod {
             () -> EntityType.Builder.<MalachiteDecoyEntity>of(MalachiteDecoyEntity::new, MobCategory.MISC).sized(0.6F, 1.8F).clientTrackingRange(12).updateInterval(2).build("malachite_decoy"));
     public static final RegistryObject<EntityType<FinskiyBulletEntity>> FINSKIY_BULLET = ENTITIES.register("finskiy_bullet",
             () -> EntityType.Builder.<FinskiyBulletEntity>of(FinskiyBulletEntity::new, MobCategory.MISC).sized(0.22F, 0.22F).clientTrackingRange(12).updateInterval(1).build("finskiy_bullet"));
+    public static final RegistryObject<EntityType<ThrownWeaponProjectile>> THROWN_WEAPON = ENTITIES.register("thrown_weapon",
+            () -> EntityType.Builder.<ThrownWeaponProjectile>of(ThrownWeaponProjectile::new, MobCategory.MISC).sized(0.35F,0.35F).clientTrackingRange(10).updateInterval(1).build("thrown_weapon"));
     public static final RegistryObject<EntityType<ManaganStreamEntity>> MANAGAN_STREAM = ENTITIES.register("managan_stream",
             () -> EntityType.Builder.<ManaganStreamEntity>of(ManaganStreamEntity::new, MobCategory.MISC)
                     .sized(0.18F, 0.18F).clientTrackingRange(8).updateInterval(1).build("managan_stream"));
@@ -192,6 +200,8 @@ public class GranatometMod {
                 output.accept(MALACHITE_INGOT.get());
                 output.accept(ENRICHED_MALACHITE.get());
                 output.accept(SHINY_THREAD.get());
+                output.accept(HEMP_CLOTH.get()); output.accept(HEMP_HELMET.get()); output.accept(HEMP_CHESTPLATE.get()); output.accept(HEMP_LEGGINGS.get()); output.accept(HEMP_BOOTS.get());
+                output.accept(MALACHITE_AXE.get()); output.accept(MANAGAWK.get());
                 output.accept(MANAGAN.get());
                 output.accept(STRANGE_LEAF_SUSLYARI.get());
                 output.accept(STRANGE_LEAF_SUSLOEMKOST.get());
