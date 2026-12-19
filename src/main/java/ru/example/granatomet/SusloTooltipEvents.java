@@ -25,7 +25,8 @@ public final class SusloTooltipEvents {
             return value.startsWith("расход сусла:") || value.startsWith("расход маны:")
                     || value.contains("перезарядка") || value.startsWith("затраты:")
                     || (value.startsWith("пкм:") && value.contains("сусла"))
-                    || value.contains("стоят 15 сусла") || value.contains("тратится 15 сусла");
+                    || value.contains("стоят 15 сусла") || value.contains("тратится 15 сусла")
+                    || value.contains("сусла за") || value.contains("сусла/сек");
         });
         Player player = event.getEntity();
         double cost = fatRing ? SusloManager.getEffectiveCost(15.0D, ItemStack.EMPTY, player)
