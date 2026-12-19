@@ -41,7 +41,7 @@ public final class BurmaldanData extends SavedData {
 
     public int addDeath(long pos) {
         int count = deathsByOre.getOrDefault(pos, 0) + 1;
-        if (count >= 5) deathsByOre.remove(pos); else deathsByOre.put(pos, count);
+        if (count >= 4) deathsByOre.remove(pos); else deathsByOre.put(pos, count);
         setDirty();
         return count;
     }
