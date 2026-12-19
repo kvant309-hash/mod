@@ -79,12 +79,16 @@ public class BioethanolStationScreen extends AbstractContainerScreen<BioethanolS
         int target = Math.max(0, Math.min(800, menu.getQteTarget()));
         int targetTop = gy + gh - 1 - Math.round((gh - 2) * (target + 200) / 1000.0F);
         int targetBottom = gy + gh - 1 - Math.round((gh - 2) * target / 1000.0F);
-        g.fill(gx + 1, targetTop, gx + gw - 1, Math.max(targetTop + 1, targetBottom), 0xAA70C98B);
 
         int position = Math.max(0, Math.min(1000, menu.getQtePosition()));
         int fillTop = gy + gh - 1 - Math.round((gh - 2) * position / 1000.0F);
         g.fill(gx + 2, fillTop, gx + gw - 2, gy + gh - 1, 0xFFB94A43);
         g.fill(gx + 1, fillTop - 1, gx + gw - 1, fillTop + 1, 0xFFFFE6B0);
+
+        // Draw the target window last so it stays visible above the moving fill.
+        g.fill(gx + 1, targetTop, gx + gw - 1, Math.max(targetTop + 1, targetBottom), 0xAA70C98B);
+        g.fill(gx + 1, targetTop, gx + gw - 1, targetTop + 1, 0xFFD8F6D8);
+        g.fill(gx + 1, Math.max(targetTop + 1, targetBottom - 1), gx + gw - 1, targetBottom, 0xFFD8F6D8);
 
         heart(g, gx + 11, y + 58);
     }
