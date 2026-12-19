@@ -27,20 +27,20 @@ public class BioethanolStationScreen extends AbstractContainerScreen<BioethanolS
         int x=leftPos,y=topPos;
         g.fill(x,y,x+imageWidth,y+imageHeight,OUTER);
         panel(g,x+3,y+3,250,244);
-        panel(g,x+10,y+14,78,78);
-        panel(g,x+97,y+14,48,108);
+        panel(g,x+64,y+14,78,78);
+        panel(g,x+10,y+14,48,108);
         panel(g,x+153,y+14,91,128);
-        for(int r=0;r<3;r++) for(int c=0;c<3;c++) slot(g,x+21+c*18,y+21+r*18);
-        slot(g,x+110,y+21); slot(g,x+110,y+82);
+        for(int r=0;r<3;r++) for(int c=0;c<3;c++) slot(g,x+75+c*18,y+21+r*18);
+        slot(g,x+21,y+21); slot(g,x+21,y+82);
         // Progress channel, aligned between fuel and output slots.
-        g.fill(x+116,y+42,x+132,y+75,0xFF0D0C0B);
-        g.fill(x+118,y+44,x+130,y+73,0xFF4A4036);
+        g.fill(x+27,y+42,x+43,y+75,0xFF0D0C0B);
+        g.fill(x+29,y+44,x+41,y+73,0xFF4A4036);
         int progress=Math.max(0,Math.min(100,menu.getCraftProgress()));
         int h=27*progress/100;
-        if(h>0) g.fill(x+120,y+71-h,x+128,y+71,0xFFB85B3D);
-        g.fill(x+120,y+72,x+128,y+74,0xFFB85B3D);
-        g.fill(x+118,y+69,x+130,y+72,0xFFB85B3D);
-        g.drawCenteredString(font,progress+"%",x+121,y+94,TEXT);
+        if(h>0) g.fill(x+31,y+71-h,x+39,y+71,0xFFB85B3D);
+        g.fill(x+31,y+72,x+39,y+74,0xFFB85B3D);
+        g.fill(x+29,y+69,x+41,y+72,0xFFB85B3D);
+        g.drawCenteredString(font,progress+"%",x+34,y+94,TEXT);
         // Meat gauge with a highlighted target band and a readable moving marker.
         int gaugeTop=y+25,gaugeBottom=y+99,gaugeHeight=gaugeBottom-gaugeTop;
         g.fill(x+183,gaugeTop,x+215,gaugeBottom,0xFF090807);
@@ -59,9 +59,9 @@ public class BioethanolStationScreen extends AbstractContainerScreen<BioethanolS
         g.fill(hx+10,hy+21,hx+20,hy+26,0xFFB93442);
         g.fill(hx+7,hy+4,hx+11,hy+7,0xFFFFA8A0);
         g.drawCenteredString(font,"МЯСО",x+198,y+3,MUTED);
-        g.drawCenteredString(font,"СОЗДАНИЕ",x+49,y+3,TEXT);
-        g.drawCenteredString(font,"ТОПЛИВО",x+121,y+3,MUTED);
-        g.drawCenteredString(font,"РЕЗУЛЬТАТ",x+121,y+74,MUTED);
+        g.drawCenteredString(font,"СОЗДАНИЕ",x+103,y+3,TEXT);
+        g.drawCenteredString(font,"ТОПЛИВО",x+34,y+3,MUTED);
+        g.drawCenteredString(font,"РЕЗУЛЬТАТ",x+34,y+74,MUTED);
         g.drawCenteredString(font,"НАЖМИ НА СЕРДЦЕ",x+198,y+96,MUTED);
         g.drawString(font,"ИНВЕНТАРЬ",x+10,y+144,MUTED,false);
     }

@@ -41,11 +41,11 @@ public class BioethanolStationMenu extends AbstractContainerMenu {
         this.fuel = be instanceof BioethanolStationBlockEntity station ? station : new SimpleContainer(1);
         grid.addListener(container -> { craftProgress = 0; qteSpeed = 50; updateResult(); });
         for (int row=0; row<3; row++) for (int col=0; col<3; col++)
-            addSlot(new Slot(grid, row*3+col, 22+col*18, 22+row*18));
-        addSlot(new Slot(fuel, 0, 111, 22) {
+            addSlot(new Slot(grid, row*3+col, 76+col*18, 22+row*18));
+        addSlot(new Slot(fuel, 0, 22, 22) {
             @Override public boolean mayPlace(ItemStack stack) { return stack.is(GranatometMod.BURMALDAN.get()); }
         });
-        addSlot(new Slot(result, 0, 111, 83) {
+        addSlot(new Slot(result, 0, 22, 83) {
             @Override public boolean mayPlace(ItemStack stack) { return false; }
             @Override public boolean mayPickup(Player player) { return craftProgress >= 100 && !getItem().isEmpty(); }
         });
