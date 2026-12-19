@@ -27,7 +27,6 @@ public class BioethanolStationScreen extends AbstractContainerScreen<BioethanolS
         int x=leftPos,y=topPos;
         g.fill(x,y,x+imageWidth,y+imageHeight,OUTER);
         panel(g,x+3,y+3,250,244);
-        g.fill(x+10,y+23,x+246,y+24,0xFF5C5146);
         panel(g,x+10,y+14,78,78);
         panel(g,x+97,y+14,48,108);
         panel(g,x+153,y+14,91,128);
@@ -39,6 +38,8 @@ public class BioethanolStationScreen extends AbstractContainerScreen<BioethanolS
         int progress=Math.max(0,Math.min(100,menu.getCraftProgress()));
         int h=27*progress/100;
         if(h>0) g.fill(x+120,y+71-h,x+128,y+71,0xFFB85B3D);
+        g.fill(x+120,y+72,x+128,y+74,0xFFB85B3D);
+        g.fill(x+118,y+69,x+130,y+72,0xFFB85B3D);
         g.drawCenteredString(font,progress+"%",x+121,y+94,TEXT);
         // Meat gauge with a highlighted target band and a readable moving marker.
         int gaugeTop=y+25,gaugeBottom=y+99,gaugeHeight=gaugeBottom-gaugeTop;
@@ -57,7 +58,7 @@ public class BioethanolStationScreen extends AbstractContainerScreen<BioethanolS
         g.fill(hx+2,hy+6,hx+28,hy+16,0xFFB93442); g.fill(hx+5,hy+15,hx+25,hy+22,0xFFB93442);
         g.fill(hx+10,hy+21,hx+20,hy+26,0xFFB93442);
         g.fill(hx+7,hy+4,hx+11,hy+7,0xFFFFA8A0);
-        g.drawCenteredString(font,"РИТМ",x+198,y+3,MUTED);
+        g.drawCenteredString(font,"МЯСО",x+198,y+3,MUTED);
         g.drawCenteredString(font,"СОЗДАНИЕ",x+49,y+3,TEXT);
         g.drawCenteredString(font,"ТОПЛИВО",x+121,y+3,MUTED);
         g.drawCenteredString(font,"РЕЗУЛЬТАТ",x+121,y+74,MUTED);
