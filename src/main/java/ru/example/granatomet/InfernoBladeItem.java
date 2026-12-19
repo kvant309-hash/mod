@@ -70,7 +70,6 @@ public class InfernoBladeItem extends SwordItem implements SusloEnchantedItem {
     }
     @Override public void appendHoverText(ItemStack stack, Level level, List<Component> tooltip, TooltipFlag flag) {
         super.appendHoverText(stack, level, tooltip, flag);
-        tooltip.add(Component.literal("Урон: 3,5 сердца · скорость атаки: как у меча").withStyle(ChatFormatting.GOLD));
         tooltip.add(Component.literal("ПКМ: полёт по взгляду — 7 блоков/с, расход 20 сусла/с.").withStyle(ChatFormatting.GOLD));
         tooltip.add(Component.literal("Удар: огненный столп 2×2×4, подбрасывает и поджигает мобов.").withStyle(ChatFormatting.GRAY));
     }
