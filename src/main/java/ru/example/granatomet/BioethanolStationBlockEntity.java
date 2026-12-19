@@ -13,11 +13,15 @@ import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.core.registries.Registries;
 import net.minecraft.world.ContainerHelper;
+import software.bernie.geckolib.animatable.GeoBlockEntity;
+import software.bernie.geckolib.core.animatable.instance.AnimatableInstanceCache;
+import software.bernie.geckolib.core.animation.AnimatableManager;
+import software.bernie.geckolib.util.GeckoLibUtil;
 
-public class BioethanolStationBlockEntity extends BlockEntity implements MenuProvider, Container {
+public class BioethanolStationBlockEntity extends BlockEntity implements MenuProvider, Container, GeoBlockEntity {
     private final NonNullList<ItemStack> fuel = NonNullList.withSize(1, ItemStack.EMPTY);
+    private final AnimatableInstanceCache cache = GeckoLibUtil.createInstanceCache(this);
 
     public BioethanolStationBlockEntity(BlockPos pos, BlockState state) {
         super(GranatometMod.BIOETHANOL_STATION_BE.get(), pos, state);
@@ -56,4 +60,7 @@ public class BioethanolStationBlockEntity extends BlockEntity implements MenuPro
     @Override protected void saveAdditional(CompoundTag tag) { super.saveAdditional(tag); ContainerHelper.saveAllItems(tag, fuel); }
     @Override public CompoundTag getUpdateTag() { return saveWithoutMetadata(); }
     @Override public ClientboundBlockEntityDataPacket getUpdatePacket() { return ClientboundBlockEntityDataPacket.create(this); }
+
+    @Override public void registerControllers(AnimatableManager.ControllerRegistrar controllers) { }
+    @Override public AnimatableInstanceCache getAnimatableInstanceCache() { return cache; }
 }
