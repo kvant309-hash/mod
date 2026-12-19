@@ -28,20 +28,20 @@ public class BioethanolStationScreen extends AbstractContainerScreen<BioethanolS
         g.fill(x,y,x+imageWidth,y+imageHeight,OUTER);
         panel(g,x+3,y+3,250,216);
         g.fill(x+10,y+23,x+246,y+24,0xFF5C5146);
-        panel(g,x+10,y+29,78,78);
-        panel(g,x+97,y+29,48,108);
-        panel(g,x+153,y+29,91,151);
-        for(int r=0;r<3;r++) for(int c=0;c<3;c++) slot(g,x+19+c*22,y+38+r*22);
-        slot(g,x+113,y+39); slot(g,x+113,y+112);
+        panel(g,x+10,y+14,78,78);
+        panel(g,x+97,y+14,48,108);
+        panel(g,x+153,y+14,91,151);
+        for(int r=0;r<3;r++) for(int c=0;c<3;c++) slot(g,x+21+c*18,y+21+r*18);
+        slot(g,x+110,y+21); slot(g,x+110,y+82);
         // Progress channel, aligned between fuel and output slots.
-        g.fill(x+119,y+61,x+135,y+104,0xFF0D0C0B);
-        g.fill(x+121,y+63,x+133,y+102,0xFF4A4036);
+        g.fill(x+116,y+42,x+132,y+75,0xFF0D0C0B);
+        g.fill(x+118,y+44,x+130,y+73,0xFF4A4036);
         int progress=Math.max(0,Math.min(100,menu.getCraftProgress()));
-        int h=38*progress/100;
-        if(h>0) g.fill(x+123,y+101-h,x+131,y+101,0xFFB85B3D);
-        g.drawCenteredString(font,progress+"%",x+121,y+143,TEXT.getRGB());
+        int h=27*progress/100;
+        if(h>0) g.fill(x+120,y+71-h,x+128,y+71,0xFFB85B3D);
+        g.drawCenteredString(font,progress+"%",x+121,y+94,TEXT);
         // Meat gauge with a highlighted target band and a readable moving marker.
-        int gaugeTop=y+40,gaugeBottom=y+157,gaugeHeight=gaugeBottom-gaugeTop;
+        int gaugeTop=y+25,gaugeBottom=y+137,gaugeHeight=gaugeBottom-gaugeTop;
         g.fill(x+183,gaugeTop,x+215,gaugeBottom,0xFF090807);
         g.fill(x+185,gaugeTop+2,x+213,gaugeBottom-2,0xFF493A2E);
         int pos=Math.max(0,Math.min(1000,menu.getQtePosition()));
@@ -52,12 +52,12 @@ public class BioethanolStationScreen extends AbstractContainerScreen<BioethanolS
         int marker=gaugeBottom-gaugeHeight*pos/1000;
         g.fill(x+180,marker-2,x+218,marker+2,0xFFFFC46B);
         // Pixel heart button with a small highlight and a clear hit target.
-        int hx=x+184,hy=y+171;
+        int hx=x+184,hy=y+151;
         g.fill(hx+5,hy+1,hx+13,hy+7,0xFFB93442); g.fill(hx+17,hy+1,hx+25,hy+7,0xFFB93442);
         g.fill(hx+2,hy+6,hx+28,hy+16,0xFFB93442); g.fill(hx+5,hy+15,hx+25,hy+22,0xFFB93442);
         g.fill(hx+10,hy+21,hx+20,hy+26,0xFFB93442);
         g.fill(hx+7,hy+4,hx+11,hy+7,0xFFFFA8A0);
-        g.drawCenteredString(font,"РИТМ",x+198,y+17,MUTED.getRGB());
+        g.drawCenteredString(font,"РИТМ",x+198,y+3,MUTED);
         g.drawCenteredString(font,"СОЗДАНИЕ",x+49,y+16,TEXT.getRGB());
         g.drawCenteredString(font,"ТОПЛИВО",x+121,y+17,MUTED.getRGB());
         g.drawCenteredString(font,"РЕЗУЛЬТАТ",x+121,y+92,MUTED.getRGB());
@@ -69,7 +69,7 @@ public class BioethanolStationScreen extends AbstractContainerScreen<BioethanolS
     }
     @Override public boolean mouseClicked(double mouseX,double mouseY,int button) {
         if(button==0 && mouseX>=leftPos+181 && mouseX<=leftPos+220
-                && mouseY>=topPos+169 && mouseY<=topPos+202) {
+                && mouseY>=topPos+149 && mouseY<=topPos+181) {
             minecraft.gameMode.handleInventoryButtonClick(menu.containerId,0); return true;
         }
         return super.mouseClicked(mouseX,mouseY,button);
