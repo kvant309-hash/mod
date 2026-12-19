@@ -14,7 +14,7 @@ public class ThrownWeaponRenderer extends EntityRenderer<ThrownWeaponProjectile>
  @Override public ResourceLocation getTextureLocation(ThrownWeaponProjectile e){return TextureAtlas.LOCATION_BLOCKS;}
  @Override public void render(ThrownWeaponProjectile e,float yaw,float pt,PoseStack p,MultiBufferSource b,int light){
   p.pushPose();p.mulPose(com.mojang.math.Axis.YP.rotationDegrees(90.0F-e.getYRot()));p.mulPose(com.mojang.math.Axis.ZP.rotationDegrees(e.getXRot()));p.mulPose(com.mojang.math.Axis.XP.rotationDegrees(90.0F));p.scale(0.85F,0.85F,0.85F);
-  ItemStack item=new ItemStack(GranatometMod.MALACHITE_AXE.get());
+  ItemStack item=new ItemStack(e.isManagawk()?GranatometMod.MANAGAWK_THROWN_AXE.get():GranatometMod.MALACHITE_AXE.get());
   Minecraft.getInstance().getItemRenderer().renderStatic(item,ItemDisplayContext.GROUND,light,OverlayTexture.NO_OVERLAY,p,b,e.level(),e.getId());
   p.popPose();super.render(e,yaw,pt,p,b,light);
  }

@@ -11,7 +11,7 @@ import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.level.Level;
 import java.util.List;
 public class MalachiteAxeItem extends AxeItem implements CooldownEnchantedItem {
- public MalachiteAxeItem(Properties p){super(Tiers.DIAMOND,6.0F,-3.1F,p.durability(1561));}
+ public MalachiteAxeItem(Properties p){super(Tiers.DIAMOND,9.0F,-3.1F,p.durability(1561));}
  @Override public InteractionResultHolder<ItemStack> use(Level level,Player player,InteractionHand hand){
   ItemStack stack=player.getItemInHand(hand);
   if(player.getCooldowns().isOnCooldown(this))return InteractionResultHolder.fail(stack);
@@ -27,9 +27,8 @@ public class MalachiteAxeItem extends AxeItem implements CooldownEnchantedItem {
  }
  @Override public void appendHoverText(ItemStack s,Level l,List<Component> t,TooltipFlag f){
   super.appendHoverText(s,l,t,f);
-  t.add(Component.literal("ПКМ: бросок примерно на 4 блока; предмет остаётся в инвентаре.").withStyle(ChatFormatting.GRAY));
-  t.add(Component.literal("Брошенный топор наносит 10 магического урона.").withStyle(ChatFormatting.GOLD));
-  t.add(Component.literal("Повторные удары по одной цели: +2% урона, максимум +50%.").withStyle(ChatFormatting.GRAY));
-  t.add(Component.literal("Перезарядка: 3 сек.").withStyle(ChatFormatting.DARK_GRAY));
+  t.add(Component.literal("Урон ближней атаки: 10 · скорость атаки: как у топора").withStyle(ChatFormatting.GOLD));
+  t.add(Component.literal("ПКМ: бросок на 4 блока, 10 магического урона · перезарядка 3 сек.").withStyle(ChatFormatting.GRAY));
+  t.add(Component.literal("Повторные попадания по одной цели: +2% урона, максимум +50%.").withStyle(ChatFormatting.GRAY));
  }
 }

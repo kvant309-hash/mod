@@ -75,6 +75,7 @@ public class GranatometMod {
     public static final RegistryObject<Item> HEMP_BOOTS = ITEMS.register("hemp_boots", () -> new HempArmorItem(net.minecraft.world.item.ArmorItem.Type.BOOTS, new Item.Properties()));
     public static final RegistryObject<Item> MALACHITE_AXE = ITEMS.register("malachite_axe", () -> new MalachiteAxeItem(new Item.Properties().stacksTo(1)));
     public static final RegistryObject<Item> MANAGAWK = ITEMS.register("managawk", () -> new ManagawkItem(new Item.Properties().stacksTo(1)));
+    public static final RegistryObject<Item> MANAGAWK_THROWN_AXE = ITEMS.register("managawk_thrown_axe", () -> new Item(new Item.Properties()));
     public static final RegistryObject<Item> MANAGAN = ITEMS.register("managan",
             () -> new ManaganItem(new Item.Properties().stacksTo(1).durability(1337)));
     public static final RegistryObject<Item> STRANGE_LEAF_SUSLYARI = ITEMS.register("strange_leaf_suslyari", () -> new Item(new Item.Properties()));

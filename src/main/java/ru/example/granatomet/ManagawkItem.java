@@ -14,7 +14,7 @@ import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.level.Level;
 import java.util.List;
 public class ManagawkItem extends SwordItem implements SusloEnchantedItem, CooldownEnchantedItem {
- public ManagawkItem(Properties p){super(Tiers.DIAMOND,12,-2.4F,p.durability(2280));}
+ public ManagawkItem(Properties p){super(Tiers.DIAMOND,11,-2.4F,p.durability(2280));}
  @Override public InteractionResultHolder<ItemStack> use(Level l,Player p,InteractionHand h){ItemStack s=p.getItemInHand(h);p.startUsingItem(h);return InteractionResultHolder.consume(s);}
  @Override public int getUseDuration(ItemStack s){return 72000;}
  @Override public void onUseTick(Level level,LivingEntity entity,ItemStack stack,int remaining){
@@ -24,7 +24,7 @@ public class ManagawkItem extends SwordItem implements SusloEnchantedItem, Coold
   if(elapsed>0&&elapsed%interval==0){
    if(!SusloManager.trySpend(player,6.0D,stack)){player.stopUsingItem();return;}
    ThrownWeaponProjectile projectile=new ThrownWeaponProjectile(GranatometMod.THROWN_WEAPON.get(),level);
-   projectile.setOwner(player);projectile.setMode(true);projectile.setDamage(6.0F);
+   projectile.setOwner(player);projectile.setMode(true);projectile.setDamage(8.0F);
    projectile.setPos(player.getX(),player.getEyeY()-0.1D,player.getZ());
    projectile.shootFromRotation(player,player.getXRot(),player.getYRot(),0.0F,1.0F,0.03F);
    level.addFreshEntity(projectile);
@@ -43,9 +43,9 @@ public class ManagawkItem extends SwordItem implements SusloEnchantedItem, Coold
  }
  @Override public void appendHoverText(ItemStack s,Level l,List<Component> t,TooltipFlag f){
   super.appendHoverText(s,l,t,f);
-  t.add(Component.literal("Урон: 13 · скорость атаки: как у меча").withStyle(ChatFormatting.GOLD));
-  t.add(Component.literal("Удар: тошнота и отравление II на 4 сек.").withStyle(ChatFormatting.GRAY));
-  t.add(Component.literal("Зажмите ПКМ: бросок топоров.").withStyle(ChatFormatting.DARK_GREEN));
-  t.add(Component.literal("Магический урон броска: 6 · дальность: около 10 блоков.").withStyle(ChatFormatting.GRAY));
+  t.add(Component.literal("Урон ближней атаки: 12 · скорость атаки: как у меча").withStyle(ChatFormatting.GOLD));
+  t.add(Component.literal("Удар: отравление II и тошнота на 4 сек.").withStyle(ChatFormatting.GRAY));
+  t.add(Component.literal("ПКМ: топоры каждые 0,2 сек. · 8 магического урона · дальность 10 блоков.").withStyle(ChatFormatting.DARK_GREEN));
+  t.add(Component.literal("Расход: 6 сусла за топор.").withStyle(ChatFormatting.GRAY));
  }
 }
