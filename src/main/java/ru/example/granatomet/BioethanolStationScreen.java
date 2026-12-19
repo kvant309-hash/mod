@@ -16,7 +16,7 @@ public class BioethanolStationScreen extends AbstractContainerScreen<BioethanolS
         imageWidth = 176;
         imageHeight = 190;
         titleLabelX = 8;
-        titleLabelY = 4;
+        titleLabelY = 1000;
         inventoryLabelY = 1000;
     }
 
@@ -52,11 +52,11 @@ public class BioethanolStationScreen extends AbstractContainerScreen<BioethanolS
         int y = topPos;
 
         // Two equal-height regions: station above, player inventory below.
-        g.fill(x, y, x + imageWidth, y + 96, OUTER);
-        g.fill(x + 1, y + 1, x + imageWidth - 1, y + 95, PANEL);
-        g.fill(x, y + 98, x + imageWidth, y + imageHeight, OUTER);
-        g.fill(x + 1, y + 99, x + imageWidth - 1, y + imageHeight - 1, PANEL);
-        g.fill(x + 1, y + 96, x + imageWidth - 1, y + 98, 0xFF171513);
+        g.fill(x, y, x + imageWidth, y + 94, OUTER);
+        g.fill(x + 1, y + 1, x + imageWidth - 1, y + 93, PANEL);
+        g.fill(x, y + 96, x + imageWidth, y + imageHeight, OUTER);
+        g.fill(x + 1, y + 97, x + imageWidth - 1, y + imageHeight - 1, PANEL);
+        g.fill(x + 1, y + 94, x + imageWidth - 1, y + 96, 0xFF171513);
 
         // 3x3 crafting grid on the left, standard 18x18 slots.
         for (int row = 0; row < 3; row++) {
