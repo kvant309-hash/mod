@@ -99,5 +99,7 @@
   "advancements.granatomet.tabellnoe.title": "Табельное",
   "advancements.granatomet.tabellnoe.description": "Создайте свой первый Дагон.",
   "advancements.granatomet.zakus.title": "Закусь",
-  "advancements.granatomet.zakus.description": "Поднимите первый бурмальдан."
+  "advancements.granatomet.zakus.description": "Поднимите первый бурмальдан.",
+  "item.granatomet.inferno_blade": "Инферно",
+  "tooltip.granatomet.inferno.group": "Адская группа: ифриты, пиглины, хоглины, магма-кубы и визер-скелеты."
 }

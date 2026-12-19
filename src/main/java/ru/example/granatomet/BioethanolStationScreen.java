@@ -1,61 +1,76 @@
 package ru.example.granatomet;
 
-import com.mojang.blaze3d.systems.RenderSystem;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Inventory;
-import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.Items;
 
 public class BioethanolStationScreen extends AbstractContainerScreen<BioethanolStationMenu> {
+    private static final int PANEL=0xFF252321, EDGE=0xFF514A42, INSET=0xFF171615, SLOT=0xFF090909;
     public BioethanolStationScreen(BioethanolStationMenu menu, Inventory inventory, Component title) {
-        super(menu,inventory,title); imageWidth=238; imageHeight=218; inventoryLabelY=121;
+        super(menu,inventory,title);
+        imageWidth=256; imageHeight=222; inventoryLabelY=128;
+        titleLabelX=10; titleLabelY=8;
+    }
+    private void frame(GuiGraphics g,int x,int y,int w,int h) {
+        g.fill(x,y,x+w,y+h,EDGE); g.fill(x+1,y+1,x+w-1,y+h-1,PANEL);
+        g.fill(x+3,y+3,x+w-3,y+h-3,INSET);
+        g.fill(x+3,y+3,x+w-3,y+4,0xFF74685A);
+    }
+    private void slot(GuiGraphics g,int x,int y) {
+        g.fill(x-1,y-1,x+17,y+17,0xFF62594F);
+        g.fill(x,y,x+16,y+16,SLOT);
+        g.fill(x+1,y+1,x+15,y+2,0xFF39332D);
+        g.fill(x+1,y+1,x+2,y+15,0xFF39332D);
     }
     @Override protected void renderBg(GuiGraphics g,float partialTick,int mouseX,int mouseY) {
-        int x=(width-imageWidth)/2, y=(height-imageHeight)/2;
-        g.fill(x,y,x+imageWidth,y+imageHeight,0xFFE0DDD5);
-        g.fill(x+5,y+5,x+imageWidth-5,y+imageHeight-5,0xFFB8B3AA);
-        g.fill(x+8,y+8,x+imageWidth-8,y+imageHeight-8,0xFFE8E5DC);
-        // crafting grid and central fuel/result panels
-        g.fill(x+17,y+17,x+77,y+77,0xFF514D49);
-        g.fill(x+18,y+18,x+76,y+76,0xFFAAA49A);
-        g.fill(x+101,y+14,x+143,y+56,0xFF4A4642);
-        g.fill(x+101,y+76,x+143,y+118,0xFF4A4642);
-        // Arrow fill reflects QTE completion.
-        int h=43*menu.getCraftProgress()/100;
-        g.fill(x+119,y+59,x+125,y+59+h,0xFFB73535);
-        g.fill(x+118,y+58,x+126,y+110,0xFF3B3532);
-        if(h>0) g.fill(x+120,y+109-h,x+124,y+109,0xFFB73535);
-        // meat meter, bouncing from bottom to top and back
-        int meterX=x+175, meterY=y+15, meterW=38, meterH=130;
-        g.fill(meterX,meterY,meterX+meterW,meterY+meterH,0xFF4A3531);
-        g.fill(meterX+3,meterY+3,meterX+meterW-3,meterY+meterH-3,0xFF251E1C);
-        int pos=menu.getQtePosition();
-        int fill=(meterH-6)*pos/1000;
-        g.fill(meterX+4,meterY+meterH-3-fill,meterX+meterW-4,meterY+meterH-3,0xFFB32632);
-        int targetTop=meterY+meterH-3-(meterH-6)*(menu.getQteTarget()+200)/1000;
-        int targetBottom=meterY+meterH-3-(meterH-6)*menu.getQteTarget()/1000;
-        g.fill(meterX+1,targetTop,meterX+meterW-1,targetBottom,0x66F4D6A0);
-        // realistic-ish pixel heart button
-        int hx=x+184, hy=y+158;
-        g.fill(hx+5,hy+2,hx+14,hy+7,0xFF8F1721);
-        g.fill(hx+17,hy+2,hx+26,hy+7,0xFF8F1721);
-        g.fill(hx+2,hy+6,hx+29,hy+19,menu.getCraftProgress()>=100?0xFF6D6260:0xFFB51F32);
-        g.fill(hx+5,hy+18,hx+26,hy+25,0xFFB51F32);
-        g.fill(hx+10,hy+24,hx+21,hy+29,0xFF7E1422);
-        g.fill(hx+7,hy+5,hx+11,hy+10,0xFFFF9A9F);
-        g.fill(hx+19,hy+5,hx+23,hy+10,0xFFFF9A9F);
-        g.drawCenteredString(font,menu.getCraftProgress()+"%",x+122,y+121,0xFF402C29);
+        int x=leftPos,y=topPos;
+        g.fill(x,y,x+imageWidth,y+imageHeight,0xFF100F0E);
+        frame(g,x+3,y+3,250,216);
+        g.fill(x+8,y+20,x+248,y+21,0xFF62594F);
+        frame(g,x+10,y+28,76,76);
+        for(int r=0;r<3;r++) for(int c=0;c<3;c++) slot(g,x+19+c*22,y+37+r*22);
+        frame(g,x+98,y+28,47,112);
+        slot(g,x+113,y+38); slot(g,x+113,y+111);
+        // A clear, vertical progress channel between fuel and output.
+        g.fill(x+119,y+59,x+135,y+104,0xFF080808);
+        g.fill(x+121,y+61,x+133,y+102,0xFF34302B);
+        int progress=Math.max(0,Math.min(100,menu.getCraftProgress()));
+        int h=40*progress/100;
+        if(h>0) g.fill(x+123,y+101-h,x+131,y+101,0xFFB44B32);
+        g.fill(x+124,y+62,x+130,y+100-h,0xFF211E1B);
+        frame(g,x+158,y+28,83,112);
+        g.fill(x+181,y+36,x+218,y+128,0xFF090909);
+        g.fill(x+184,y+39,x+215,y+125,0xFF292321);
+        int pos=Math.max(0,Math.min(1000,menu.getQtePosition()));
+        int target=Math.max(0,Math.min(800,menu.getQteTarget()));
+        int scale=86;
+        int targetTop=y+125-(scale*(target+200)/1000);
+        int targetBottom=y+125-(scale*target/1000);
+        g.fill(x+181,targetTop,x+218,targetBottom,0xFF80623E);
+        int marker=y+125-scale*pos/1000;
+        g.fill(x+179,marker-2,x+220,marker+2,0xFFE4B65F);
+        // Heart button: restrained pixel-art silhouette, not a flat red rectangle.
+        int hx=x+184,hy=y+151;
+        int heart=progress>=100?0xFF6D625B:0xFFB62F3C;
+        g.fill(hx+4,hy+1,hx+13,hy+8,heart); g.fill(hx+17,hy+1,hx+26,hy+8,heart);
+        g.fill(hx+1,hy+6,hx+29,hy+18,heart); g.fill(hx+4,hy+16,hx+26,hy+23,heart);
+        g.fill(hx+9,hy+22,hx+21,hy+27,heart); g.fill(hx+13,hy+26,hx+17,hy+29,heart);
+        g.fill(hx+6,hy+4,hx+10,hy+8,0xFFFFA6A2);
+        g.drawCenteredString(font,progress+"%",x+121,y+145,0xFFE8D9C2);
+        g.drawCenteredString(font,"QTE",x+199,y+18,0xFFD8B98D);
+        g.drawString(font,"СОЗДАНИЕ",x+12,y+12,0xFFE4D5BE,false);
+        g.drawString(font,"ТОПЛИВО",x+101,y+18,0xFFBDAF9B,false);
+        g.drawString(font,"РЕЗУЛЬТАТ",x+101,y+94,0xFFBDAF9B,false);
+        g.drawString(font,"ИНВЕНТАРЬ",x+10,y+116,0xFFBDAF9B,false);
     }
     @Override public void render(GuiGraphics g,int mouseX,int mouseY,float partialTick) {
         renderBackground(g); super.render(g,mouseX,mouseY,partialTick); renderTooltip(g,mouseX,mouseY);
     }
     @Override public boolean mouseClicked(double mouseX,double mouseY,int button) {
-        int x=(width-imageWidth)/2, y=(height-imageHeight)/2;
-        if(button==0 && mouseX>=x+178 && mouseX<=x+218 && mouseY>=y+154 && mouseY<=y+194) {
-            minecraft.gameMode.handleInventoryButtonClick(menu.containerId,0);
-            return true;
+        if(button==0 && mouseX>=leftPos+181 && mouseX<=leftPos+220
+                && mouseY>=topPos+148 && mouseY<=topPos+184) {
+            minecraft.gameMode.handleInventoryButtonClick(menu.containerId,0); return true;
         }
         return super.mouseClicked(mouseX,mouseY,button);
     }

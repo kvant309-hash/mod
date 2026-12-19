@@ -52,6 +52,14 @@ public final class IntelligentBladeEvents {
             tag.putInt("ZombifiedGroupKills", kills);
             tag.putString("KillHudGroup", "zombified"); tag.putInt("KillHudTicks", 100);
             if (kills == 100) { tag.putString("EvolutionMessageGroup", "zombified"); tag.putInt("EvolutionMessageTicks", 100); transform(player, held, offhand, GranatometMod.RADIANCE.get()); }
+        } else if (isInfernalMob(path)) {
+            int kills = tag.getInt("InfernalGroupKills") + 1;
+            tag.putInt("InfernalGroupKills", kills);
+            tag.putString("KillHudGroup", "infernal"); tag.putInt("KillHudTicks", 100);
+            if (kills == 100) {
+                tag.putString("EvolutionMessageGroup", "infernal"); tag.putInt("EvolutionMessageTicks", 100);
+                transform(player, held, offhand, GranatometMod.INFERNO_BLADE.get());
+            }
         }
     }
 
@@ -85,6 +93,10 @@ public final class IntelligentBladeEvents {
     }
     private static boolean isEnderMob(String path) {
         return path.equals("enderman")||path.equals("ender_dragon")||path.equals("endermite")||path.equals("shulker")||path.equals("phantom");
+    }
+    private static boolean isInfernalMob(String path) {
+        return path.equals("blaze") || path.equals("ifrit") || path.equals("piglin") || path.equals("piglin_brute")
+                || path.equals("hoglin") || path.equals("zoglin") || path.equals("magma_cube") || path.equals("wither_skeleton");
     }
     private static boolean isZombifiedMob(String path) {
         return path.equals("zombie") || path.equals("zombified_piglin") || path.equals("zoglin");

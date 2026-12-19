@@ -73,8 +73,7 @@ public class BioethanolStationMenu extends AbstractContainerMenu {
 
     @Override public void slotsChanged(Container container) { super.slotsChanged(container); updateResult(); }
     private void updateResult() {
-        if (craftProgress >= 100) result.setItem(0, findRecipe());
-        else result.setItem(0, ItemStack.EMPTY);
+        result.setItem(0, findRecipe());
     }
 
     private ItemStack findRecipe() {
@@ -139,7 +138,7 @@ public class BioethanolStationMenu extends AbstractContainerMenu {
         if (fuel.getItem(0).getCount() < cost) return false;
         fuel.removeItem(0,cost); fuel.setChanged();
         if (hit) {
-            craftProgress = Math.min(100, craftProgress+20);
+            craftProgress = Math.min(100, craftProgress + (findRecipe().is(GranatometMod.MANAGAWK.get()) ? 15 : 20));
             qteSpeed += 10;
             int previousTarget = qteTarget;
             qteTarget = player.getRandom().nextInt(801);

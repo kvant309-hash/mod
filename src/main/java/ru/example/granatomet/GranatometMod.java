@@ -88,6 +88,8 @@ public class GranatometMod {
             () -> new DuneSabreItem(new Item.Properties()));
     public static final RegistryObject<Item> INTELLIGENT_BLADE = ITEMS.register("intelligent_blade",
             () -> new IntelligentBladeItem(new Item.Properties()));
+    public static final RegistryObject<Item> INFERNO_BLADE = ITEMS.register("inferno_blade",
+            () -> new InfernoBladeItem(new Item.Properties()));
     public static final RegistryObject<Item> SERENADE = ITEMS.register("serenade",
             () -> new SerenadeItem(new Item.Properties()));
     public static final RegistryObject<Item> MALACHITE_GLOVE = ITEMS.register("malachite_glove",
@@ -205,6 +207,7 @@ public class GranatometMod {
                 output.accept(DESERT_STEEL.get());
                 output.accept(DUNE_SABRE.get());
                 output.accept(INTELLIGENT_BLADE.get());
+                output.accept(INFERNO_BLADE.get());
                 output.accept(SERENADE.get());
                 output.accept(MEGAGANDON.get());
                 output.accept(MALACHITE_GLOVE.get());
