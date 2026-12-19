@@ -15,7 +15,7 @@ public class MalachiteAxeItem extends AxeItem implements CooldownEnchantedItem {
  @Override public InteractionResultHolder<ItemStack> use(Level level,Player player,InteractionHand hand){
   ItemStack stack=player.getItemInHand(hand);
   if(player.getCooldowns().isOnCooldown(this))return InteractionResultHolder.fail(stack);
-  player.getCooldowns().addCooldown(this,CooldownToggle.getEffectiveCooldownTicks(60,stack,player));
+  player.getCooldowns().addCooldown(this,SusloManager.getEffectiveCooldownTicks(60,stack,player));
   if(!level.isClientSide){
    ThrownWeaponProjectile projectile=new ThrownWeaponProjectile(GranatometMod.THROWN_WEAPON.get(),level);
    projectile.setOwner(player);projectile.setMode(false);projectile.setDamage(10.0F);

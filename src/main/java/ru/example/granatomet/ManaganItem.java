@@ -34,7 +34,7 @@ public class ManaganItem extends Item implements SusloEnchantedItem, CooldownEnc
     public void onUseTick(Level level, LivingEntity user, ItemStack stack, int remainingUseTicks) {
         if (level.isClientSide || !(user instanceof Player player)) return;
         int elapsed = USE_DURATION - remainingUseTicks;
-        int interval = CooldownToggle.getEffectiveCooldownTicks(4, stack, player);
+        int interval = SusloManager.getEffectiveCooldownTicks(4, stack, player);
         if (elapsed > 0 && elapsed % interval == 0) {
             if (!SusloManager.trySpend(player, 4.0D, stack)) {
                 player.stopUsingItem();

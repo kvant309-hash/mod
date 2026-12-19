@@ -20,7 +20,7 @@ public class ManagawkItem extends SwordItem implements SusloEnchantedItem, Coold
  @Override public void onUseTick(Level level,LivingEntity entity,ItemStack stack,int remaining){
   if(level.isClientSide||!(entity instanceof Player player))return;
   int elapsed=72000-remaining;
-  int interval=CooldownToggle.getEffectiveCooldownTicks(4,stack,player);
+  int interval=SusloManager.getEffectiveCooldownTicks(4,stack,player);
   if(elapsed>0&&elapsed%interval==0){
    if(!SusloManager.trySpend(player,6.0D,stack)){player.stopUsingItem();return;}
    ThrownWeaponProjectile projectile=new ThrownWeaponProjectile(GranatometMod.THROWN_WEAPON.get(),level);
