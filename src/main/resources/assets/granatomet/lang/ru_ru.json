@@ -109,5 +109,6 @@
   "item.granatomet.hemp_boots": "Ботинки из хмельной ткани",
   "item.granatomet.malachite_axe": "Малафитовый топорик",
   "item.granatomet.managawk": "Манагавк",
-  "entity.granatomet.thrown_weapon": "Брошенное оружие"
+  "entity.granatomet.thrown_weapon": "Брошенное оружие",
+  "tooltip.granatomet.stat.suslo_cost_per_second": "Расход сусла: %s в секунду"
 }
