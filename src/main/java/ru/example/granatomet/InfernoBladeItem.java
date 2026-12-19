@@ -37,10 +37,16 @@ public class InfernoBladeItem extends SwordItem implements SusloEnchantedItem {
         player.hasImpulse = true;
         player.fallDistance = 0.0F;
         player.setNoGravity(true);
-        player.getPersistentData().putBoolean("InfernoNoGravity", true);
+        var data = player.getPersistentData();
+        if (!data.getBoolean("InfernoFlightActive")) {
+            data.putBoolean("InfernoWasInvisible", player.isInvisible());
+            data.putBoolean("InfernoFlightActive", true);
+        }
+        data.putBoolean("InfernoNoGravity", true);
+        player.setInvisible(true);
         if (level instanceof net.minecraft.server.level.ServerLevel server) {
-            server.sendParticles(ParticleTypes.FLAME, player.getX(), player.getY()+0.8D, player.getZ(), 5, 0.22D, 0.25D, 0.22D, 0.025D);
-            server.sendParticles(ParticleTypes.LAVA, player.getX(), player.getY()+0.8D, player.getZ(), 1, 0.18D, 0.2D, 0.18D, 0.0D);
+            server.sendParticles(ParticleTypes.FLAME, player.getX(), player.getY()+0.8D, player.getZ(), 24, 0.34D, 0.45D, 0.34D, 0.035D);
+            server.sendParticles(ParticleTypes.LAVA, player.getX(), player.getY()+0.8D, player.getZ(), 3, 0.24D, 0.3D, 0.24D, 0.0D);
         }
         AABB swept = player.getBoundingBox().minmax(player.getBoundingBox().move(movement)).inflate(0.45D);
         for (LivingEntity target : level.getEntitiesOfClass(LivingEntity.class, swept, e -> e != player && e.isAlive())) {
@@ -49,8 +55,12 @@ public class InfernoBladeItem extends SwordItem implements SusloEnchantedItem {
     }
     @Override public void releaseUsing(ItemStack stack, Level level, LivingEntity entity, int timeLeft) {
         if (entity instanceof Player player) {
+            var data = player.getPersistentData();
             player.setNoGravity(false);
-            player.getPersistentData().remove("InfernoNoGravity");
+            player.setInvisible(data.getBoolean("InfernoWasInvisible"));
+            data.remove("InfernoNoGravity");
+            data.remove("InfernoFlightActive");
+            data.remove("InfernoWasInvisible");
             player.setDeltaMovement(player.getDeltaMovement().scale(0.15D));
         }
     }
@@ -72,9 +82,13 @@ public class InfernoBladeItem extends SwordItem implements SusloEnchantedItem {
         return super.hurtEnemy(stack, target, attacker);
     }
     @Override public void inventoryTick(ItemStack stack, Level level, net.minecraft.world.entity.Entity entity, int slot, boolean selected) {
-        if (entity instanceof Player player && !player.isUsingItem() && player.getPersistentData().getBoolean("InfernoNoGravity")) {
+        if (entity instanceof Player player && !player.isUsingItem() && player.getPersistentData().getBoolean("InfernoFlightActive")) {
+            var data = player.getPersistentData();
             player.setNoGravity(false);
-            player.getPersistentData().remove("InfernoNoGravity");
+            player.setInvisible(data.getBoolean("InfernoWasInvisible"));
+            data.remove("InfernoNoGravity");
+            data.remove("InfernoFlightActive");
+            data.remove("InfernoWasInvisible");
         }
         super.inventoryTick(stack, level, entity, slot, selected);
     }
