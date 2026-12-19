@@ -47,7 +47,7 @@ public final class SusloTooltipEvents {
                     : Component.translatable("tooltip.granatomet.stat.suslo_cost", formattedCost);
         if (baseCost > 0.0D || fatRing || bastion)
             event.getToolTip().add(costLine.copy().withStyle(ChatFormatting.DARK_GREEN));
-        if (baseCooldown > 0)
+        if (baseCost > 0.0D || fatRing || bastion || cooldownItem)
             event.getToolTip().add(Component.translatable("tooltip.granatomet.stat.cooldown",
                     String.format(Locale.ROOT, "%.2f", cooldown / 20.0D)).withStyle(ChatFormatting.AQUA));
         if (stack.is(GranatometMod.SERENADE.get())) {
