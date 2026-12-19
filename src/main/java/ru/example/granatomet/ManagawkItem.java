@@ -45,7 +45,7 @@ public class ManagawkItem extends SwordItem implements SusloEnchantedItem, Coold
   super.appendHoverText(s,l,t,f);
   t.add(Component.literal("Урон: 13 · скорость атаки: как у меча").withStyle(ChatFormatting.GOLD));
   t.add(Component.literal("Удар: тошнота и отравление II на 4 сек.").withStyle(ChatFormatting.GRAY));
-  t.add(Component.literal("Зажмите ПКМ: бросок топоров, 6 сусла за топор.").withStyle(ChatFormatting.DARK_GREEN));
+  t.add(Component.literal("Зажмите ПКМ: бросок топоров.").withStyle(ChatFormatting.DARK_GREEN));
   t.add(Component.literal("Магический урон броска: 6 · дальность: около 10 блоков.").withStyle(ChatFormatting.GRAY));
  }
 }

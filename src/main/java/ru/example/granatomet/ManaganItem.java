@@ -56,7 +56,7 @@ public class ManaganItem extends Item implements SusloEnchantedItem, CooldownEnc
     public void appendHoverText(ItemStack stack, Level level, List<Component> tooltip, TooltipFlag flag) {
         tooltip.add(Component.literal("Зажмите ПКМ: очередь пастельно-зелёных струек").withStyle(ChatFormatting.GRAY));
         tooltip.add(Component.literal("3 урона, тошнота II и отравление II на 3 сек.").withStyle(ChatFormatting.GRAY));
-        tooltip.add(Component.literal("4 сусла за струйку | 2 прочности в секунду").withStyle(ChatFormatting.DARK_GREEN));
+        tooltip.add(Component.literal("Поток изнашивает предмет на 2 прочности в секунду.").withStyle(ChatFormatting.DARK_GREEN));
         tooltip.add(Component.literal("Прочность: 1337").withStyle(ChatFormatting.DARK_GRAY));
     }
 }
