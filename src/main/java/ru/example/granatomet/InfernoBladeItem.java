@@ -18,7 +18,7 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import java.util.List;
 
-public class InfernoBladeItem extends SwordItem implements SusloEnchantedItem {
+public class InfernoBladeItem extends SwordItem implements SusloEnchantedItem, CooldownEnchantedItem {
     private static final int EXHAUSTION_COOLDOWN_TICKS = 6;
     private static final double FLIGHT_SPEED = 0.35D;
 
@@ -36,7 +36,7 @@ public class InfernoBladeItem extends SwordItem implements SusloEnchantedItem {
     @Override public void onUseTick(Level level, LivingEntity entity, ItemStack stack, int remaining) {
         if (level.isClientSide || !(entity instanceof Player player)) return;
         if (!SusloManager.trySpend(player, 1.0D, stack)) {
-            player.getCooldowns().addCooldown(this, EXHAUSTION_COOLDOWN_TICKS);
+            player.getCooldowns().addCooldown(this, SusloManager.getApexCooldownTicks(EXHAUSTION_COOLDOWN_TICKS, stack));
             player.stopUsingItem();
             return;
         }
