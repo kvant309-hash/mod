@@ -27,7 +27,6 @@ public class MalachiteAxeItem extends AxeItem implements CooldownEnchantedItem {
  }
  @Override public void appendHoverText(ItemStack s,Level l,List<Component> t,TooltipFlag f){
   super.appendHoverText(s,l,t,f);
-  t.add(Component.literal("Урон ближней атаки: 10 · скорость атаки: как у топора").withStyle(ChatFormatting.GOLD));
   t.add(Component.literal("ПКМ: бросок на 4 блока, 10 магического урона · перезарядка 3 сек.").withStyle(ChatFormatting.GRAY));
   t.add(Component.literal("Повторные попадания по одной цели: +2% урона, максимум +50%.").withStyle(ChatFormatting.GRAY));
  }
