@@ -1,6 +1,6 @@
 {
-  "parent": "minecraft:item/generated",
+  "parent": "granatomet:item/first_sorcerer_regalia_placeholder",
   "textures": {
-    "layer0": "minecraft:item/nether_star"
+    "layer0": "granatomet:item/first_sorcerer_regalia_placeholder"
   }
 }
