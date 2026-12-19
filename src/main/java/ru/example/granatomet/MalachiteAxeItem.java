@@ -20,7 +20,7 @@ public class MalachiteAxeItem extends AxeItem implements CooldownEnchantedItem {
    ThrownWeaponProjectile projectile=new ThrownWeaponProjectile(GranatometMod.THROWN_WEAPON.get(),level);
    projectile.setOwner(player);projectile.setMode(false);projectile.setDamage(10.0F);
    projectile.setPos(player.getX(),player.getEyeY()-0.1D,player.getZ());
-   projectile.shootFromRotation(player,player.getXRot(),player.getYRot(),0.0F,1.55F,0.04F);
+   projectile.shootFromRotation(player,player.getXRot(),player.getYRot(),0.0F,0.75F,0.04F);
    level.addFreshEntity(projectile);
   }
   return InteractionResultHolder.sidedSuccess(stack,level.isClientSide);

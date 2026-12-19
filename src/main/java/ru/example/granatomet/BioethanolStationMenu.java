@@ -50,8 +50,8 @@ public class BioethanolStationMenu extends AbstractContainerMenu {
             @Override public boolean mayPickup(Player player) { return craftProgress >= 100 && !getItem().isEmpty(); }
         });
         for (int row=0; row<3; row++) for (int col=0; col<9; col++)
-            addSlot(new Slot(inventory, col+row*9+9, 8+col*18, 126+row*18));
-        for (int col=0; col<9; col++) addSlot(new Slot(inventory, col, 8+col*18, 184));
+            addSlot(new Slot(inventory, col+row*9+9, 8+col*18, 154+row*18));
+        for (int col=0; col<9; col++) addSlot(new Slot(inventory, col, 8+col*18, 212));
         addDataSlot(qtePositionData); addDataSlot(qteDirectionData); addDataSlot(qteTargetData); addDataSlot(craftProgressData);
         updateResult();
     }
