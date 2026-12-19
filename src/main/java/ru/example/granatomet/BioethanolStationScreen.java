@@ -28,13 +28,14 @@ public class BioethanolStationScreen extends AbstractContainerScreen<BioethanolS
         g.fill(x + 2, y + 2, x + 3, y + 16, 0xFF504940);
     }
 
-    private void arrow(GuiGraphics g, int x, int y) {
-        // Compact downward arrow, centered between fuel and output slots.
-        g.fill(x + 7, y, x + 10, y + 12, 0xFFB8AA96);
-        g.fill(x + 4, y + 8, x + 7, y + 11, 0xFFB8AA96);
-        g.fill(x + 10, y + 8, x + 13, y + 11, 0xFFB8AA96);
-        g.fill(x + 2, y + 10, x + 5, y + 13, 0xFFB8AA96);
-        g.fill(x + 12, y + 10, x + 15, y + 13, 0xFFB8AA96);
+    private void arrow(GuiGraphics g, int x, int y, int progress) {
+        int[][] widths = {{6,10},{5,11},{4,12},{3,13},{2,14},{1,15},{0,16},
+                {0,16},{1,15},{2,14},{3,13},{4,12},{5,11},{6,10}};
+        for (int row = 0; row < widths.length; row++)
+            g.fill(x + widths[row][0], y + row, x + widths[row][1], y + row + 1, 0xFF554E45);
+        int filledRows = Math.round(widths.length * Math.max(0, Math.min(100, progress)) / 100.0F);
+        for (int row = 0; row < filledRows; row++)
+            g.fill(x + widths[row][0], y + row, x + widths[row][1], y + row + 1, 0xFFE5B84D);
     }
 
     private void heart(GuiGraphics g, int x, int y) {
@@ -65,7 +66,7 @@ public class BioethanolStationScreen extends AbstractContainerScreen<BioethanolS
 
         // Fuel and result share one central vertical axis; arrow sits between them.
         slot(g, x + 80, y + 22);
-        arrow(g, x + 81, y + 41);
+        arrow(g, x + 81, y + 41, menu.getCraftProgress());
         slot(g, x + 80, y + 58);
 
         // Vertical QTE gauge. The heart button is directly joined to its lower edge.
