@@ -1,6 +1,6 @@
 {
-  "parent": "minecraft:item/handheld",
+  "parent": "granatomet:item/inferno_blade_placeholder",
   "textures": {
-    "layer0": "minecraft:item/blaze_rod"
+    "layer0": "granatomet:item/inferno_blade_placeholder"
   }
 }
