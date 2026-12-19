@@ -24,6 +24,13 @@ public class ThrownWeaponProjectile extends Entity {
  private UUID ownerId;private float damage=10.0F;private int age;
  public ThrownWeaponProjectile(EntityType<? extends ThrownWeaponProjectile> t,Level l){super(t,l);}
  @Override protected void defineSynchedData(){entityData.define(MANAGAWK,false);}
+ public void shootFromRotation(Entity shooter,float pitch,float yaw,float roll,float velocity,float inaccuracy){
+  float yawRad=yaw*(float)(Math.PI/180.0D),pitchRad=pitch*(float)(Math.PI/180.0D);
+  Vec3 direction=new Vec3(-Math.sin(yawRad)*Math.cos(pitchRad),-Math.sin(pitchRad),Math.cos(yawRad)*Math.cos(pitchRad)).normalize();
+  Vec3 spread=new Vec3(level().random.nextGaussian()*0.0075D*inaccuracy*10.0D,level().random.nextGaussian()*0.0075D*inaccuracy*10.0D,level().random.nextGaussian()*0.0075D*inaccuracy*10.0D);
+  setDeltaMovement(direction.scale(velocity).add(spread));
+  setYRot(yaw);setXRot(pitch);yRotO=yaw;xRotO=pitch;
+ }
  public void setOwner(Player p){ownerId=p.getUUID();}
  public void setMode(boolean v){entityData.set(MANAGAWK,v);}
  public void setDamage(float v){damage=v;}
