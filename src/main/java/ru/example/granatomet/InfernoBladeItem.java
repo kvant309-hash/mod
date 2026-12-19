@@ -20,6 +20,7 @@ import java.util.List;
 public class InfernoBladeItem extends SwordItem implements SusloEnchantedItem, CooldownEnchantedItem {
     private static final int EXHAUSTION_COOLDOWN_TICKS = 6;
     private static final double FLIGHT_SPEED = 0.35D;
+    private static final String FLIGHT_STARTED_TAG = "GranatometInfernoFlightStarted";
 
     public InfernoBladeItem(Properties properties) { super(Tiers.DIAMOND, 6, -2.4F, properties.durability(2200)); }
     @Override public Component getName(ItemStack stack) { return Component.translatable(this.getDescriptionId(stack)).withStyle(ChatFormatting.RED); }
@@ -36,7 +37,9 @@ public class InfernoBladeItem extends SwordItem implements SusloEnchantedItem, C
         if (!(entity instanceof Player player)) return;
 
         // The server spends Suslo; both sides apply the same view-directed velocity.
-        if (!level.isClientSide && !SusloManager.trySpend(player, 1.0D, stack)) {
+        boolean firstFlightTick = !stack.getOrCreateTag().getBoolean(FLIGHT_STARTED_TAG);
+        double susloCost = firstFlightTick ? 3.0D : 1.0D;
+        if (!level.isClientSide && !SusloManager.trySpend(player, susloCost, stack)) {
             player.setNoGravity(false);
             player.setDeltaMovement(Vec3.ZERO);
             player.fallDistance = 0.0F;
@@ -44,6 +47,8 @@ public class InfernoBladeItem extends SwordItem implements SusloEnchantedItem, C
             player.stopUsingItem();
             return;
         }
+
+        if (!level.isClientSide && firstFlightTick) stack.getOrCreateTag().putBoolean(FLIGHT_STARTED_TAG, true);
 
         // Let vanilla travel integrate this velocity and resolve swept block collisions.
         // Replacing velocity every tick removes inertia while keeping movement smooth.
@@ -70,6 +75,7 @@ public class InfernoBladeItem extends SwordItem implements SusloEnchantedItem, C
             player.setNoGravity(false);
             player.setDeltaMovement(Vec3.ZERO);
             player.fallDistance = 0.0F;
+            stack.getOrCreateTag().remove(FLIGHT_STARTED_TAG);
         }
     }
 

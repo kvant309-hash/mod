@@ -45,7 +45,6 @@ public class ClientSetup {
         event.registerEntityRenderer(GranatometMod.MANAGAN_STREAM.get(), ManaganStreamRenderer::new);
         event.registerEntityRenderer(GranatometMod.THROWN_WEAPON.get(), ThrownWeaponRenderer::new);
         event.registerEntityRenderer(GranatometMod.MALACHITE_DECOY.get(), MalachiteDecoyRenderer::new);
-        event.registerBlockEntityRenderer(GranatometMod.BIOETHANOL_STATION_BE.get(), BioethanolStationRenderer::new);
     }
 
     public static void registerLayerDefinitions(EntityRenderersEvent.RegisterLayerDefinitions event) {

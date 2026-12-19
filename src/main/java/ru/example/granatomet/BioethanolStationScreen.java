@@ -69,9 +69,9 @@ public class BioethanolStationScreen extends AbstractContainerScreen<BioethanolS
         slot(g, x + 80, y + 58);
 
         // Vertical QTE gauge. The heart button is directly joined to its lower edge.
-        int gx = x + 150;
+        int gx = x + 133;
         int gy = y + 22;
-        int gw = 18;
+        int gw = 35;
         int gh = 36;
         g.fill(gx, gy, gx + gw, gy + gh, 0xFF100F0E);
         g.fill(gx + 1, gy + 1, gx + gw - 1, gy + gh - 1, 0xFF61594F);
@@ -86,7 +86,7 @@ public class BioethanolStationScreen extends AbstractContainerScreen<BioethanolS
         g.fill(gx + 2, fillTop, gx + gw - 2, gy + gh - 1, 0xFFB94A43);
         g.fill(gx + 1, fillTop - 1, gx + gw - 1, fillTop + 1, 0xFFFFE6B0);
 
-        heart(g, gx, y + 58);
+        heart(g, gx + 8, y + 58);
     }
 
     @Override public void render(GuiGraphics g, int mouseX, int mouseY, float partialTick) {
@@ -96,7 +96,7 @@ public class BioethanolStationScreen extends AbstractContainerScreen<BioethanolS
     }
 
     @Override public boolean mouseClicked(double mouseX, double mouseY, int button) {
-        if (button == 0 && mouseX >= leftPos + 150 && mouseX < leftPos + 168
+        if (button == 0 && mouseX >= leftPos + 133 && mouseX < leftPos + 168
                 && mouseY >= topPos + 58 && mouseY < topPos + 76) {
             minecraft.gameMode.handleInventoryButtonClick(menu.containerId, 0);
             return true;
