@@ -111,6 +111,7 @@ public final class SusloManager {
         if (stack.getItem() instanceof MalachiteGloveItem) return 200;
         if (stack.getItem() instanceof EndDaggerItem) return 200;
         if (stack.getItem() instanceof MalachiteAxeItem) return 60;
+        if (stack.getItem() instanceof ManagawkItem) return 4;
         return 0;
     }
 

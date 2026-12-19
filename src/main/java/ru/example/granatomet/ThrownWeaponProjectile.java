@@ -39,7 +39,8 @@ public class ThrownWeaponProjectile extends Entity {
    LivingEntity hit=level().getEntitiesOfClass(LivingEntity.class,new AABB(start,end).inflate(0.28D),e->e!=owner&&e.isAlive()&&e.getBoundingBox().inflate(0.12D).clip(start,end).isPresent()).stream().min((a,b)->Double.compare(a.distanceToSqr(start),b.distanceToSqr(start))).orElse(null);
    if(hit!=null){MagicDamage.hurt(hit,level(),owner,this,damage);if(isManagawk())hit.addEffect(new MobEffectInstance(MobEffects.POISON,60,1));discard();return;}
   }
-  setPos(end.x,end.y,end.z);setDeltaMovement(velocity.x*0.99D,(velocity.y-0.05D)*0.99D,velocity.z*0.99D);
+  setPos(end.x,end.y,end.z);double gravity=isManagawk()?0.03D:0.10D;
+  setDeltaMovement(velocity.x*0.99D,(velocity.y-gravity)*0.99D,velocity.z*0.99D);
   if(isManagawk()&&level() instanceof ServerLevel server){var dust=new net.minecraft.core.particles.DustParticleOptions(new org.joml.Vector3f(0.66F,0.94F,0.66F),0.4F);server.sendParticles(dust,getX(),getY(),getZ(),3,0.025D,0.025D,0.025D,0.0D);}
   if(age>40)discard();
  }
