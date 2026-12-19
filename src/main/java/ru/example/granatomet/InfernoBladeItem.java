@@ -6,6 +6,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResultHolder;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.SwordItem;
@@ -49,7 +50,7 @@ public class InfernoBladeItem extends SwordItem implements SusloEnchantedItem {
             server.sendParticles(ParticleTypes.LAVA, player.getX(), player.getY()+0.8D, player.getZ(), 3, 0.24D, 0.3D, 0.24D, 0.0D);
         }
         AABB swept = player.getBoundingBox().minmax(player.getBoundingBox().move(movement)).inflate(0.45D);
-        for (LivingEntity target : level.getEntitiesOfClass(LivingEntity.class, swept, e -> e != player && e.isAlive())) {
+        for (Mob target : level.getEntitiesOfClass(Mob.class, swept, Mob::isAlive)) {
             target.setSecondsOnFire(4);
         }
     }
@@ -69,7 +70,7 @@ public class InfernoBladeItem extends SwordItem implements SusloEnchantedItem {
             target.setSecondsOnFire(6);
             int bx = target.blockPosition().getX(), by = target.blockPosition().getY(), bz = target.blockPosition().getZ();
             AABB pillar = new AABB(bx-1, by, bz-1, bx+1, by+4, bz+1);
-            for (LivingEntity entity : attacker.level().getEntitiesOfClass(LivingEntity.class, pillar, e -> e.isAlive())) {
+            for (Mob entity : attacker.level().getEntitiesOfClass(Mob.class, pillar, Mob::isAlive)) {
                 entity.setSecondsOnFire(6);
                 entity.setDeltaMovement(entity.getDeltaMovement().x, Math.max(entity.getDeltaMovement().y, 0.60D), entity.getDeltaMovement().z);
                 entity.hasImpulse = true;
