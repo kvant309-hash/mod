@@ -43,7 +43,6 @@ public class ManagawkItem extends SwordItem implements SusloEnchantedItem, Coold
  }
  @Override public void appendHoverText(ItemStack s,Level l,List<Component> t,TooltipFlag f){
   super.appendHoverText(s,l,t,f);
-  t.add(Component.literal("Урон ближней атаки: 12 · скорость атаки: как у меча").withStyle(ChatFormatting.GOLD));
   t.add(Component.literal("Удар: отравление II и тошнота на 4 сек.").withStyle(ChatFormatting.GRAY));
   t.add(Component.literal("ПКМ: топоры каждые 0,2 сек. · 8 магического урона · дальность 10 блоков.").withStyle(ChatFormatting.DARK_GREEN));
   t.add(Component.literal("Расход: 6 сусла за топор.").withStyle(ChatFormatting.GRAY));
