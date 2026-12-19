@@ -7,6 +7,7 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResultHolder;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.MoverType;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.SwordItem;
@@ -33,31 +34,35 @@ public class InfernoBladeItem extends SwordItem implements SusloEnchantedItem, C
     @Override public int getUseDuration(ItemStack stack) { return 72000; }
 
     @Override public void onUseTick(Level level, LivingEntity entity, ItemStack stack, int remaining) {
-        if (level.isClientSide || !(entity instanceof Player player)) return;
-        if (!SusloManager.trySpend(player, 1.0D, stack)) {
+        if (!(entity instanceof Player player)) return;
+
+        // Only the server owns the resource and ability cooldown.
+        if (!level.isClientSide && !SusloManager.trySpend(player, 1.0D, stack)) {
             player.getCooldowns().addCooldown(this, SusloManager.getApexCooldownTicks(EXHAUSTION_COOLDOWN_TICKS, stack));
             player.stopUsingItem();
             return;
         }
 
-        Vec3 desired = player.getLookAngle().normalize().scale(FLIGHT_SPEED);
-        Vec3 velocity = player.getDeltaMovement().lerp(desired, 0.28D);
-        if (velocity.lengthSqr() > 1.0E-8D) velocity = velocity.normalize().scale(FLIGHT_SPEED);
-        AABB nextBox = player.getBoundingBox().move(velocity);
-        if (level.getBlockCollisions(player, nextBox).iterator().hasNext()) {
-            player.stopUsingItem();
-            return;
-        }
+        // Move directly along the current view vector. Entity.move performs swept
+        // block collision resolution, so walls stop movement without cancelling flight.
+        Vec3 movement = player.getLookAngle().normalize().scale(FLIGHT_SPEED);
         player.setNoGravity(true);
-        player.setDeltaMovement(velocity);
+        player.setDeltaMovement(movement);
+        player.move(MoverType.SELF, movement);
+        player.setDeltaMovement(Vec3.ZERO);
         player.hasImpulse = true;
         player.fallDistance = 0.0F;
-        if (level instanceof net.minecraft.server.level.ServerLevel server) {
-            server.sendParticles(ParticleTypes.FLAME, player.getX(), player.getY()+0.8D, player.getZ(), 24, 0.34D, 0.45D, 0.34D, 0.035D);
-            server.sendParticles(ParticleTypes.LAVA, player.getX(), player.getY()+0.8D, player.getZ(), 3, 0.24D, 0.3D, 0.24D, 0.0D);
+
+        if (!level.isClientSide) {
+            AABB swept = player.getBoundingBox().inflate(0.45D);
+            for (Mob target : level.getEntitiesOfClass(Mob.class, swept, Mob::isAlive)) {
+                target.setSecondsOnFire(4);
+            }
+            if (level instanceof net.minecraft.server.level.ServerLevel server) {
+                server.sendParticles(ParticleTypes.FLAME, player.getX(), player.getY()+0.8D, player.getZ(), 12, 0.28D, 0.35D, 0.28D, 0.025D);
+                server.sendParticles(ParticleTypes.LAVA, player.getX(), player.getY()+0.8D, player.getZ(), 2, 0.18D, 0.22D, 0.18D, 0.0D);
+            }
         }
-        AABB swept = player.getBoundingBox().inflate(0.45D);
-        for (Mob target : level.getEntitiesOfClass(Mob.class, swept, Mob::isAlive)) target.setSecondsOnFire(4);
     }
 
     @Override public void releaseUsing(ItemStack stack, Level level, LivingEntity entity, int timeLeft) {
