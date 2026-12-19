@@ -14,7 +14,7 @@ import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.level.Level;
 import java.util.List;
 public class ManagawkItem extends SwordItem implements SusloEnchantedItem, CooldownEnchantedItem {
- public ManagawkItem(Properties p){super(Tiers.DIAMOND,10.0F,-2.4F,p.durability(2280));}
+ public ManagawkItem(Properties p){super(Tiers.DIAMOND,9.0F,-2.4F,p.durability(2280));}
  @Override public InteractionResultHolder<ItemStack> use(Level l,Player p,InteractionHand h){ItemStack s=p.getItemInHand(h);p.startUsingItem(h);return InteractionResultHolder.consume(s);}
  @Override public int getUseDuration(ItemStack s){return 72000;}
  @Override public void onUseTick(Level level,LivingEntity entity,ItemStack stack,int remaining){

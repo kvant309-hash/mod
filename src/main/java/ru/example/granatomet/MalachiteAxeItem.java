@@ -11,7 +11,7 @@ import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.level.Level;
 import java.util.List;
 public class MalachiteAxeItem extends AxeItem implements CooldownEnchantedItem {
- public MalachiteAxeItem(Properties p){super(Tiers.DIAMOND,7.0F,-3.1F,p.durability(1561));}
+ public MalachiteAxeItem(Properties p){super(Tiers.DIAMOND,6.0F,-3.1F,p.durability(1561));}
  @Override public InteractionResultHolder<ItemStack> use(Level level,Player player,InteractionHand hand){
   ItemStack stack=player.getItemInHand(hand);
   if(player.getCooldowns().isOnCooldown(this))return InteractionResultHolder.fail(stack);

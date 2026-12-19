@@ -17,7 +17,7 @@ import net.minecraft.world.phys.Vec3;
 import java.util.List;
 
 public class InfernoBladeItem extends SwordItem implements SusloEnchantedItem {
-    public InfernoBladeItem(Properties properties) { super(Tiers.DIAMOND, 6.0F, -2.4F, properties.durability(2200)); }
+    public InfernoBladeItem(Properties properties) { super(Tiers.DIAMOND, 5.0F, -2.4F, properties.durability(2200)); }
     @Override public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand hand) {
         ItemStack stack = player.getItemInHand(hand);
         if (player.getCooldowns().isOnCooldown(this)) return InteractionResultHolder.fail(stack);
