@@ -92,6 +92,8 @@ public class MalachiteWorkbenchMenu extends AbstractContainerMenu implements Con
 
 
     private ItemStack findWorkbenchRecipe() {
+        if (matches(new String[]{"TT ","TT ","   "}, Map.of('T', Ingredient.of(GranatometMod.SHINY_THREAD.get()))))
+            return new ItemStack(GranatometMod.HEMP_CLOTH.get());
         if (getGaz() >= 75 && hasSingleItemRecipe(GranatometMod.MALACHITE_INGOT.get()))
             return new ItemStack(GranatometMod.ENRICHED_MALACHITE.get());
 
@@ -182,7 +184,7 @@ public class MalachiteWorkbenchMenu extends AbstractContainerMenu implements Con
                 || stack.is(GranatometMod.INTELLIGENT_BLADE.get()) || stack.is(GranatometMod.FINSKIY_ICE.get()) || stack.is(GranatometMod.MALACHITE_GLOVE.get()) || stack.is(GranatometMod.INFUSED_LEATHER.get())
                 || stack.is(GranatometMod.DELAYED_DAMAGE_CLOCK.get()) || stack.is(GranatometMod.MANAGAN.get())
                 || stack.is(GranatometMod.ENRICHED_MALACHITE.get())
-                || stack.is(Items.ENCHANTED_BOOK);
+                || stack.is(Items.ENCHANTED_BOOK) || stack.is(GranatometMod.HEMP_CLOTH.get());
     }
 
     public int getGaz() {

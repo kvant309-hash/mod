@@ -101,5 +101,13 @@
   "advancements.granatomet.zakus.title": "Закусь",
   "advancements.granatomet.zakus.description": "Поднимите первый бурмальдан.",
   "item.granatomet.inferno_blade": "Инферно",
-  "tooltip.granatomet.inferno.group": "Адская группа: ифриты, пиглины, хоглины, магма-кубы и визер-скелеты."
+  "tooltip.granatomet.inferno.group": "Адская группа: ифриты, пиглины, хоглины, магма-кубы и визер-скелеты.",
+  "item.granatomet.hemp_cloth": "Хмельная ткань",
+  "item.granatomet.hemp_helmet": "Шлем из хмельной ткани",
+  "item.granatomet.hemp_chestplate": "Куртка из хмельной ткани",
+  "item.granatomet.hemp_leggings": "Штаны из хмельной ткани",
+  "item.granatomet.hemp_boots": "Ботинки из хмельной ткани",
+  "item.granatomet.malachite_axe": "Малафитовый топорик",
+  "item.granatomet.managawk": "Манагавк",
+  "entity.granatomet.thrown_weapon": "Брошенное оружие"
 }
