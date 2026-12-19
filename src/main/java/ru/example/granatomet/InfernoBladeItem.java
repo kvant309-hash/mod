@@ -61,12 +61,12 @@ public class InfernoBladeItem extends SwordItem implements SusloEnchantedItem {
             AABB pillar = new AABB(bx-1, by, bz-1, bx+1, by+4, bz+1);
             for (LivingEntity entity : attacker.level().getEntitiesOfClass(LivingEntity.class, pillar, e -> e.isAlive())) {
                 entity.setSecondsOnFire(6);
-                entity.setDeltaMovement(entity.getDeltaMovement().x, Math.max(entity.getDeltaMovement().y, 0.48D), entity.getDeltaMovement().z);
+                entity.setDeltaMovement(entity.getDeltaMovement().x, Math.max(entity.getDeltaMovement().y, 0.60D), entity.getDeltaMovement().z);
                 entity.hasImpulse = true;
             }
             if (attacker.level() instanceof net.minecraft.server.level.ServerLevel server) {
-                for (int dx=-1; dx<=0; dx++) for (int dz=-1; dz<=0; dz++)
-                    server.sendParticles(ParticleTypes.FLAME, bx+dx+0.5D, by+2.0D, bz+dz+0.5D, 18, 0.15D, 1.6D, 0.15D, 0.04D);
+                for (int dx=-1; dx<=0; dx++) for (int dz=-1; dz<=0; dz++) for (int dy=0; dy<4; dy++)
+                    server.sendParticles(ParticleTypes.FLAME, bx+dx+0.5D, by+dy+0.45D, bz+dz+0.5D, 6, 0.08D, 0.10D, 0.08D, 0.025D);
             }
         }
         return super.hurtEnemy(stack, target, attacker);
