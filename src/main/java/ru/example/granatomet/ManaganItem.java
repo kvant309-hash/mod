@@ -15,7 +15,7 @@ import net.minecraft.world.level.Level;
 
 import java.util.List;
 
-public class ManaganItem extends Item {
+public class ManaganItem extends Item implements SusloEnchantedItem, CooldownEnchantedItem {
     private static final int USE_DURATION = 72000;
 
     public ManaganItem(Properties properties) { super(properties); }
@@ -34,7 +34,8 @@ public class ManaganItem extends Item {
     public void onUseTick(Level level, LivingEntity user, ItemStack stack, int remainingUseTicks) {
         if (level.isClientSide || !(user instanceof Player player)) return;
         int elapsed = USE_DURATION - remainingUseTicks;
-        if (elapsed > 0 && elapsed % 4 == 0) {
+        int interval = CooldownToggle.getEffectiveCooldownTicks(4, stack, player);
+        if (elapsed > 0 && elapsed % interval == 0) {
             if (!SusloManager.trySpend(player, 4.0D, stack)) {
                 player.stopUsingItem();
                 return;
