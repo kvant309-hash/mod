@@ -33,6 +33,7 @@ public class MalachiteWorkbenchEmiPlugin implements EmiPlugin {
         registry.addWorkstation(CATEGORY, WORKBENCH);
         add(registry,"enriched_malachite",new String[]{"   "," M ","   "},
                 Map.of('M',GranatometMod.MALACHITE_INGOT.get()),GranatometMod.ENRICHED_MALACHITE.get(),"GAZ ≥ 75");
+        add(registry,"malachite_axe",new String[]{"MM ","MS "," S "},Map.of('M',GranatometMod.MALACHITE_INGOT.get(),'S',Items.STICK),GranatometMod.MALACHITE_AXE.get(),"КД броска: 3 сек.");
         add(registry,"hemp_cloth",new String[]{"TT ","TT ","   "},Map.of('T',GranatometMod.SHINY_THREAD.get()),GranatometMod.HEMP_CLOTH.get(),"Без требования к GAZ");
         add(registry,"infused_leather",new String[]{"   "," L ","   "},
                 Map.of('L',Items.LEATHER),GranatometMod.INFUSED_LEATHER.get(),"GAZ ≥ 45");
