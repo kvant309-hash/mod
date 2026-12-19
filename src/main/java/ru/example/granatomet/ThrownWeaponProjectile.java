@@ -7,6 +7,9 @@ import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.network.syncher.EntityDataAccessor;
+import net.minecraft.network.syncher.EntityDataSerializers;
+import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
@@ -17,12 +20,14 @@ import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.network.NetworkHooks;
 import java.util.UUID;
 public class ThrownWeaponProjectile extends Entity {
- private UUID ownerId;private boolean managawk;private float damage=10.0F;private int age;
+ private static final EntityDataAccessor<Boolean> MANAGAWK=SynchedEntityData.defineId(ThrownWeaponProjectile.class,EntityDataSerializers.BOOLEAN);
+ private UUID ownerId;private float damage=10.0F;private int age;
  public ThrownWeaponProjectile(EntityType<? extends ThrownWeaponProjectile> t,Level l){super(t,l);}
+ @Override protected void defineSynchedData(){entityData.define(MANAGAWK,false);}
  public void setOwner(Player p){ownerId=p.getUUID();}
- public void setMode(boolean v){managawk=v;}
+ public void setMode(boolean v){entityData.set(MANAGAWK,v);}
  public void setDamage(float v){damage=v;}
- public boolean isManagawk(){return managawk;}
+ public boolean isManagawk(){return entityData.get(MANAGAWK);}
  public Player owner(){return ownerId==null?null:level().getPlayerByUUID(ownerId);}
  @Override protected void defineSynchedData(){}
  @Override public void tick(){
@@ -32,13 +37,13 @@ public class ThrownWeaponProjectile extends Entity {
    if(block.getType()==HitResult.Type.BLOCK){discard();return;}
    Player owner=owner();
    LivingEntity hit=level().getEntitiesOfClass(LivingEntity.class,new AABB(start,end).inflate(0.28D),e->e!=owner&&e.isAlive()&&e.getBoundingBox().inflate(0.12D).clip(start,end).isPresent()).stream().min((a,b)->Double.compare(a.distanceToSqr(start),b.distanceToSqr(start))).orElse(null);
-   if(hit!=null){MagicDamage.hurt(hit,level(),owner,this,damage);if(managawk)hit.addEffect(new MobEffectInstance(MobEffects.POISON,60,1));discard();return;}
+   if(hit!=null){MagicDamage.hurt(hit,level(),owner,this,damage);if(isManagawk())hit.addEffect(new MobEffectInstance(MobEffects.POISON,60,1));discard();return;}
   }
   setPos(end.x,end.y,end.z);setDeltaMovement(velocity.x*0.99D,(velocity.y-0.05D)*0.99D,velocity.z*0.99D);
-  if(managawk&&level() instanceof ServerLevel server){var dust=new net.minecraft.core.particles.DustParticleOptions(new org.joml.Vector3f(0.66F,0.94F,0.66F),0.4F);server.sendParticles(dust,getX(),getY(),getZ(),3,0.025D,0.025D,0.025D,0.0D);}
+  if(isManagawk()&&level() instanceof ServerLevel server){var dust=new net.minecraft.core.particles.DustParticleOptions(new org.joml.Vector3f(0.66F,0.94F,0.66F),0.4F);server.sendParticles(dust,getX(),getY(),getZ(),3,0.025D,0.025D,0.025D,0.0D);}
   if(age>40)discard();
  }
- @Override protected void addAdditionalSaveData(CompoundTag t){if(ownerId!=null)t.putUUID("Owner",ownerId);t.putBoolean("Managawk",managawk);t.putFloat("Damage",damage);t.putInt("Age",age);}
- @Override protected void readAdditionalSaveData(CompoundTag t){if(t.hasUUID("Owner"))ownerId=t.getUUID("Owner");managawk=t.getBoolean("Managawk");damage=t.getFloat("Damage");age=t.getInt("Age");}
+ @Override protected void addAdditionalSaveData(CompoundTag t){if(ownerId!=null)t.putUUID("Owner",ownerId);t.putBoolean("Managawk",isManagawk());t.putFloat("Damage",damage);t.putInt("Age",age);}
+ @Override protected void readAdditionalSaveData(CompoundTag t){if(t.hasUUID("Owner"))ownerId=t.getUUID("Owner");entityData.set(MANAGAWK,t.getBoolean("Managawk"));damage=t.getFloat("Damage");age=t.getInt("Age");}
  @Override public Packet<ClientGamePacketListener> getAddEntityPacket(){return NetworkHooks.getEntitySpawningPacket(this);}
 }

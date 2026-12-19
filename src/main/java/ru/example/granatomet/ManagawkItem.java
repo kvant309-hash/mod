@@ -13,14 +13,15 @@ import net.minecraft.world.item.Tiers;
 import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.level.Level;
 import java.util.List;
-public class ManagawkItem extends SwordItem implements SusloEnchantedItem {
+public class ManagawkItem extends SwordItem implements SusloEnchantedItem, CooldownEnchantedItem {
  public ManagawkItem(Properties p){super(Tiers.DIAMOND,10.0F,-2.4F,p.durability(2280));}
  @Override public InteractionResultHolder<ItemStack> use(Level l,Player p,InteractionHand h){ItemStack s=p.getItemInHand(h);p.startUsingItem(h);return InteractionResultHolder.consume(s);}
  @Override public int getUseDuration(ItemStack s){return 72000;}
  @Override public void onUseTick(Level level,LivingEntity entity,ItemStack stack,int remaining){
   if(level.isClientSide||!(entity instanceof Player player))return;
   int elapsed=72000-remaining;
-  if(elapsed>0&&elapsed%4==0){
+  int interval=CooldownToggle.getEffectiveCooldownTicks(4,stack,player);
+  if(elapsed>0&&elapsed%interval==0){
    if(!SusloManager.trySpend(player,6.0D,stack)){player.stopUsingItem();return;}
    ThrownWeaponProjectile projectile=new ThrownWeaponProjectile(GranatometMod.THROWN_WEAPON.get(),level);
    projectile.setOwner(player);projectile.setMode(true);projectile.setDamage(6.0F);
