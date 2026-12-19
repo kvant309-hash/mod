@@ -14,13 +14,7 @@ public class SusloemkostEnchantment extends Enchantment {
     @Override public int getMaxLevel() { return 3; }
     @Override public int getMinCost(int level) { return 12 + (level - 1) * 12; }
     @Override public int getMaxCost(int level) { return getMinCost(level) + 18; }
-    @Override public boolean canEnchant(ItemStack stack) { return stack.getItem() instanceof ArmorItem; }
-    @Override
-    protected boolean checkCompatibility(Enchantment other) {
-        boolean susloFamily = other instanceof SuslyariEnchantment
-                || other instanceof SusloemkostEnchantment
-                || other instanceof AsuslanEnchantment;
-        return !susloFamily && super.checkCompatibility(other);
-    }
+    @Override public boolean canEnchant(ItemStack stack) { return stack.getItem() instanceof HempArmorItem; }
+    @Override protected boolean checkCompatibility(Enchantment other) { return super.checkCompatibility(other); }
 
 }
