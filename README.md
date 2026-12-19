@@ -114,7 +114,7 @@ JAR находится в `build/libs`. CI собирает Forge 1.20.1 чер�
 
 ## Ресурсы и GUI
 
-- Геометрия станции: `assets/granatomet/geo/bioethanol_station.geo.json`; текстура: `textures/block/bioethanol.png`. BlockEntity использует GeoBlockRenderer и `RenderShape.ENTITYBLOCK_ANIMATED`; BlockItem использует GeoItemRenderer без дополнительного уменьшения. Модель и текстура одинаковые для поставленного блока, предмета в руке и иконки.
+- Геометрия станции: `assets/granatomet/geo/bioethanol_station.geo.json`; текстура: `textures/block/bioethanol.png`. BlockEntity использует GeoBlockRenderer и `RenderShape.ENTITYBLOCK_ANIMATED`; BlockItem использует GeoItemRenderer без дополнительного уменьшения. Модель и текстура одинаковые для поставленного блока, предмета в руке и иконки. Текстура поставленного блока рендерится с полной яркостью, чтобы сохранить исходную цветопередачу.
 - GUI-фон и слоты должны оставаться согласованными с координатами Menu.
 - Для предметов с отдельными моделями снарядов использовать отдельные item model JSON и PNG в `models/item` и `textures/item`.
 - Для каждого нового блока, предмета, снаряда и GUI-элемента использовать собственные ресурсы мода; ванильные текстуры не использовать как заглушки. Каждый предмет, который раньше ссылался на ванильную или emoji-заглушку, должен иметь отдельную редактируемую PNG-текстуру в `textures/item`; не делить один файл между разными предметами.
