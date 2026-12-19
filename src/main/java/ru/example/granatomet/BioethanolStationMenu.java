@@ -161,7 +161,11 @@ public class BioethanolStationMenu extends AbstractContainerMenu {
             if (output.isEmpty()) return;
             if (output.is(GranatometMod.DAGON.get()) && player instanceof ServerPlayer serverPlayer)
                 BurmaldanEvents.award(serverPlayer, new net.minecraft.resources.ResourceLocation(GranatometMod.MOD_ID, "tabellnoe"), "crafted");
-            if (!player.getInventory().add(output.copy())) player.drop(output.copy(), false);
+            ItemStack carried = getCarried();
+            if (carried.isEmpty()) setCarried(output.copy());
+            else if (ItemStack.isSameItemSameTags(carried, output)
+                    && carried.getCount() + output.getCount() <= carried.getMaxStackSize()) carried.grow(output.getCount());
+            else return;
             for (int i=0;i<9;i++) if (!grid.getItem(i).isEmpty()) {
                 ItemStack input = grid.getItem(i);
                 ItemStack remainder = input.getItem().getCraftingRemainingItem(input);
