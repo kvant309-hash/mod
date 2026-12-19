@@ -110,5 +110,7 @@
   "item.granatomet.malachite_axe": "Малафитовый топорик",
   "item.granatomet.managawk": "Манагавк",
   "entity.granatomet.thrown_weapon": "Брошенное оружие",
-  "tooltip.granatomet.stat.suslo_cost_per_second": "Расход сусла: %s в секунду"
+  "tooltip.granatomet.stat.suslo_cost_per_second": "Расход сусла: %s в секунду",
+  "tooltip.granatomet.stat.suslo_cost_per_stream": "Расход сусла: %s за струю",
+  "tooltip.granatomet.stat.suslo_cost_per_axe": "Расход сусла: %s за топор"
 }

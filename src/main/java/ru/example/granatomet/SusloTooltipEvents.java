@@ -32,13 +32,15 @@ public final class SusloTooltipEvents {
                 : SusloManager.getEffectiveCost(baseCost, stack, player);
         int baseCooldown = fatRing ? 60 : SusloManager.getBaseCooldownTicks(stack);
         int cooldown = baseCooldown <= 0 ? 0 : (fatRing ? baseCooldown : SusloManager.getEffectiveCooldownTicks(baseCooldown, stack, player));
-        String formattedCost = String.format(Locale.ROOT, "%.1f", cost);
         if (stack.getItem() instanceof InfernoBladeItem) cost = SusloManager.getEffectiveCost(1.0D, stack, player) * 20.0D;
+        String formattedCost = String.format(Locale.ROOT, "%.1f", cost);
         Component costLine = fatRing
                 ? Component.translatable("tooltip.granatomet.stat.fat_ring_cost", formattedCost)
                 : bastion ? Component.translatable("tooltip.granatomet.stat.bastion_cost", formattedCost)
                 : stack.is(GranatometMod.MANAGAN.get())
-                    ? Component.translatable("tooltip.granatomet.stat.suslo_cost_per_tick", formattedCost)
+                    ? Component.translatable("tooltip.granatomet.stat.suslo_cost_per_stream", formattedCost)
+                    : stack.getItem() instanceof ManagawkItem
+                    ? Component.translatable("tooltip.granatomet.stat.suslo_cost_per_axe", formattedCost)
                     : stack.getItem() instanceof InfernoBladeItem
                     ? Component.translatable("tooltip.granatomet.stat.suslo_cost_per_second", formattedCost)
                     : Component.translatable("tooltip.granatomet.stat.suslo_cost", formattedCost);
