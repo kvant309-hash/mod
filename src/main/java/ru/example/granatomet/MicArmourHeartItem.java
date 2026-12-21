@@ -18,7 +18,7 @@ import java.util.List;
 import java.util.Locale;
 public class MicArmourHeartItem extends SwordItem implements SusloEnchantedItem, CooldownEnchantedItem {
  private static final String PRESET_KEY="MicArmourHeartPreset";
- public MicArmourHeartItem(Properties properties){super(Tiers.IRON,2.0F,-2.4F,properties);}
+ public MicArmourHeartItem(Properties properties){super(Tiers.IRON,2,-2.4F,properties);}
  public static int getPreset(ItemStack stack){return Math.max(0,Math.min(2,stack.getOrCreateTag().getInt(PRESET_KEY)));}
  public static String getPresetTranslationKey(int preset){return switch(Math.max(0,Math.min(2,preset))){case 1->"tooltip.granatomet.mic.prince";case 2->"tooltip.granatomet.mic.vvaby";default->"tooltip.granatomet.mic.madkid";};}
  @Override public InteractionResultHolder<ItemStack> use(Level level,Player player,InteractionHand hand){
