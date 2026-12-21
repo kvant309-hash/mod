@@ -91,6 +91,11 @@ public class SourRibbonsEntity extends Entity {
         removeHitbox();
         discard();
     }
+    public void damageWeakPoint(net.minecraft.world.damagesource.DamageSource source, float amount) {
+        if (hitboxId == null || !(level() instanceof ServerLevel server)) return;
+        Entity box = server.getEntity(hitboxId);
+        if (box instanceof SourRibbonsHitbox hitbox) hitbox.hurt(source, amount);
+    }
     private void removeHitbox() {
         if (hitboxId != null && level() instanceof ServerLevel s) {
             Entity box = s.getEntity(hitboxId); if (box != null) box.discard();
