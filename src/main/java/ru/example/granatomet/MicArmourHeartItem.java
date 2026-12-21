@@ -16,7 +16,7 @@ import net.minecraft.world.level.Level;
 import net.minecraft.server.level.ServerPlayer;
 import java.util.List;
 import java.util.Locale;
-public class MicArmourHeartItem extends SwordItem implements SusloEnchantedItem, CooldownEnchantedItem {
+public class MicArmourHeartItem extends SwordItem implements SusloEnchantedItem {
  private static final String PRESET_KEY="MicArmourHeartPreset";
  public MicArmourHeartItem(Properties properties){super(Tiers.IRON,2,-2.4F,properties);}
  public static int getPreset(ItemStack stack){return Math.max(0,Math.min(2,stack.getOrCreateTag().getInt(PRESET_KEY)));}
@@ -39,7 +39,7 @@ public class MicArmourHeartItem extends SwordItem implements SusloEnchantedItem,
  @Override public boolean isEnchantable(ItemStack stack){return true;}
  @Override public int getEnchantmentValue(){return 18;}
  @Override public boolean canApplyAtEnchantingTable(ItemStack stack,Enchantment enchantment){
-  return enchantment.category.canEnchant(this)||enchantment==GranatometMod.ARCANE.get()||enchantment==GranatometMod.APEX.get()||enchantment==GranatometMod.SUSLOVAR.get();
+  return enchantment.category.canEnchant(this)||enchantment==GranatometMod.ARCANE.get()||enchantment==GranatometMod.SUSLOVAR.get();
  }
  @Override public void appendHoverText(ItemStack stack,Level level,List<Component> tooltip,TooltipFlag flag){
   super.appendHoverText(stack,level,tooltip,flag);int preset=getPreset(stack);
