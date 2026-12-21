@@ -107,6 +107,7 @@ public class LivingFirecrackersItem extends Item implements SusloEnchantedItem, 
             }
             level.addParticle(net.minecraft.core.particles.ParticleTypes.END_ROD, p.x, p.y + 0.2D, p.z, 0, 0, 0);
             if (remaining % 5 == 0) SusloNetwork.CHANNEL.sendToServer(new SusloNetwork.FirecrackerAimPacket(p.x, p.y, p.z));
+            if (remaining % 5 == 0) SusloNetwork.CHANNEL.sendToServer(new SusloNetwork.FirecrackerAimPacket(p.x, p.y, p.z));
         }
     }
     @Override public void appendHoverText(ItemStack stack, Level level, List<Component> tooltip, TooltipFlag flag) {
