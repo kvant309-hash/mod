@@ -142,12 +142,16 @@ public final class SusloNetwork {
                         ServerPlayer player = context.get().getSender();
                         if (player == null || !player.getMainHandItem().is(GranatometMod.SOUR_RIBBONS.get())) return;
                         SourRibbonsEntity tentacle = SourRibbonsEntity.findOwned(player.level(), player);
-                        if (tentacle == null) return;
-                        // The live tether is the authoritative indication that RMB is held.
-                        // A use-state packet can arrive one tick later than the mouse packet,
-                        // so do not reject a valid reel-in because isUsingItem flipped early.
-                        if (tentacle.isHoldingTarget()) tentacle.pullTarget();
-                        else if (tentacle.isLatched()) tentacle.pullPlayerToAnchor();
+                        if (tentacle == null || !tentacle.isAlive()) return;
+
+                        // This packet is sent only by a physical LMB press while RMB is held.
+                        // Resolve the tether through the owner's stored UUID, never through
+                        // the victim's current proximity to the player.
+                        if (tentacle.isHoldingTarget()) {
+                            tentacle.pullTarget();
+                        } else if (tentacle.isLatched()) {
+                            tentacle.pullPlayerToAnchor();
+                        }
                     });
                     context.get().setPacketHandled(true);
                 });
