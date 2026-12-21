@@ -115,6 +115,7 @@ public final class SusloManager {
         if (stack.getItem() instanceof ManaganItem) return 4;
         if (stack.getItem() instanceof MalachiteAxeItem) return 60;
         if (stack.getItem() instanceof ManagawkItem) return 4;
+        if (stack.getItem() instanceof LivingFirecrackersItem) return 20;
         return 0;
     }
 
@@ -180,7 +181,7 @@ public final class SusloManager {
                     || stack.getItem() instanceof PsiAmuletItem || stack.getItem() instanceof WitherStaffItem
                     || stack.getItem() instanceof StaffOfExtinctionItem || stack.getItem() instanceof ArterItem
                     || stack.getItem() instanceof DuneSabreItem || stack.getItem() instanceof ManaganItem || stack.getItem() instanceof IntelligentBladeItem
-                    || stack.getItem() instanceof SerenadeItem || stack.getItem() instanceof MicArmourHeartItem || stack.getItem() instanceof MegagandonItem || stack.getItem() instanceof MalachiteGloveItem || stack.getItem() instanceof EndDaggerItem || stack.getItem() instanceof ManagawkItem || stack.getItem() instanceof InfernoBladeItem) return true;
+                    || stack.getItem() instanceof SerenadeItem || stack.getItem() instanceof MicArmourHeartItem || stack.getItem() instanceof MegagandonItem || stack.getItem() instanceof MalachiteGloveItem || stack.getItem() instanceof EndDaggerItem || stack.getItem() instanceof ManagawkItem || stack.getItem() instanceof InfernoBladeItem || stack.getItem() instanceof LivingFirecrackersItem) return true;
         }
         return false;
     }
