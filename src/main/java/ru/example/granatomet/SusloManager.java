@@ -119,7 +119,7 @@ public final class SusloManager {
         if (stack.getItem() instanceof ManaganItem) return 4;
         if (stack.getItem() instanceof MalachiteAxeItem) return 60;
         if (stack.getItem() instanceof ManagawkItem) return 4;
-        if (stack.getItem() instanceof LivingFirecrackersItem) return 20;
+        if (stack.getItem() instanceof LivingFirecrackersItem) return LivingFirecrackersItem.mode(stack) == 2 ? 2400 : 20;
         return 0;
     }
 
