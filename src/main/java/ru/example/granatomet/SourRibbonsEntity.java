@@ -110,34 +110,28 @@ public class SourRibbonsEntity extends Entity {
         Vec3 pull = anchor.subtract(player.getEyePosition());
         player.setNoGravity(false);
         if (pull.lengthSqr() > 1.0E-5D) {
-            Vec3 direction = pull.normalize();
-            Vec3 velocity = player.getDeltaMovement();
-            double towardSpeed = velocity.dot(direction);
-            // Preserve tangential momentum, but make sure the pull actually reverses
-            // an outward drift instead of merely slowing it down.
-            double impulse = Math.max(0.42D, 0.42D - towardSpeed);
-            player.setDeltaMovement(velocity.add(direction.scale(impulse)));
+            // A direct reel-in impulse, matching the original grapple behaviour.
+            // Replace outward drift so a falling player is actually pulled to the anchor.
+            Vec3 pullVelocity = pull.normalize().scale(Math.min(1.35D, 0.16D + pull.length() * 0.10D));
+            player.setDeltaMovement(pullVelocity);
             player.hasImpulse = true;
         }
-        player.fallDistance = 0;
+        player.fallDistance = 0.0F;
         releaseWithVelocity();
     }
 
     public void pullTarget() {
         LivingEntity target = victim();
         Player player = owner();
-        if (target == null || player == null) return;
+        if (target == null || player == null || !target.isAlive()) return;
         Vec3 targetCenter = target.position().add(0.0D, target.getBbHeight() * 0.5D, 0.0D);
         Vec3 pull = player.getEyePosition().subtract(targetCenter);
         target.setNoGravity(false);
         if (pull.lengthSqr() > 1.0E-5D) {
-            Vec3 direction = pull.normalize();
-            Vec3 velocity = target.getDeltaMovement();
-            double towardSpeed = velocity.dot(direction);
-            // Apply the usual pull impulse and compensate enough to turn a target
-            // that is still moving away, without deleting its tangential velocity.
-            double impulse = Math.max(0.42D, 0.42D - towardSpeed);
-            target.setDeltaMovement(velocity.add(direction.scale(impulse)));
+            // Use a real reel-in velocity, not a tiny additive nudge. This immediately
+            // reverses outward movement and visibly launches the mob toward its owner.
+            Vec3 pullVelocity = pull.normalize().scale(Math.min(1.05D, 0.28D + pull.length() * 0.12D));
+            target.setDeltaMovement(pullVelocity);
         }
         target.addEffect(new net.minecraft.world.effect.MobEffectInstance(
                 net.minecraft.world.effect.MobEffects.MOVEMENT_SLOWDOWN, 100, 2));
@@ -167,109 +161,69 @@ public class SourRibbonsEntity extends Entity {
             releaseWithVelocity();
             return;
         }
-        // Resolve a hard collision using the velocity retained from the previous movement tick.
-        if (victimImpactCooldown > 0) victimImpactCooldown--;
-        if (victimImpactCooldown == 0 && (target.horizontalCollision || target.verticalCollision)) {
-            Vec3 incoming = victimVelocity;
-            Vec3 afterCollision = target.getDeltaMovement();
 
-            // Detect only axes whose movement was actually clipped. A side scrape must
-            // not reverse the mob's untouched tangent velocity.
-            double impactX = target.horizontalCollision
-                    && Math.abs(incoming.x) > 0.05D
-                    && Math.abs(incoming.x - afterCollision.x) > 0.05D ? incoming.x : 0.0D;
-            double impactY = target.verticalCollision
-                    && Math.abs(incoming.y) > 0.05D
-                    && Math.abs(incoming.y - afterCollision.y) > 0.05D ? incoming.y : 0.0D;
-            double impactZ = target.horizontalCollision
-                    && Math.abs(incoming.z) > 0.05D
-                    && Math.abs(incoming.z - afterCollision.z) > 0.05D ? incoming.z : 0.0D;
-            double impactSpeed = Math.sqrt(impactX * impactX + impactY * impactY + impactZ * impactZ);
-
-            if (impactSpeed > 0.35D) {
-                float impactDamage = (float) Math.min(12.0D, 2.0D + impactSpeed * 7.0D);
-                target.hurt(level().damageSources().flyIntoWall(), impactDamage);
-
-                Vec3 rebound = afterCollision;
-                if (impactX != 0.0D) rebound = new Vec3(-impactX * 0.55D, rebound.y, rebound.z);
-                if (impactZ != 0.0D) rebound = new Vec3(rebound.x, rebound.y, -impactZ * 0.55D);
-                if (impactY != 0.0D) {
-                    // Floor impacts bounce upward; ceiling impacts rebound downward.
-                    double verticalBounce = impactY < 0.0D
-                            ? Math.abs(impactY) * 0.35D
-                            : -Math.abs(impactY) * 0.25D;
-                    rebound = new Vec3(rebound.x, verticalBounce, rebound.z);
-                }
-                target.setDeltaMovement(rebound);
-                target.hasImpulse = true;
-                target.hurtMarked = true;
-                victimImpactCooldown = 10;
-            }
-        }
-        // Keep normal entity physics: the target can fall, move and retain momentum.
+        // Original telekinetic control: the victim is continuously driven toward a
+        // point 4.5 blocks in front of the player's current look direction. The spring
+        // damper makes fast aim changes feel like swinging/motying a heavy object,
+        // rather than constraining the victim to a physical leash.
         target.setNoGravity(false);
-        Vec3 tetherPoint = target.position().add(0.0D, target.getBbHeight() * 0.5D, 0.0D);
-        Vec3 fromPlayer = tetherPoint.subtract(player.getEyePosition());
-        double distance = fromPlayer.length();
-        if (distance > victimRopeLength && distance > 1.0E-6D) {
-            Vec3 radial = fromPlayer.scale(1.0D / distance);
-            Vec3 velocity = target.getDeltaMovement();
-            // The rope constrains relative radial motion, not the target's velocity in
-            // isolation. When the player runs or swings away, the taut rope transfers
-            // that radial momentum to the captured target just like a physical tether.
-            Vec3 relativeVelocity = velocity.subtract(player.getDeltaMovement());
-            double outward = relativeVelocity.dot(radial);
-            if (outward > 0.0D) target.setDeltaMovement(velocity.subtract(radial.scale(outward)));
+        Vec3 previousPosition = target.position();
+        Vec3 desiredPosition = player.getEyePosition().add(player.getLookAngle().normalize().scale(4.5D));
+        Vec3 positionError = desiredPosition.subtract(previousPosition);
 
-            Vec3 corrected = player.getEyePosition().add(radial.scale(victimRopeLength))
-                    .subtract(0.0D, target.getBbHeight() * 0.5D, 0.0D);
-            // Move through collision resolution instead of teleporting through terrain.
-            // A fast correction can itself drive the target into a wall, so measure the
-            // blocked part of that movement and resolve it as a physical impact too.
-            Vec3 beforeCorrection = target.position();
-            Vec3 requestedCorrection = corrected.subtract(beforeCorrection);
-            target.move(MoverType.SELF, requestedCorrection);
-            Vec3 actualCorrection = target.position().subtract(beforeCorrection);
-            Vec3 blockedCorrection = requestedCorrection.subtract(actualCorrection);
-            double correctionImpactSpeed = blockedCorrection.length();
-            if (victimImpactCooldown == 0 && correctionImpactSpeed > 0.35D) {
-                float impactDamage = (float) Math.min(12.0D, 2.0D + correctionImpactSpeed * 7.0D);
-                target.hurt(level().damageSources().flyIntoWall(), impactDamage);
-
-                Vec3 rebound = target.getDeltaMovement();
-                if (Math.abs(blockedCorrection.x) > 0.05D) {
-                    double bounceX = -Math.signum(requestedCorrection.x)
-                            * Math.max(Math.abs(rebound.x), Math.abs(requestedCorrection.x) * 0.55D);
-                    rebound = new Vec3(bounceX, rebound.y, rebound.z);
-                }
-                if (Math.abs(blockedCorrection.z) > 0.05D) {
-                    double bounceZ = -Math.signum(requestedCorrection.z)
-                            * Math.max(Math.abs(rebound.z), Math.abs(requestedCorrection.z) * 0.55D);
-                    rebound = new Vec3(rebound.x, rebound.y, bounceZ);
-                }
-                if (Math.abs(blockedCorrection.y) > 0.05D) {
-                    double bounceY = requestedCorrection.y < 0.0D
-                            ? Math.abs(requestedCorrection.y) * 0.35D
-                            : -Math.abs(requestedCorrection.y) * 0.25D;
-                    rebound = new Vec3(rebound.x, bounceY, rebound.z);
-                }
-                target.setDeltaMovement(rebound);
-                victimImpactCooldown = 10;
-            }
-            target.hasImpulse = true;
-            target.hurtMarked = true;
+        Vec3 desiredAcceleration = positionError.scale(0.34D).subtract(victimVelocity.scale(0.42D));
+        double accelerationLimit = 0.42D;
+        if (desiredAcceleration.length() > accelerationLimit) {
+            desiredAcceleration = desiredAcceleration.normalize().scale(accelerationLimit);
         }
-        victimVelocity = target.getDeltaMovement();
+
+        Vec3 nextVelocity = victimVelocity.add(desiredAcceleration);
+        double maxSpeed = 1.65D;
+        if (nextVelocity.length() > maxSpeed) nextVelocity = nextVelocity.normalize().scale(maxSpeed);
+
+        // Use Minecraft's collision solver: walls, ceilings and the floor stop the
+        // controlled movement and create an impact instead of allowing tunnelling.
+        target.setDeltaMovement(nextVelocity);
+        target.move(MoverType.SELF, nextVelocity);
+        Vec3 actualMovement = target.position().subtract(previousPosition);
+        boolean hitBlock = actualMovement.distanceToSqr(nextVelocity) > 0.0025D;
+        victimVelocity = actualMovement;
+
+        if (hitBlock) {
+            double impactSpeed = nextVelocity.length();
+            if (victimImpactCooldown > 0) victimImpactCooldown--;
+            if (victimImpactCooldown == 0 && impactSpeed > 0.20D) {
+                MagicDamage.hurt(target, level(), player, this, (float) Math.min(6.0D, impactSpeed * 4.0D));
+                victimImpactCooldown = 5;
+            }
+
+            // Keep the part of the movement parallel to a wall; discard only the
+            // component that was blocked, so the target can be swung off obstacles.
+            Vec3 slide = new Vec3(
+                    Math.abs(actualMovement.x - nextVelocity.x) > 0.04D ? 0.0D : nextVelocity.x,
+                    Math.abs(actualMovement.y - nextVelocity.y) > 0.04D ? 0.0D : nextVelocity.y,
+                    Math.abs(actualMovement.z - nextVelocity.z) > 0.04D ? 0.0D : nextVelocity.z);
+            victimVelocity = slide.scale(0.72D);
+            target.setDeltaMovement(victimVelocity);
+        } else if (victimImpactCooldown > 0) {
+            victimImpactCooldown--;
+        }
+
+        target.hasImpulse = true;
+        target.hurtMarked = true;
+        Vec3 targetCenter = target.position().add(0.0D, target.getBbHeight() * 0.5D, 0.0D);
         setPos(target.getX(), target.getY() + target.getBbHeight() * 0.5D, target.getZ());
+        // The visual line follows the real owner-to-target distance; this is only a
+        // rendered length, not a physical limit on the telekinetically controlled mob.
+        victimRopeLength = Math.max(1.0D, Math.min(12.0D, player.getEyePosition().distanceTo(targetCenter)));
+        entityData.set(ROPE_LENGTH, (float) victimRopeLength);
+
         if (hitboxId != null && level() instanceof ServerLevel server) {
             Entity hitbox = server.getEntity(hitboxId);
             if (hitbox != null) {
-                LivingEntity held = victim();
-                if (held != null) {
-                    double side = held.getBbWidth() * 0.5D + 0.35D;
-                    hitbox.setPos(held.getX() + side, held.getY() + held.getBbHeight() * 0.55D, held.getZ());
-                    if (held instanceof Mob mob && mob.getTarget() != hitbox) mob.setTarget((LivingEntity) hitbox);
-                }
+                double side = target.getBbWidth() * 0.5D + 0.35D;
+                hitbox.setPos(target.getX() + side, target.getY() + target.getBbHeight() * 0.55D, target.getZ());
+                if (target instanceof Mob mob && mob.getTarget() != hitbox) mob.setTarget((LivingEntity) hitbox);
             }
         }
     }
@@ -297,25 +251,28 @@ public class SourRibbonsEntity extends Entity {
         }
 
         if (isLatched()) {
-            if (!player.isUsingItem() || player.getEyePosition().distanceTo(anchor) > 12.0D) {
+            // While latched to a block the rope cannot snap because the player falls
+            // past its length. It simply becomes taut, removes outward radial speed and
+            // moves the player back to the 12-block boundary using collision resolution.
+            if (!player.isUsingItem()) {
                 releaseWithVelocity();
                 return;
             }
-            // A taut 12-block rope constrains only radial motion; gravity creates a natural pendulum.
+            player.setNoGravity(false);
             Vec3 fromAnchor = player.getEyePosition().subtract(anchor);
             double distance = fromAnchor.length();
-            if (distance >= 11.95D) {
-                Vec3 radial = fromAnchor.scale(1.0D / Math.max(distance, 1.0E-6D));
+            if (distance >= 11.95D && distance > 1.0E-6D) {
+                Vec3 radial = fromAnchor.scale(1.0D / distance);
                 Vec3 velocity = player.getDeltaMovement();
                 double outward = velocity.dot(radial);
                 if (outward > 0.0D) player.setDeltaMovement(velocity.subtract(radial.scale(outward)));
+
                 if (distance > 12.0D) {
-                    Vec3 corrected = anchor.add(radial.scale(12.0D)).subtract(0.0D, player.getEyeHeight(), 0.0D);
-                    // The rope may pull the player back to its limit, but never through blocks.
+                    Vec3 corrected = anchor.add(radial.scale(12.0D))
+                            .subtract(0.0D, player.getEyeHeight(), 0.0D);
                     player.move(MoverType.SELF, corrected.subtract(player.position()));
                 }
             }
-            player.setNoGravity(false);
             setPos(anchor);
             return;
         }
