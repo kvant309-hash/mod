@@ -16,7 +16,9 @@ public final class SusloManager {
     private static final String LAST_SYNC = "GranatometSusloLastSync";
     private SusloManager() {}
 
-    private static boolean nowBlocked(Player player, long until) { return player.level().getGameTime() < until; }\n\n    public static double getMax(Player player) {
+    private static boolean nowBlocked(Player player, long until) { return player.level().getGameTime() < until; }
+
+    public static double getMax(Player player) {
         double capacity = MAX_SUSLO;
         double reduction = 0.0D;
         for (ItemStack armor : player.getArmorSlots()) {
@@ -89,7 +91,9 @@ public final class SusloManager {
         if (stack.getItem() instanceof DuneSabreItem) return 50.0D;
         if (stack.getItem() instanceof IntelligentBladeItem) return 30.0D;
         if (stack.getItem() instanceof SerenadeItem) return 30.0D;
-        if (stack.getItem() instanceof MicArmourHeartItem) return 30.0D;\n        if (stack.getItem() instanceof LivingFirecrackersItem) return 15.0D;
+        if (stack.getItem() instanceof MicArmourHeartItem) return 30.0D;
+        if (stack.getItem() instanceof LivingFirecrackersItem) return 15.0D;
+        if (stack.getItem() instanceof LivingFirecrackersItem) return 15.0D;
         if (stack.getItem() instanceof MegagandonItem) return 30.0D;
         if (stack.getItem() instanceof MalachiteGloveItem) return 100.0D;
         if (stack.getItem() instanceof EndDaggerItem) return 50.0D;
