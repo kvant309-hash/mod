@@ -70,8 +70,8 @@ public class SourRibbonsRenderer extends EntityRenderer<SourRibbonsEntity> {
                                  MultiBufferSource buffers, int light) {
         Player owner = entity.owner();
         if (owner != null) {
-            Vec3 start = owner.getPosition(partial).add(0, owner.getBbHeight() * 0.78D, 0).subtract(entity.getPosition(partial));
-            Vec3 end = Vec3.ZERO;
+            Vec3 start = owner.getPosition(partial).add(0, owner.getBbHeight() * 0.78D, 0);
+            Vec3 end = entity.getPosition(partial);
             RopeState rope = ROPE_STATES.computeIfAbsent(entity.getId(), id -> new RopeState(start, end));
             if (rope.lastTick != entity.tickCount) {
                 rope.step(start, end);
@@ -82,8 +82,8 @@ public class SourRibbonsRenderer extends EntityRenderer<SourRibbonsEntity> {
             VertexConsumer out = buffers.getBuffer(RenderType.entityCutout(SEGMENT));
             Matrix4f matrix = pose.last().pose();
             for (int i = 0; i < ROPE_SEGMENTS; i++) {
-                Vec3 p1 = rope.points[i];
-                Vec3 p2 = rope.points[i + 1];
+                Vec3 p1 = rope.points[i].subtract(entity.getPosition(partial));
+                Vec3 p2 = rope.points[i + 1].subtract(entity.getPosition(partial));
                 Vec3 direction = p2.subtract(p1).normalize();
                 Vec3 side = direction.cross(new Vec3(0, 0, 1));
                 if (side.lengthSqr() < 1.0E-5D) side = direction.cross(new Vec3(1, 0, 0));
@@ -114,7 +114,7 @@ public class SourRibbonsRenderer extends EntityRenderer<SourRibbonsEntity> {
                 }
             }
             VertexConsumer hand = buffers.getBuffer(RenderType.entityCutout(HAND));
-            Vec3 c = end;
+            Vec3 c = Vec3.ZERO;
             Vec3 right = new Vec3(0.22, 0, 0), up = new Vec3(0, 0.22, 0);
             quad(hand, matrix, c.subtract(right).subtract(up), c.add(right).subtract(up),
                     c.add(right).add(up), c.subtract(right).add(up), 0, 1, light);
