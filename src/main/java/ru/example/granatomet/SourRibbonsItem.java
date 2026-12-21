@@ -35,13 +35,13 @@ public class SourRibbonsItem extends SwordItem implements SusloEnchantedItem, Co
 
     @Override public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand hand) {
         ItemStack stack = player.getItemInHand(hand);
-        if (!level.isClientSide && !player.getCooldowns().isOnCooldown(this)
+        if (!player.getCooldowns().isOnCooldown(this)
                 && SourRibbonsEntity.findOwned(level, player) == null) {
             SourRibbonsEntity tentacle = new SourRibbonsEntity(GranatometMod.SOUR_RIBBONS_ENTITY.get(), level);
             tentacle.setOwner(player);
             tentacle.setPos(player.getEyePosition().add(player.getLookAngle().scale(0.65D)));
             tentacle.setDeltaMovement(player.getLookAngle().normalize().scale(1.15D));
-            level.addFreshEntity(tentacle);
+            if (!level.isClientSide) level.addFreshEntity(tentacle);
             player.startUsingItem(hand);
         }
         return InteractionResultHolder.sidedSuccess(stack, level.isClientSide);
