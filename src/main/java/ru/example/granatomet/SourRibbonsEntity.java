@@ -153,7 +153,7 @@ public class SourRibbonsEntity extends Entity {
         if (target instanceof Mob mob && mob.getTarget() != player) mob.setTarget(player);
 
         target.setNoGravity(true);
-        Vec3 desired = player.getEyePosition().add(player.getLookAngle().normalize().scale(4.5D));
+        Vec3 desired = player.getEyePosition().add(player.getLookAngle().normalize().scale(2.5D));
         Vec3 error = desired.subtract(target.position());
         Vec3 desiredVelocity = error.scale(0.30D);
         if (desiredVelocity.length() > 1.15D) desiredVelocity = desiredVelocity.normalize().scale(1.15D);
