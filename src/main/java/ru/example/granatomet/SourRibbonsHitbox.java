@@ -21,7 +21,7 @@ import java.util.UUID;
 /** Invisible, genuinely attackable living weak point so ordinary mob melee goals can hit it. */
 public class SourRibbonsHitbox extends ArmorStand {
     private UUID ownerId, tentacleId;
-    private float weakPointHealth = 16.0F;
+    private float weakPointHealth = 21.0F;
 
     public SourRibbonsHitbox(EntityType<? extends ArmorStand> type, Level level) {
         super(type, level);
@@ -34,7 +34,7 @@ public class SourRibbonsHitbox extends ArmorStand {
     /** Register the attributes required by LivingEntity/ArmorStand during construction. */
     public static void registerAttributes(EntityAttributeCreationEvent event) {
         AttributeSupplier.Builder attributes = Mob.createMobAttributes()
-                .add(Attributes.MAX_HEALTH, 16.0D)
+                .add(Attributes.MAX_HEALTH, 21.0D)
                 .add(Attributes.MOVEMENT_SPEED, 0.0D)
                 .add(Attributes.KNOCKBACK_RESISTANCE, 1.0D);
         event.put(GranatometMod.SOUR_RIBBONS_HITBOX.get(), attributes.build());
@@ -80,7 +80,7 @@ public class SourRibbonsHitbox extends ArmorStand {
     @Override public void addAdditionalSaveData(CompoundTag t) {
         super.addAdditionalSaveData(t);
         t.putFloat("WeakPointHealth", weakPointHealth);
-        t.putInt("WeakPointHealthVersion", 2);
+        t.putInt("WeakPointHealthVersion", 3);
         if (ownerId != null) t.putUUID("Owner", ownerId);
         if (tentacleId != null) t.putUUID("Tentacle", tentacleId);
     }
@@ -88,12 +88,14 @@ public class SourRibbonsHitbox extends ArmorStand {
         super.readAdditionalSaveData(t);
         if (t.contains("WeakPointHealth")) {
             weakPointHealth = t.getFloat("WeakPointHealth");
-            // Existing worlds may contain version-1 weak points with 8 max health.
-            // Preserve their current damage state while upgrading the maximum to 16.
-            if (t.getInt("WeakPointHealthVersion") < 2) weakPointHealth *= 2.0F;
-            weakPointHealth = Math.min(16.0F, Math.max(0.0F, weakPointHealth));
+            // Version 1 used 8 HP; version 2 used 16 HP. Preserve damage already
+            // taken when upgrading either saved format to the new 21 HP maximum.
+            int healthVersion = t.getInt("WeakPointHealthVersion");
+            if (healthVersion < 2) weakPointHealth *= 2.0F;
+            if (healthVersion < 3) weakPointHealth += 5.0F;
+            weakPointHealth = Math.min(21.0F, Math.max(0.0F, weakPointHealth));
         } else {
-            weakPointHealth = 16.0F;
+            weakPointHealth = 21.0F;
         }
         if (t.hasUUID("Owner")) ownerId = t.getUUID("Owner");
         if (t.hasUUID("Tentacle")) tentacleId = t.getUUID("Tentacle");
