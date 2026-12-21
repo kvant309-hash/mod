@@ -7,6 +7,7 @@ import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraftforge.network.NetworkHooks;
 import java.util.UUID;
@@ -25,6 +26,12 @@ public class SourRibbonsHitbox extends Entity {
             if (level() instanceof net.minecraft.server.level.ServerLevel s && tentacleId != null) {
                 Entity e = s.getEntity(tentacleId);
                 if (e instanceof SourRibbonsEntity tentacle) tentacle.releaseWithVelocity();
+            }
+            Player owner = ownerId == null ? null : level().getPlayerByUUID(ownerId);
+            if (owner != null) {
+                ItemStack held = owner.getMainHandItem().is(GranatometMod.SOUR_RIBBONS.get()) ? owner.getMainHandItem()
+                        : owner.getOffhandItem().is(GranatometMod.SOUR_RIBBONS.get()) ? owner.getOffhandItem() : ItemStack.EMPTY;
+                owner.getCooldowns().addCooldown(GranatometMod.SOUR_RIBBONS.get(), SusloManager.getEffectiveCooldownTicks(200, held, owner));
             }
             discard();
         }
