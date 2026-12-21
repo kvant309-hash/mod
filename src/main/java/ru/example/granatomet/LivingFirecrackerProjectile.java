@@ -67,9 +67,10 @@ public class LivingFirecrackerProjectile extends Entity {
                 }
             }
             Vec3 next = position().add(velocity);
-            AABB swept = getBoundingBox().expandTowards(velocity).inflate(0.25D);
+            Vec3 collisionVelocity = velocity;
+            AABB swept = getBoundingBox().expandTowards(collisionVelocity).inflate(0.25D);
             LivingEntity collision = level().getEntitiesOfClass(LivingEntity.class, swept,
-                    e -> e != owner() && e.isAlive() && e.getBoundingBox().intersects(getBoundingBox().move(velocity)))
+                    e -> e != owner() && e.isAlive() && e.getBoundingBox().intersects(getBoundingBox().move(collisionVelocity)))
                     .stream().findFirst().orElse(null);
             if (collision != null) {
                 explode();
