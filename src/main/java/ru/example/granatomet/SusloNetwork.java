@@ -93,6 +93,15 @@ public final class SusloNetwork {
                             () -> () -> MicClientEvents.showPreset(msg.preset)));
                     context.get().setPacketHandled(true);
                 });
+        CHANNEL.registerMessage(10, FirecrackerModeToastPacket.class,
+                (msg, buffer) -> buffer.writeInt(msg.mode),
+                buffer -> new FirecrackerModeToastPacket(buffer.readInt()),
+                (msg, context) -> {
+                    context.get().enqueueWork(() -> net.minecraftforge.fml.DistExecutor.unsafeRunWhenOn(
+                            net.minecraftforge.api.distmarker.Dist.CLIENT,
+                            () -> () -> MicClientEvents.showFirecrackersMode(msg.mode)));
+                    context.get().setPacketHandled(true);
+                });
         CHANNEL.registerMessage(9, MicShakePacket.class,
                 (msg, buffer) -> buffer.writeFloat(msg.intensity),
                 buffer -> new MicShakePacket(buffer.readFloat()),
@@ -111,6 +120,10 @@ public final class SusloNetwork {
                     });
                     context.get().setPacketHandled(true);
                 });
+    }
+
+    public static void sendFirecrackerModeToast(ServerPlayer player, int mode) {
+        CHANNEL.send(PacketDistributor.PLAYER.with(() -> player), new FirecrackerModeToastPacket(mode));
     }
 
     public static void sendMicPresetToast(ServerPlayer player, int preset) {
@@ -136,6 +149,7 @@ public final class SusloNetwork {
     public static class MicVolumePacket { final float volume; public MicVolumePacket(float volume) { this.volume = volume; } }
     public static class MicPresetToastPacket { final int preset; public MicPresetToastPacket(int preset) { this.preset = preset; } }
     public static class MicShakePacket { final float intensity; public MicShakePacket(float intensity) { this.intensity = intensity; } }
+    public static class FirecrackerModeToastPacket { final int mode; public FirecrackerModeToastPacket(int mode) { this.mode = mode; } }
     public static class FinskiyScopeOffPacket { }
     public static class FinskiyFirePacket { }
     public static class FinskiyScopeTogglePacket { }
