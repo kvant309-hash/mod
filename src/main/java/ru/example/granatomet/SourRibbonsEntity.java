@@ -101,7 +101,7 @@ public class SourRibbonsEntity extends Entity {
         super.tick(); age++;
         if (level().isClientSide) return;
         Player p = owner();
-        if (p == null || !p.isAlive() || age > 240) { releaseWithVelocity(); return; }
+        if (p == null || !p.isAlive()) { releaseWithVelocity(); return; }
         if (hitCooldown > 0) hitCooldown--;
         LivingEntity target = victim();
         if (target != null) {
