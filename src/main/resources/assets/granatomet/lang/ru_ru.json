@@ -139,5 +139,8 @@
   "tooltip.granatomet.firecrackers.info.2": "Удерживай ПКМ для прицеливания на 200 блоков. 100% сусла; падение бомбы 5 сек.; перезарядка 2 мин.",
   "item.granatomet.sour_ribbons": "Кислые ленточки А4",
   "entity.granatomet.sour_ribbons_entity": "Щупальце кислых ленточек",
-  "entity.granatomet.sour_ribbons_hitbox": "Слабое место щупальца"
+  "entity.granatomet.sour_ribbons_hitbox": "Слабое место щупальца",
+  "item.granatomet.pocket": "Карман",
+  "item.granatomet.red_bull": "Red Bull",
+  "item.granatomet.gabagool": "Габагул"
 }

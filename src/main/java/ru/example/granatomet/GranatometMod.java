@@ -178,8 +178,14 @@ public class GranatometMod {
             () -> new Item(new Item.Properties().stacksTo(2)));
     public static final RegistryObject<Item> POUCH = ITEMS.register("pouch",
             () -> new PouchItem(new Item.Properties().stacksTo(1)));
+    public static final RegistryObject<Item> POCKET = ITEMS.register("pocket",
+            () -> new PocketItem(new Item.Properties().stacksTo(1)));
+    public static final RegistryObject<Item> RED_BULL = ITEMS.register("red_bull", () -> new PocketFoodItem(true));
+    public static final RegistryObject<Item> GABAGOOL = ITEMS.register("gabagool", () -> new PocketFoodItem(false));
     public static final RegistryObject<MenuType<PouchMenu>> POUCH_MENU = MENUS.register("pouch",
             () -> IForgeMenuType.create(PouchMenu::new));
+    public static final RegistryObject<MenuType<PocketMenu>> POCKET_MENU = MENUS.register("pocket",
+            () -> IForgeMenuType.create(PocketMenu::new));
     public static final RegistryObject<MenuType<MalachiteWorkbenchMenu>> MALACHITE_WORKBENCH_MENU = MENUS.register("malachite_workbench",
             () -> IForgeMenuType.create(MalachiteWorkbenchMenu::new));
     public static final RegistryObject<MenuType<BioethanolStationMenu>> BIOETHANOL_STATION_MENU = MENUS.register("bioethanol_station",
@@ -246,6 +252,9 @@ public class GranatometMod {
                 output.accept(GRANATOMET.get());
                 output.accept(SNARYAD.get());
                 output.accept(POUCH.get());
+                output.accept(POCKET.get());
+                output.accept(RED_BULL.get());
+                output.accept(GABAGOOL.get());
                 output.accept(DAGON.get());
                 output.accept(DAGON_II.get());
                 output.accept(DAGON_III.get());

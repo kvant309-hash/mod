@@ -71,6 +71,7 @@ public class ClientSetup {
     public static void registerScreens(FMLClientSetupEvent event) {
         event.enqueueWork(() -> {
             MenuScreens.register(GranatometMod.POUCH_MENU.get(), PouchScreen::new);
+            MenuScreens.register(GranatometMod.POCKET_MENU.get(), PocketBilliardsScreen::new);
             MenuScreens.register(GranatometMod.MALACHITE_WORKBENCH_MENU.get(), MalachiteWorkbenchScreen::new);
             MenuScreens.register(GranatometMod.BIOETHANOL_STATION_MENU.get(), BioethanolStationScreen::new);
             if (net.minecraftforge.fml.ModList.get().isLoaded("plasmovoice")) {

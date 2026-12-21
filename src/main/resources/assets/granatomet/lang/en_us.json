@@ -113,5 +113,8 @@
   "tooltip.granatomet.firecrackers.info.2": "Hold right-click to aim up to 200 blocks. 100% Suslo; bomb falls for 5 sec; 2 min cooldown.",
   "item.granatomet.sour_ribbons": "Sour Ribbons A4",
   "entity.granatomet.sour_ribbons_entity": "Sour Ribbons Tentacle",
-  "entity.granatomet.sour_ribbons_hitbox": "Tentacle Weak Point"
+  "entity.granatomet.sour_ribbons_hitbox": "Tentacle Weak Point",
+  "item.granatomet.pocket": "Pocket",
+  "item.granatomet.red_bull": "Red Bull",
+  "item.granatomet.gabagool": "Gabagool"
 }
