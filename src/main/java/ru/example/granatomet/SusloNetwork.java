@@ -188,7 +188,8 @@ public final class SusloNetwork {
     public static class MicPresetToastPacket { final int preset; public MicPresetToastPacket(int preset) { this.preset = preset; } }
     public static class MicShakePacket { final float intensity; public MicShakePacket(float intensity) { this.intensity = intensity; } }
     public static class FirecrackerModeToastPacket { final int mode; public FirecrackerModeToastPacket(int mode) { this.mode = mode; } }
-    public static class FirecrackerAimPacket { final double x,y,z; public FirecrackerAimPacket(double x,double y,double z){this.x=x;this.y=y;this.z=z;} }\n    public static class SourRibbonsControlPacket { }
+    public static class FirecrackerAimPacket { final double x,y,z; public FirecrackerAimPacket(double x,double y,double z){this.x=x;this.y=y;this.z=z;} }
+    public static class SourRibbonsControlPacket { }
     public static class FinskiyScopeOffPacket { }
     public static class FinskiyFirePacket { }
     public static class FinskiyScopeTogglePacket { }
