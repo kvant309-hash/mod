@@ -23,7 +23,7 @@ import java.util.UUID;
 
 public class SourRibbonsItem extends SwordItem implements SusloEnchantedItem, CooldownEnchantedItem {
     private static final UUID REACH = UUID.fromString("6d3c2187-13ae-4a32-bfab-6b0d7b91ac41");
-    public SourRibbonsItem(Properties properties) { super(Tiers.IRON, 8.0F, -2.4F, properties.stacksTo(1).durability(2228)); }
+    public SourRibbonsItem(Properties properties) { super(Tiers.IRON, 8, -2.4F, properties.stacksTo(1).durability(2228)); }
 
     @Override public Multimap<Attribute, AttributeModifier> getDefaultAttributeModifiers(EquipmentSlot slot) {
         if (slot != EquipmentSlot.MAINHAND) return super.getDefaultAttributeModifiers(slot);
