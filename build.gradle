@@ -24,6 +24,7 @@ dependencies {
     implementation fg.deobf('software.bernie.geckolib:geckolib-forge-1.20.1:4.4.9')
     // Plasmo Voice 2.1.17 client API: compile-only, supplied by the required mod at runtime.
     compileOnly 'su.plo.voice.api:client:2.1.17'
+    compileOnly 'org.jetbrains.kotlin:kotlin-stdlib:2.3.0'
 }
 tasks.named('processResources', ProcessResources).configure {
  var props=[mod_id:'granatomet',mod_name:'Granatomet',mod_license:'MIT',mod_version:project.version,mod_authors:'You',mod_description:'Adds a grenade launcher and ammunition.']
