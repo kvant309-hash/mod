@@ -47,8 +47,11 @@ public class LivingFirecrackerProjectile extends Entity {
             if (target instanceof LivingEntity living && living.isAlive() && living.getBoundingBox().inflate(0.5D).contains(position())) { explode(); return; }
             if (target instanceof LivingEntity living && living.isAlive() && age % 5 == 0) {
                 DustParticleOptions marker = new DustParticleOptions(new Vector3f(1.0F, 0.02F, 0.02F), 1.1F);
-                server.sendParticles(marker, living.getX(), living.getY() + living.getBbHeight() + 0.8D, living.getZ(), 1, 0, 0, 0, 0);
-                server.sendParticles(net.minecraft.core.particles.ParticleTypes.DAMAGE_INDICATOR, living.getX(), living.getY() + living.getBbHeight() + 1.0D, living.getZ(), 1, 0, 0, 0, 0);
+                double ax = living.getX(), ay = living.getY() + living.getBbHeight() + 1.55D, az = living.getZ();
+                for (int step = 0; step < 4; step++)
+                    server.sendParticles(marker, ax, ay - step * 0.22D, az, 1, 0, 0, 0, 0);
+                server.sendParticles(marker, ax - 0.20D, ay - 0.62D, az, 1, 0, 0, 0, 0);
+                server.sendParticles(marker, ax + 0.20D, ay - 0.62D, az, 1, 0, 0, 0, 0);
             }
         }
         Vec3 next = position().add(velocity);
