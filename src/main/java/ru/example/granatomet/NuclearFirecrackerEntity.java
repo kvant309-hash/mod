@@ -33,6 +33,13 @@ public class NuclearFirecrackerEntity extends Entity {
         if (level().isClientSide) return;
         Vec3 destination = target.add(0, 0.7D, 0);
         Vec3 delta = destination.subtract(position());
+        if (level() instanceof ServerLevel markerWorld && age % 2 == 0) {
+            var marker = new net.minecraft.core.particles.DustParticleOptions(new org.joml.Vector3f(1.0F, 0.01F, 0.02F), 1.3F);
+            for (int n = -4; n <= 4; n++) {
+                markerWorld.sendParticles(marker, target.x + n * 0.25D, target.y + 0.05D, target.z, 1, 0, 0, 0, 0);
+                markerWorld.sendParticles(marker, target.x, target.y + 0.05D, target.z + n * 0.25D, 1, 0, 0, 0, 0);
+            }
+        }
         if (age >= 100 || delta.length() < 1.2D) detonate();
         else {
             Vec3 motion = delta.scale(1.0D / Math.max(1.0D, 101 - age));
