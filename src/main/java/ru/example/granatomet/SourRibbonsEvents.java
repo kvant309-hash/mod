@@ -1,7 +1,5 @@
 package ru.example.granatomet;
 
-import net.minecraft.world.entity.LivingEntity;
-import net.minecraftforge.event.entity.living.LivingAttackEvent;
 import net.minecraftforge.event.entity.player.AttackEntityEvent;
 import net.minecraftforge.event.entity.player.PlayerInteractEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
@@ -15,15 +13,21 @@ public final class SourRibbonsEvents {
     public static void onAttack(AttackEntityEvent event) {
         var player = event.getEntity();
         if (player.level().isClientSide || !player.getMainHandItem().is(GranatometMod.SOUR_RIBBONS.get())) return;
-        if (event.getTarget() instanceof SourRibbonsHitbox) return;
-
         SourRibbonsEntity tentacle = SourRibbonsEntity.findOwned(player.level(), player);
-        if (tentacle != null && tentacle.isHoldingTarget() && event.getTarget() == tentacle.victim()) {
+
+        // LMB is the explicit pull command and only works while RMB use is still held.
+        if (tentacle != null && tentacle.isHoldingTarget() && player.isUsingItem()) {
             event.setCanceled(true);
             tentacle.pullTarget();
             return;
         }
-        if (event.getTarget() instanceof LivingEntity target) {
+        if (tentacle != null && tentacle.isLatched() && player.isUsingItem()) {
+            event.setCanceled(true);
+            tentacle.pullPlayerToAnchor();
+            return;
+        }
+        if (event.getTarget() instanceof SourRibbonsHitbox) return;
+        if (event.getTarget() instanceof net.minecraft.world.entity.LivingEntity target) {
             event.setCanceled(true);
             MagicDamage.hurt(target, player.level(), player, player, 9.0F);
         }
@@ -32,22 +36,16 @@ public final class SourRibbonsEvents {
     @SubscribeEvent
     public static void onLeftClickBlock(PlayerInteractEvent.LeftClickBlock event) {
         var player = event.getEntity();
-        if (player.level().isClientSide || !player.getMainHandItem().is(GranatometMod.SOUR_RIBBONS.get())) return;
+        if (player.level().isClientSide || !player.getMainHandItem().is(GranatometMod.SOUR_RIBBONS.get())
+                || !player.isUsingItem()) return;
         SourRibbonsEntity tentacle = SourRibbonsEntity.findOwned(player.level(), player);
-        if (tentacle != null && tentacle.isLatched() && player.isUsingItem()) {
+        if (tentacle == null) return;
+        if (tentacle.isLatched()) {
             event.setCanceled(true);
             tentacle.pullPlayerToAnchor();
+        } else if (tentacle.isHoldingTarget()) {
+            event.setCanceled(true);
+            tentacle.pullTarget();
         }
-    }
-
-    @SubscribeEvent
-    public static void onCapturedMobAttack(LivingAttackEvent event) {
-        if (event.getEntity().level().isClientSide
-                || !(event.getEntity() instanceof net.minecraft.world.entity.player.Player owner)
-                || !(event.getSource().getEntity() instanceof LivingEntity attacker)) return;
-        SourRibbonsEntity tentacle = SourRibbonsEntity.findOwned(owner.level(), owner);
-        if (tentacle == null || !tentacle.isHoldingTarget() || tentacle.victim() != attacker) return;
-        event.setCanceled(true);
-        tentacle.damageWeakPoint(event.getSource(), event.getAmount());
     }
 }
