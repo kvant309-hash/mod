@@ -23,6 +23,20 @@ public class LivingFirecrackersItem extends Item implements SusloEnchantedItem, 
     private static final String MODE = "LivingFirecrackersMode";
     public LivingFirecrackersItem(Properties properties) { super(properties.stacksTo(1)); }
     public static int mode(ItemStack stack) { return Math.floorMod(stack.getOrCreateTag().getInt(MODE), 3); }
+    private static String cooldownKey(int mode) { return "LivingFirecrackersCooldown" + mode; }
+    public static boolean isModeOnCooldown(Player player, int mode) {
+        return !CooldownToggle.disabled(player)
+                && player.level().getGameTime() < player.getPersistentData().getLong(cooldownKey(mode));
+    }
+    private static void startModeCooldown(Player player, ItemStack stack, int mode) {
+        if (CooldownToggle.disabled(player)) return;
+        int base = mode == 2 ? 2400 : 20;
+        int ticks = SusloManager.getEffectiveCooldownTicks(base, stack, player);
+        player.getPersistentData().putLong(cooldownKey(mode), player.level().getGameTime() + ticks);
+    }
+    public static void clearCooldowns(Player player) {
+        for (int i = 0; i < 3; i++) player.getPersistentData().putLong(cooldownKey(i), 0L);
+    }
     @Override public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand hand) {
         ItemStack stack = player.getItemInHand(hand);
         if (player.isShiftKeyDown()) {
@@ -38,7 +52,7 @@ public class LivingFirecrackersItem extends Item implements SusloEnchantedItem, 
             return InteractionResultHolder.sidedSuccess(stack, level.isClientSide);
         }
         if (!level.isClientSide) {
-            if (player.getCooldowns().isOnCooldown(this)) return InteractionResultHolder.fail(stack);
+            int currentMode = mode(stack);\n            if (isModeOnCooldown(player, currentMode)) return InteractionResultHolder.fail(stack);
             if (mode(stack) == 0) {
                 if (!SusloManager.trySpend(player, 15.0D, stack)) return InteractionResultHolder.fail(stack);
                 LivingFirecrackerProjectile rocket = new LivingFirecrackerProjectile(GranatometMod.LIVING_FIRECRACKER.get(), level);
@@ -46,22 +60,22 @@ public class LivingFirecrackersItem extends Item implements SusloEnchantedItem, 
                 rocket.setPos(player.getX(), player.getEyeY() - 0.1D, player.getZ());
                 rocket.setDeltaMovement(player.getLookAngle().normalize().scale(0.6D));
                 level.addFreshEntity(rocket);
-                player.getCooldowns().addCooldown(this, SusloManager.getEffectiveCooldownTicks(20, stack, player));
+                startModeCooldown(player, stack, 0);
             } else {
                 if (!SusloManager.trySpend(player, SusloManager.getMax(player) * 0.25D, stack)) return InteractionResultHolder.fail(stack);
                 LivingEntity target = findLookTarget(player, 80.0D);
                 LivingFirecrackerProjectile rocket = new LivingFirecrackerProjectile(GranatometMod.LIVING_FIRECRACKER.get(), level);
-                rocket.setOwner(player); rocket.setDamage(20.0F); rocket.setFuse(200); rocket.setHoming(true);
+                rocket.setOwner(player); rocket.setDamage(23.0F); rocket.setFuse(200); rocket.setHoming(true);
                 if (target != null) rocket.setTarget(target);
                 rocket.setPos(player.getX(), player.getEyeY() - 0.1D, player.getZ());
                 rocket.setDeltaMovement(player.getLookAngle().normalize().scale(0.6D));
                 level.addFreshEntity(rocket);
-                player.getCooldowns().addCooldown(this, SusloManager.getEffectiveCooldownTicks(20, stack, player));
+                startModeCooldown(player, stack, 1);
             }
         }
         return InteractionResultHolder.sidedSuccess(stack, level.isClientSide);
     }
-    private static LivingEntity findLookTarget(Player player, double range) {
+    public static LivingEntity findLookTarget(Player player, double range) {
         Vec3 start = player.getEyePosition(), end = start.add(player.getLookAngle().scale(range));
         return player.level().getEntitiesOfClass(LivingEntity.class, new AABB(start, end).inflate(3.0D),
                 e -> e != player && e.isAlive() && e.getBoundingBox().inflate(0.3D).clip(start, end).isPresent())
@@ -75,7 +89,7 @@ public class LivingFirecrackersItem extends Item implements SusloEnchantedItem, 
     @Override public int getUseDuration(ItemStack stack) { return 72000; }
     @Override public void releaseUsing(ItemStack stack, Level level, LivingEntity entity, int timeLeft) {
         if (level.isClientSide || !(entity instanceof ServerPlayer player) || mode(stack) != 2) return;
-        if (player.getCooldowns().isOnCooldown(this)) return;
+        if (isModeOnCooldown(player, 2)) return;
         double max = SusloManager.getMax(player);
         if (!SusloManager.trySpend(player, max, stack)) return;
         Vec3 start = player.getEyePosition(), end = start.add(player.getLookAngle().scale(200.0D));
@@ -93,7 +107,7 @@ public class LivingFirecrackersItem extends Item implements SusloEnchantedItem, 
         bomb.setPos(point.x, point.y + 100.0D, point.z);
         level.addFreshEntity(bomb);
         player.getPersistentData().putLong("LivingFirecrackersNoRegenUntil", level.getGameTime() + 100L);
-        player.getCooldowns().addCooldown(this, SusloManager.getEffectiveCooldownTicks(2400, stack, player));
+        startModeCooldown(player, stack, 2);
     }
     @Override public void onUseTick(Level level, LivingEntity entity, ItemStack stack, int remaining) {
         if (level.isClientSide && mode(stack) == 2 && entity instanceof Player player && remaining % 2 == 0) {
