@@ -27,7 +27,7 @@ public class InfernoBladeItem extends SwordItem implements SusloEnchantedItem, C
 
     @Override public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand hand) {
         ItemStack stack = player.getItemInHand(hand);
-        if (player.getCooldowns().isOnCooldown(this)) return InteractionResultHolder.fail(stack);
+        if (CooldownToggle.isOnCooldown(player, this)) return InteractionResultHolder.fail(stack);
         player.startUsingItem(hand);
         return InteractionResultHolder.consume(stack);
     }
@@ -43,7 +43,7 @@ public class InfernoBladeItem extends SwordItem implements SusloEnchantedItem, C
             player.setNoGravity(false);
             player.setDeltaMovement(Vec3.ZERO);
             player.fallDistance = 0.0F;
-            player.getCooldowns().addCooldown(this, SusloManager.getApexCooldownTicks(EXHAUSTION_COOLDOWN_TICKS, stack));
+            CooldownToggle.addCooldown(player, this, SusloManager.getApexCooldownTicks(EXHAUSTION_COOLDOWN_TICKS, stack));
             player.stopUsingItem();
             return;
         }
