@@ -29,11 +29,11 @@ public final class CooldownToggle {
                 GranatometMod.DAGON_IV.get(), GranatometMod.DAGON_V.get(), GranatometMod.MEAT_HOOK.get(),
                 GranatometMod.PSI_AMULET.get(), GranatometMod.WITHER_STAFF.get(), GranatometMod.STAFF_OF_EXTINCTION.get(),
                 GranatometMod.GRANATOMET.get(), GranatometMod.MALACHITE_GRANATOMET.get(),
-                GranatometMod.DUNE_SABRE.get(), GranatometMod.INTELLIGENT_BLADE.get(), GranatometMod.SERENADE.get(),
+                GranatometMod.DUNE_SABRE.get(), GranatometMod.INTELLIGENT_BLADE.get(), GranatometMod.SERENADE.get(), GranatometMod.LIVING_FIRECRACKERS.get(),
                 GranatometMod.MEGAGANDON.get(), GranatometMod.MALACHITE_GLOVE.get(), GranatometMod.END_DAGGER.get(),
                 GranatometMod.MALACHITE_AXE.get(), GranatometMod.MANAGAWK.get());
     }
-    private static void clearAll(Player player, boolean syncClient) {
+    private static void clearAll(Player player, boolean syncClient) {\n        LivingFirecrackersItem.clearCooldowns(player);
         for (Item item : cooldownItems()) {
             player.getCooldowns().removeCooldown(item);
             if (syncClient && player instanceof ServerPlayer serverPlayer)
