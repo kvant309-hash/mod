@@ -145,11 +145,24 @@ public class ClientSetup {
     public static void onSourRibbonsInput(InputEvent.InteractionKeyMappingTriggered event) {
         if (!event.isAttack()) return;
         Minecraft minecraft = Minecraft.getInstance();
-        if (minecraft.player == null || !(minecraft.player.getMainHandItem().getItem() instanceof SourRibbonsItem)
-                || !minecraft.player.isUsingItem()) return;
-        if (minecraft.hitResult instanceof net.minecraft.world.phys.EntityHitResult hit
+        if (minecraft.player == null
+                || !minecraft.player.getMainHandItem().is(GranatometMod.SOUR_RIBBONS.get())
+                || minecraft.level == null) return;
+
+        // The active entity itself proves that RMB launched and is still holding the
+        // tether. Do not rely on the client use-animation flag: it can be cleared before
+        // this mouse interaction is processed on some input paths.
+        SourRibbonsEntity tether = SourRibbonsEntity.findOwned(minecraft.level, minecraft.player);
+        if (tether == null || (!tether.isHoldingTarget() && !tether.isLatched())) return;
+
+        // Shift+LMB on the visible weak point damages it. Every other LMB while the
+        // tether is active is the reel-in command, including clicks into empty space.
+        if (minecraft.player.isShiftKeyDown()
+                && minecraft.hitResult instanceof net.minecraft.world.phys.EntityHitResult hit
                 && hit.getEntity() instanceof SourRibbonsHitbox) return;
-        event.setCanceled(true); event.setSwingHand(false);
+
+        event.setCanceled(true);
+        event.setSwingHand(false);
         SusloNetwork.CHANNEL.sendToServer(new SusloNetwork.SourRibbonsControlPacket());
     }
 
