@@ -88,8 +88,9 @@ public class SourRibbonsEntity extends Entity {
         if (player != null) player.setNoGravity(false);
         LivingEntity target = victim();
         if (target != null && target.isAlive()) {
+            // The target was never frozen: keep its actual current velocity, including
+            // knockback received since the last tentacle tick.
             target.setNoGravity(false);
-            target.setDeltaMovement(victimVelocity);
             target.hasImpulse = true;
             target.hurtMarked = true;
         }
@@ -153,19 +154,34 @@ public class SourRibbonsEntity extends Entity {
         if (victimImpactCooldown > 0) victimImpactCooldown--;
         if (victimImpactCooldown == 0 && (target.horizontalCollision || target.verticalCollision)) {
             Vec3 incoming = victimVelocity;
-            double impactSpeed = Math.sqrt(
-                    (target.horizontalCollision ? incoming.x * incoming.x + incoming.z * incoming.z : 0.0D)
-                    + (target.verticalCollision ? incoming.y * incoming.y : 0.0D));
+            Vec3 afterCollision = target.getDeltaMovement();
+
+            // Detect only axes whose movement was actually clipped. A side scrape must
+            // not reverse the mob's untouched tangent velocity.
+            double impactX = target.horizontalCollision
+                    && Math.abs(incoming.x) > 0.05D
+                    && Math.abs(incoming.x - afterCollision.x) > 0.05D ? incoming.x : 0.0D;
+            double impactY = target.verticalCollision
+                    && Math.abs(incoming.y) > 0.05D
+                    && Math.abs(incoming.y - afterCollision.y) > 0.05D ? incoming.y : 0.0D;
+            double impactZ = target.horizontalCollision
+                    && Math.abs(incoming.z) > 0.05D
+                    && Math.abs(incoming.z - afterCollision.z) > 0.05D ? incoming.z : 0.0D;
+            double impactSpeed = Math.sqrt(impactX * impactX + impactY * impactY + impactZ * impactZ);
+
             if (impactSpeed > 0.35D) {
                 float impactDamage = (float) Math.min(12.0D, 2.0D + impactSpeed * 7.0D);
                 target.hurt(level().damageSources().flyIntoWall(), impactDamage);
-                Vec3 rebound = target.getDeltaMovement();
-                if (target.horizontalCollision) rebound = new Vec3(
-                        Math.abs(incoming.x) > 0.05D ? -Math.signum(incoming.x) * Math.max(0.18D, Math.abs(incoming.x) * 0.55D) : rebound.x,
-                        rebound.y,
-                        Math.abs(incoming.z) > 0.05D ? -Math.signum(incoming.z) * Math.max(0.18D, Math.abs(incoming.z) * 0.55D) : rebound.z);
-                if (target.verticalCollision && Math.abs(incoming.y) > 0.05D) {
-                    rebound = new Vec3(rebound.x, Math.abs(incoming.y) * 0.35D, rebound.z);
+
+                Vec3 rebound = afterCollision;
+                if (impactX != 0.0D) rebound = new Vec3(-impactX * 0.55D, rebound.y, rebound.z);
+                if (impactZ != 0.0D) rebound = new Vec3(rebound.x, rebound.y, -impactZ * 0.55D);
+                if (impactY != 0.0D) {
+                    // Floor impacts bounce upward; ceiling impacts rebound downward.
+                    double verticalBounce = impactY < 0.0D
+                            ? Math.abs(impactY) * 0.35D
+                            : -Math.abs(impactY) * 0.25D;
+                    rebound = new Vec3(rebound.x, verticalBounce, rebound.z);
                 }
                 target.setDeltaMovement(rebound);
                 target.hasImpulse = true;
@@ -185,7 +201,8 @@ public class SourRibbonsEntity extends Entity {
             if (outward > 0.0D) target.setDeltaMovement(velocity.subtract(radial.scale(outward)));
             Vec3 corrected = player.getEyePosition().add(radial.scale(victimRopeLength))
                     .subtract(0.0D, target.getBbHeight() * 0.5D, 0.0D);
-            target.setPos(corrected.x, corrected.y, corrected.z);
+            // Move through collision resolution instead of teleporting through terrain.
+            target.move(MoverType.SELF, corrected.subtract(target.position()));
             target.hasImpulse = true;
             target.hurtMarked = true;
         }
@@ -233,7 +250,8 @@ public class SourRibbonsEntity extends Entity {
                 if (outward > 0.0D) player.setDeltaMovement(velocity.subtract(radial.scale(outward)));
                 if (distance > 12.0D) {
                     Vec3 corrected = anchor.add(radial.scale(12.0D)).subtract(0.0D, player.getEyeHeight(), 0.0D);
-                    player.setPos(corrected.x, corrected.y, corrected.z);
+                    // The rope may pull the player back to its limit, but never through blocks.
+                    player.move(MoverType.SELF, corrected.subtract(player.position()));
                 }
             }
             player.setNoGravity(false);
