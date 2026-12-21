@@ -287,6 +287,7 @@ public class GranatometMod {
         bus.addListener(GnomeBastardRegistration::registerAttributes);
         bus.addListener(AquaticMobRegistration::registerAttributes);
         bus.addListener(MalachiteDecoyEntity::registerAttributes);
+        bus.addListener(SourRibbonsHitbox::registerAttributes);
         bus.addListener(AquaticMobRegistration::registerSpawnPlacements);
         bus.addListener(GnomeBastardRegistration::registerSpawnPlacements);
         bus.addListener(ClientSetup::addPlayerLayers);
