@@ -61,7 +61,7 @@ public class NuclearFirecrackerEntity extends Entity {
         if (server.getBlockState(lightPos).is(Blocks.LIGHT)) server.setBlock(lightPos, Blocks.AIR.defaultBlockState(), 3);
         // Turn the visible surface and exposed crater walls into netherrack.
         BlockPos center = BlockPos.containing(target);
-        int radius = 32;
+        int radius = 5;
         for (BlockPos pos : BlockPos.betweenClosed(center.offset(-radius, -radius, -radius), center.offset(radius, radius, radius))) {
             if (pos.distToCenterSqr(target) > radius * radius) continue;
             if (server.isEmptyBlock(pos) && !server.isEmptyBlock(pos.below()))
