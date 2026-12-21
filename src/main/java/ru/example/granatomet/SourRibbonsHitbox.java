@@ -80,12 +80,21 @@ public class SourRibbonsHitbox extends ArmorStand {
     @Override public void addAdditionalSaveData(CompoundTag t) {
         super.addAdditionalSaveData(t);
         t.putFloat("WeakPointHealth", weakPointHealth);
+        t.putInt("WeakPointHealthVersion", 2);
         if (ownerId != null) t.putUUID("Owner", ownerId);
         if (tentacleId != null) t.putUUID("Tentacle", tentacleId);
     }
     @Override public void readAdditionalSaveData(CompoundTag t) {
         super.readAdditionalSaveData(t);
-        weakPointHealth = t.getFloat("WeakPointHealth");
+        if (t.contains("WeakPointHealth")) {
+            weakPointHealth = t.getFloat("WeakPointHealth");
+            // Existing worlds may contain version-1 weak points with 8 max health.
+            // Preserve their current damage state while upgrading the maximum to 16.
+            if (t.getInt("WeakPointHealthVersion") < 2) weakPointHealth *= 2.0F;
+            weakPointHealth = Math.min(16.0F, Math.max(0.0F, weakPointHealth));
+        } else {
+            weakPointHealth = 16.0F;
+        }
         if (t.hasUUID("Owner")) ownerId = t.getUUID("Owner");
         if (t.hasUUID("Tentacle")) tentacleId = t.getUUID("Tentacle");
     }
