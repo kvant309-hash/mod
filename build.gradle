@@ -3,6 +3,7 @@ group='ru.example.granatomet'; version='1.0.0'
 base { archivesName='GranatometMod' }
 java.toolchain.languageVersion=JavaLanguageVersion.of(17)
 repositories {
+    mavenCentral()
     maven { name = 'GeckoLib'; url = 'https://dl.cloudsmith.io/public/geckolib3/geckolib/maven/' }
     maven { name = 'Sleeping Town'; url = 'https://repo.sleeping.town/' }
     maven { name = 'Curios'; url = 'https://maven.theillusivec4.top/' }
