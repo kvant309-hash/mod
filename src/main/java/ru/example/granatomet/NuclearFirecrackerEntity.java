@@ -22,6 +22,7 @@ public class NuclearFirecrackerEntity extends Entity {
     private BlockPos lightPos = BlockPos.ZERO;
     public NuclearFirecrackerEntity(EntityType<? extends NuclearFirecrackerEntity> type, Level level) { super(type, level); }
     public void setOwner(Player player) { ownerId = player.getUUID(); }
+    public Player getOwnerPlayer() { return ownerId == null ? null : level().getPlayerByUUID(ownerId); }
     public void setTarget(Vec3 point) {
         target = point;
         lightPos = BlockPos.containing(point).above();
@@ -50,7 +51,12 @@ public class NuclearFirecrackerEntity extends Entity {
     }
     private void detonate() {
         if (!(level() instanceof ServerLevel server)) return;
-        Player owner = ownerId == null ? null : server.getPlayerByUUID(ownerId);
+        Player owner = getOwnerPlayer();
+        for (net.minecraft.world.entity.LivingEntity living : server.getEntitiesOfClass(net.minecraft.world.entity.LivingEntity.class,
+                new net.minecraft.world.phys.AABB(target.x - 120.0D, target.y - 120.0D, target.z - 120.0D,
+                        target.x + 120.0D, target.y + 120.0D, target.z + 120.0D),
+                entity -> entity.isAlive() && entity.distanceToSqr(target) <= 14400.0D && entity != owner))
+            MagicDamage.hurt(living, level(), owner, this, 120.0F);
         server.explode(this, target.x, target.y, target.z, 120.0F, Level.ExplosionInteraction.TNT);
         if (server.getBlockState(lightPos).is(Blocks.LIGHT)) server.setBlock(lightPos, Blocks.AIR.defaultBlockState(), 3);
         // Turn the visible surface and exposed crater walls into netherrack.
