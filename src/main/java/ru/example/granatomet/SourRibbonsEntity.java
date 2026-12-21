@@ -72,9 +72,11 @@ public class SourRibbonsEntity extends Entity {
         SourRibbonsHitbox hitbox = new SourRibbonsHitbox(GranatometMod.SOUR_RIBBONS_HITBOX.get(), level());
         hitbox.setOwner(owner());
         hitbox.setTentacle(this);
-        hitbox.setPos(target.getX(), target.getY() + target.getBbHeight() * 0.5D, target.getZ());
+        double side = target.getBbWidth() * 0.5D + 0.35D;
+        hitbox.setPos(target.getX() + side, target.getY() + target.getBbHeight() * 0.55D, target.getZ());
         level().addFreshEntity(hitbox);
         hitboxId = hitbox.getUUID();
+        if (target instanceof Mob mob) mob.setTarget(hitbox);
     }
 
     public void releaseWithVelocity() {
@@ -152,7 +154,14 @@ public class SourRibbonsEntity extends Entity {
         setPos(target.getX(), target.getY() + target.getBbHeight() * 0.5D, target.getZ());
         if (hitboxId != null && level() instanceof ServerLevel server) {
             Entity hitbox = server.getEntity(hitboxId);
-            if (hitbox != null) hitbox.setPos(getX(), getY(), getZ());
+            if (hitbox != null) {
+                LivingEntity held = victim();
+                if (held != null) {
+                    double side = held.getBbWidth() * 0.5D + 0.35D;
+                    hitbox.setPos(held.getX() + side, held.getY() + held.getBbHeight() * 0.55D, held.getZ());
+                    if (held instanceof Mob mob && mob.getTarget() != hitbox) mob.setTarget((LivingEntity) hitbox);
+                }
+            }
         }
     }
 
