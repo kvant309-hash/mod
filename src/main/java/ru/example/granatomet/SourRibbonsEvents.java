@@ -1,6 +1,7 @@
 package ru.example.granatomet;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraftforge.event.entity.player.AttackEntityEvent;
+import net.minecraftforge.event.entity.living.LivingAttackEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 @Mod.EventBusSubscriber(modid=GranatometMod.MOD_ID)
@@ -18,5 +19,13 @@ public final class SourRibbonsEvents {
    event.setCanceled(true);
    MagicDamage.hurt(target,player.level(),player,player,9.0F);
   }
+ }
+ @SubscribeEvent public static void onCapturedMobAttack(LivingAttackEvent event) {
+  if (event.getEntity().level().isClientSide || !(event.getEntity() instanceof net.minecraft.world.entity.player.Player owner)
+          || !(event.getSource().getEntity() instanceof LivingEntity attacker)) return;
+  SourRibbonsEntity tentacle = SourRibbonsEntity.findOwned(owner.level(), owner);
+  if (tentacle == null || !tentacle.isHoldingTarget() || tentacle.victim() != attacker) return;
+  event.setCanceled(true);
+  tentacle.damageWeakPoint(event.getSource(), event.getAmount());
  }
 }
