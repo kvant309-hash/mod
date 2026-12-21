@@ -77,7 +77,9 @@ public class LivingFirecrackerProjectile extends Entity {
         CompoundTag fireworks = new CompoundTag(); fireworks.putByte("Flight", (byte) 0);
         net.minecraft.nbt.ListTag list = new net.minecraft.nbt.ListTag(); list.add(explosion); fireworks.put("Explosions", list);
         rocket.getOrCreateTag().put("Fireworks", fireworks);
-        server.addFreshEntity(new FireworkRocketEntity(level(), getX(), getY(), getZ(), rocket));
+        FireworkRocketEntity visual = new FireworkRocketEntity(level(), getX(), getY(), getZ(), rocket);
+        visual.getPersistentData().putBoolean("LivingFirecrackerVisualOnly", true);
+        server.addFreshEntity(visual);
         Player owner = owner();
         for (LivingEntity target : server.getEntitiesOfClass(LivingEntity.class, new AABB(getX()-1.5D,getY()-1.5D,getZ()-1.5D,getX()+1.5D,getY()+1.5D,getZ()+1.5D), e -> e.isAlive() && e != owner))
             MagicDamage.hurt(target, level(), owner, this, damage);
