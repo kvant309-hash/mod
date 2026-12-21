@@ -42,6 +42,28 @@ public class SourRibbonsRenderer extends EntityRenderer<SourRibbonsEntity> {
                 Vec3 s1=p1.add(side), s2=p2.add(side);
                 quad(out,matrix,p1,s1,s2,p2,(float)a*(float)length,(float)b*(float)length,light);
             }
+            var captured = entity.victim();
+            if (captured != null) {
+                Vec3 center = captured.position().add(0.0D, captured.getBbHeight() * 0.5D, 0.0D)
+                        .subtract(entity.getPosition(partial));
+                double rx = Math.max(0.34D, captured.getBbWidth() * 0.58D);
+                double rz = rx;
+                double halfHeight = Math.max(0.35D, captured.getBbHeight() * 0.43D);
+                VertexConsumer coils = buffers.getBuffer(RenderType.entityCutout(SEGMENT));
+                int steps = 48;
+                for (int i = 0; i < steps; i++) {
+                    double a = i / (double) steps * Math.PI * 6.0D;
+                    double b = (i + 1) / (double) steps * Math.PI * 6.0D;
+                    double ya = -halfHeight + (i / (double) steps) * halfHeight * 2.0D;
+                    double yb = -halfHeight + ((i + 1) / (double) steps) * halfHeight * 2.0D;
+                    Vec3 p1 = center.add(Math.cos(a) * rx, ya, Math.sin(a) * rz);
+                    Vec3 p2 = center.add(Math.cos(b) * rx, yb, Math.sin(b) * rz);
+                    Vec3 sideA = new Vec3(Math.cos(a), 0.0D, Math.sin(a)).scale(0.075D);
+                    Vec3 sideB = new Vec3(Math.cos(b), 0.0D, Math.sin(b)).scale(0.075D);
+                    quad(coils, matrix, p1, p1.add(sideA), p2.add(sideB), p2,
+                            i / 8.0F, (i + 1) / 8.0F, light);
+                }
+            }
             VertexConsumer hand = buffers.getBuffer(RenderType.entityCutout(HAND));
             Vec3 c=end;
             Vec3 right=new Vec3(0.22,0,0), up=new Vec3(0,0.22,0);
