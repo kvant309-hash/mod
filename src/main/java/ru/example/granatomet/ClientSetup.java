@@ -142,27 +142,25 @@ public class ClientSetup {
 
 
     @SubscribeEvent
-    public static void onSourRibbonsInput(InputEvent.InteractionKeyMappingTriggered event) {
-        if (!event.isAttack()) return;
+    public static void onSourRibbonsMouseButton(InputEvent.MouseButton.Pre event) {
+        if (event.getButton() != org.lwjgl.glfw.GLFW.GLFW_MOUSE_BUTTON_LEFT
+                || event.getAction() != org.lwjgl.glfw.GLFW.GLFW_PRESS) return;
+
         Minecraft minecraft = Minecraft.getInstance();
-        if (minecraft.player == null
+        if (minecraft.player == null || minecraft.screen != null
                 || !minecraft.player.getMainHandItem().is(GranatometMod.SOUR_RIBBONS.get())
-                || minecraft.level == null) return;
+                || !minecraft.options.keyUse.isDown()) return;
 
-        // The active entity itself proves that RMB launched and is still holding the
-        // tether. Do not rely on the client use-animation flag: it can be cleared before
-        // this mouse interaction is processed on some input paths.
-        SourRibbonsEntity tether = SourRibbonsEntity.findOwned(minecraft.level, minecraft.player);
-        if (tether == null || (!tether.isHoldingTarget() && !tether.isLatched())) return;
-
-        // Shift+LMB on the visible weak point damages it. Every other LMB while the
-        // tether is active is the reel-in command, including clicks into empty space.
+        // A real mouse-button event catches LMB even when the cursor is over empty air.
+        // Shift+LMB on the weak point is deliberately passed to vanilla combat.
         if (minecraft.player.isShiftKeyDown()
                 && minecraft.hitResult instanceof net.minecraft.world.phys.EntityHitResult hit
                 && hit.getEntity() instanceof SourRibbonsHitbox) return;
 
+        // The server resolves the owner's active tether by its persistent UUID. Do not
+        // gate the packet on the client entity tracker: a telekinetically thrown victim
+        // can move outside the client's local search box.
         event.setCanceled(true);
-        event.setSwingHand(false);
         SusloNetwork.CHANNEL.sendToServer(new SusloNetwork.SourRibbonsControlPacket());
     }
 
