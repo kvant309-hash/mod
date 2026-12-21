@@ -108,7 +108,7 @@
   "tooltip.granatomet.firecrackers.mode.1": "Moderate Destruction",
   "tooltip.granatomet.firecrackers.mode.2": "Total Annihilation",
   "tooltip.granatomet.firecrackers.controls": "Right-click to use; Shift+right-click to change mode.",
-  "tooltip.granatomet.firecrackers.info.0": "15 Suslo; 6 magic damage; 3×3×3 blast; 1 sec cooldown.",
-  "tooltip.granatomet.firecrackers.info.1": "25% max Suslo; 12 blocks/sec rocket; 20 magic damage; 1 sec cooldown.",
+  "tooltip.granatomet.firecrackers.info.0": "15 Suslo; 6-block throw; 10 magic damage; 3×3×3 blast; 1 sec cooldown.",
+  "tooltip.granatomet.firecrackers.info.1": "25% max Suslo; 12 blocks/sec rocket; 23 magic damage; target can change in flight; 1 sec cooldown.",
   "tooltip.granatomet.firecrackers.info.2": "Hold right-click to aim up to 200 blocks. 100% Suslo; bomb falls for 5 sec; 2 min cooldown."
 }
