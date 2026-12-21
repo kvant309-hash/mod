@@ -93,6 +93,30 @@ public final class SusloNetwork {
                             () -> () -> MicClientEvents.showPreset(msg.preset)));
                     context.get().setPacketHandled(true);
                 });
+        CHANNEL.registerMessage(11, FirecrackerAimPacket.class,
+                (msg, buffer) -> { buffer.writeDouble(msg.x); buffer.writeDouble(msg.y); buffer.writeDouble(msg.z); },
+                buffer -> new FirecrackerAimPacket(buffer.readDouble(), buffer.readDouble(), buffer.readDouble()),
+                (msg, context) -> {
+                    context.get().enqueueWork(() -> {
+                        ServerPlayer player = context.get().getSender();
+                        if (player == null || !player.isUsingItem()
+                                || !(player.getUseItem().getItem() instanceof LivingFirecrackersItem)
+                                || LivingFirecrackersItem.mode(player.getUseItem()) != 2) return;
+                        net.minecraft.world.phys.Vec3 point = new net.minecraft.world.phys.Vec3(msg.x, msg.y, msg.z);
+                        if (player.distanceToSqr(point) > 40000.0D) return;
+                        net.minecraft.core.BlockPos next = net.minecraft.core.BlockPos.containing(point).above();
+                        long oldPacked = player.getPersistentData().getLong("LivingFirecrackersAimLight");
+                        net.minecraft.core.BlockPos old = net.minecraft.core.BlockPos.of(oldPacked);
+                        if (oldPacked != 0L && !old.equals(next)
+                                && player.level().getBlockState(old).is(net.minecraft.world.level.block.Blocks.LIGHT))
+                            player.level().setBlock(old, net.minecraft.world.level.block.Blocks.AIR.defaultBlockState(), 3);
+                        if (player.level().isEmptyBlock(next))
+                            player.level().setBlock(next, net.minecraft.world.level.block.Blocks.LIGHT.defaultBlockState()
+                                    .setValue(net.minecraft.world.level.block.LightBlock.LEVEL, 5), 3);
+                        player.getPersistentData().putLong("LivingFirecrackersAimLight", next.asLong());
+                    });
+                    context.get().setPacketHandled(true);
+                });
         CHANNEL.registerMessage(10, FirecrackerModeToastPacket.class,
                 (msg, buffer) -> buffer.writeInt(msg.mode),
                 buffer -> new FirecrackerModeToastPacket(buffer.readInt()),
@@ -150,6 +174,7 @@ public final class SusloNetwork {
     public static class MicPresetToastPacket { final int preset; public MicPresetToastPacket(int preset) { this.preset = preset; } }
     public static class MicShakePacket { final float intensity; public MicShakePacket(float intensity) { this.intensity = intensity; } }
     public static class FirecrackerModeToastPacket { final int mode; public FirecrackerModeToastPacket(int mode) { this.mode = mode; } }
+    public static class FirecrackerAimPacket { final double x,y,z; public FirecrackerAimPacket(double x,double y,double z){this.x=x;this.y=y;this.z=z;} }
     public static class FinskiyScopeOffPacket { }
     public static class FinskiyFirePacket { }
     public static class FinskiyScopeTogglePacket { }
