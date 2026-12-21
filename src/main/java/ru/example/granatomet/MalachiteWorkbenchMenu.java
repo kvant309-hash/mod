@@ -92,6 +92,10 @@ public class MalachiteWorkbenchMenu extends AbstractContainerMenu implements Con
 
 
     private ItemStack findWorkbenchRecipe() {
+        if (matches(new String[]{"LLL", "LEL", "LLL"}, Map.of(
+                'L', Ingredient.of(GranatometMod.INFUSED_LEATHER.get()),
+                'E', Ingredient.of(Items.ENDER_PEARL))))
+            return new ItemStack(GranatometMod.POCKET.get());
         if (matches(new String[]{"MM ","MS "," S "}, Map.of('M', Ingredient.of(GranatometMod.MALACHITE_INGOT.get()), 'S', Ingredient.of(Items.STICK))))
             return new ItemStack(GranatometMod.MALACHITE_AXE.get());
         if (matches(new String[]{"TT ","TT ","   "}, Map.of('T', Ingredient.of(GranatometMod.SHINY_THREAD.get()))))
@@ -186,7 +190,8 @@ public class MalachiteWorkbenchMenu extends AbstractContainerMenu implements Con
                 || stack.is(GranatometMod.INTELLIGENT_BLADE.get()) || stack.is(GranatometMod.FINSKIY_ICE.get()) || stack.is(GranatometMod.MALACHITE_GLOVE.get()) || stack.is(GranatometMod.INFUSED_LEATHER.get())
                 || stack.is(GranatometMod.DELAYED_DAMAGE_CLOCK.get()) || stack.is(GranatometMod.MANAGAN.get())
                 || stack.is(GranatometMod.ENRICHED_MALACHITE.get())
-                || stack.is(Items.ENCHANTED_BOOK) || stack.is(GranatometMod.HEMP_CLOTH.get()) || stack.is(GranatometMod.MALACHITE_AXE.get());
+                || stack.is(Items.ENCHANTED_BOOK) || stack.is(GranatometMod.HEMP_CLOTH.get())
+                || stack.is(GranatometMod.MALACHITE_AXE.get()) || stack.is(GranatometMod.POCKET.get());
     }
 
     public int getGaz() {
@@ -214,7 +219,9 @@ public class MalachiteWorkbenchMenu extends AbstractContainerMenu implements Con
                     }
                 } else {
                     if (!crafted.is(GranatometMod.MANAGAN.get()) && !crafted.is(GranatometMod.BASTION.get())
-                            && !crafted.is(GranatometMod.ENRICHED_MALACHITE.get()) && !crafted.is(GranatometMod.MALACHITE_AXE.get()))
+                            && !crafted.is(GranatometMod.ENRICHED_MALACHITE.get())
+                            && !crafted.is(GranatometMod.MALACHITE_AXE.get())
+                            && !crafted.is(GranatometMod.POCKET.get()))
                         crafted = rollResult(crafted, gazAtCraft, player.level().random, player.level().registryAccess());
                 }
                 if (player instanceof net.minecraft.server.level.ServerPlayer serverPlayer) {

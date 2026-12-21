@@ -37,6 +37,9 @@ public class MalachiteWorkbenchEmiPlugin implements EmiPlugin {
         add(registry,"hemp_cloth",new String[]{"TT ","TT ","   "},Map.of('T',GranatometMod.SHINY_THREAD.get()),GranatometMod.HEMP_CLOTH.get(),"Без требования к GAZ");
         add(registry,"infused_leather",new String[]{"   "," L ","   "},
                 Map.of('L',Items.LEATHER),GranatometMod.INFUSED_LEATHER.get(),"GAZ ≥ 45");
+        add(registry,"pocket",new String[]{"LLL","LEL","LLL"},
+                Map.of('L',GranatometMod.INFUSED_LEATHER.get(),'E',Items.ENDER_PEARL),
+                GranatometMod.POCKET.get(),"Без требования к GAZ");
         addMagicBook(registry,"suslyari",GranatometMod.STRANGE_LEAF_SUSLYARI.get(),GranatometMod.SUSLYARI.get());
         addMagicBook(registry,"susloemkost",GranatometMod.STRANGE_LEAF_SUSLOEMKOST.get(),GranatometMod.SUSLOEMKOST.get());
         addMagicBook(registry,"asuslan",GranatometMod.STRANGE_LEAF_ASUSLAN.get(),GranatometMod.ASUSLAN.get());

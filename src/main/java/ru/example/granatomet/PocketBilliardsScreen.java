@@ -69,7 +69,6 @@ public class PocketBilliardsScreen extends AbstractContainerScreen<PocketMenu> {
         } else {
             drawSupplies(graphics);
         }
-        PocketGlitchOverlay.renderEffect(graphics, DESIGN_WIDTH, DESIGN_HEIGHT);
         graphics.pose().popPose();
     }
 
