@@ -16,7 +16,7 @@ public final class SusloManager {
     private static final String LAST_SYNC = "GranatometSusloLastSync";
     private SusloManager() {}
 
-    public static double getMax(Player player) {
+    private static boolean nowBlocked(Player player, long until) { return player.level().getGameTime() < until; }\n\n    public static double getMax(Player player) {
         double capacity = MAX_SUSLO;
         double reduction = 0.0D;
         for (ItemStack armor : player.getArmorSlots()) {
@@ -89,7 +89,7 @@ public final class SusloManager {
         if (stack.getItem() instanceof DuneSabreItem) return 50.0D;
         if (stack.getItem() instanceof IntelligentBladeItem) return 30.0D;
         if (stack.getItem() instanceof SerenadeItem) return 30.0D;
-        if (stack.getItem() instanceof MicArmourHeartItem) return 30.0D;
+        if (stack.getItem() instanceof MicArmourHeartItem) return 30.0D;\n        if (stack.getItem() instanceof LivingFirecrackersItem) return 15.0D;
         if (stack.getItem() instanceof MegagandonItem) return 30.0D;
         if (stack.getItem() instanceof MalachiteGloveItem) return 100.0D;
         if (stack.getItem() instanceof EndDaggerItem) return 50.0D;
@@ -198,7 +198,8 @@ public final class SusloManager {
         if (event.phase != TickEvent.Phase.END || event.player.level().isClientSide) return;
         Player player = event.player;
         double before = get(player);
-        double after = Math.min(getMax(player), before + getRegeneration(player) / 20.0D);
+        long blockedUntil = player.getPersistentData().getLong("LivingFirecrackersNoRegenUntil");
+        double after = nowBlocked(player, blockedUntil) ? before : Math.min(getMax(player), before + getRegeneration(player) / 20.0D);
         if (after != before) player.getPersistentData().putDouble(KEY, after);
         long now = player.level().getGameTime();
         if (holdsSusloItem(player)) show(player);
