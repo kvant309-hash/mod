@@ -11,10 +11,58 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.phys.Vec3;
 import org.joml.Matrix4f;
+import java.util.HashMap;
+import java.util.Map;
 
 public class SourRibbonsRenderer extends EntityRenderer<SourRibbonsEntity> {
     private static final ResourceLocation SEGMENT = new ResourceLocation("granatomet", "textures/entity/sour_ribbon_segment.png");
     private static final ResourceLocation HAND = new ResourceLocation("granatomet", "textures/entity/sour_ribbon_hand.png");
+    private static final int ROPE_SEGMENTS = 24;
+    private static final int SOLVER_ITERATIONS = 7;
+    private static final Map<Integer, RopeState> ROPE_STATES = new HashMap<>();
+
+    private static final class RopeState {
+        final Vec3[] points = new Vec3[ROPE_SEGMENTS + 1];
+        final Vec3[] previous = new Vec3[ROPE_SEGMENTS + 1];
+        int lastTick = Integer.MIN_VALUE;
+        RopeState(Vec3 start, Vec3 end) {
+            for (int i = 0; i <= ROPE_SEGMENTS; i++) {
+                Vec3 p = start.lerp(end, i / (double) ROPE_SEGMENTS);
+                points[i] = p;
+                previous[i] = p;
+            }
+        }
+        void step(Vec3 start, Vec3 end) {
+            points[0] = start;
+            points[ROPE_SEGMENTS] = end;
+            for (int i = 1; i < ROPE_SEGMENTS; i++) {
+                Vec3 current = points[i];
+                Vec3 velocity = current.subtract(previous[i]).scale(0.965D);
+                previous[i] = current;
+                points[i] = current.add(velocity).add(0.0D, -0.018D, 0.0D);
+            }
+            double restLength = 12.0D / ROPE_SEGMENTS;
+            for (int iteration = 0; iteration < SOLVER_ITERATIONS; iteration++) {
+                points[0] = start;
+                points[ROPE_SEGMENTS] = end;
+                for (int i = 0; i < ROPE_SEGMENTS; i++) {
+                    Vec3 delta = points[i + 1].subtract(points[i]);
+                    double distance = delta.length();
+                    if (distance < 1.0E-6D) continue;
+                    Vec3 correction = delta.scale((distance - restLength) / distance);
+                    if (i == 0) points[i + 1] = points[i + 1].subtract(correction);
+                    else if (i + 1 == ROPE_SEGMENTS) points[i] = points[i].add(correction);
+                    else {
+                        points[i] = points[i].add(correction.scale(0.5D));
+                        points[i + 1] = points[i + 1].subtract(correction.scale(0.5D));
+                    }
+                }
+            }
+            points[0] = start;
+            points[ROPE_SEGMENTS] = end;
+        }
+    }
+
     public SourRibbonsRenderer(EntityRendererProvider.Context context) { super(context); }
     @Override public ResourceLocation getTextureLocation(SourRibbonsEntity entity) { return SEGMENT; }
 
@@ -24,24 +72,26 @@ public class SourRibbonsRenderer extends EntityRenderer<SourRibbonsEntity> {
         if (owner != null) {
             Vec3 start = owner.getPosition(partial).add(0, owner.getBbHeight() * 0.78D, 0).subtract(entity.getPosition(partial));
             Vec3 end = Vec3.ZERO;
-            Vec3 delta = end.subtract(start);
-            double length = delta.length();
-            int segments = Math.max(2, (int)(length * 3.0D));
-            Vec3 view = new Vec3(0, 0, 1);
-            Vec3 side = delta.cross(view);
-            if (side.lengthSqr() < 1.0E-5) side = delta.cross(new Vec3(1,0,0));
-            side = side.normalize().scale(0.105D);
+            RopeState rope = ROPE_STATES.computeIfAbsent(entity.getId(), id -> new RopeState(start, end));
+            if (rope.lastTick != entity.tickCount) {
+                rope.step(start, end);
+                rope.lastTick = entity.tickCount;
+            }
+            rope.points[0] = start;
+            rope.points[ROPE_SEGMENTS] = end;
             VertexConsumer out = buffers.getBuffer(RenderType.entityCutout(SEGMENT));
             Matrix4f matrix = pose.last().pose();
-            for (int i=0;i<segments;i++) {
-                double a=i/(double)segments, b=(i+1)/(double)segments;
-                double waveA=Math.sin((entity.tickCount * 0.24D) - i*0.52D)*0.07D*(1-a);
-                double waveB=Math.sin((entity.tickCount * 0.24D) - (i+1)*0.52D)*0.07D*(1-b);
-                Vec3 p1=start.add(delta.scale(a)).add(side.scale(waveA*10));
-                Vec3 p2=start.add(delta.scale(b)).add(side.scale(waveB*10));
-                Vec3 s1=p1.add(side), s2=p2.add(side);
-                quad(out,matrix,p1,s1,s2,p2,(float)a*(float)length,(float)b*(float)length,light);
+            for (int i = 0; i < ROPE_SEGMENTS; i++) {
+                Vec3 p1 = rope.points[i];
+                Vec3 p2 = rope.points[i + 1];
+                Vec3 direction = p2.subtract(p1).normalize();
+                Vec3 side = direction.cross(new Vec3(0, 0, 1));
+                if (side.lengthSqr() < 1.0E-5D) side = direction.cross(new Vec3(1, 0, 0));
+                side = side.normalize().scale(0.105D);
+                float u0 = i * 0.75F, u1 = (i + 1) * 0.75F;
+                quad(out, matrix, p1.subtract(side), p1.add(side), p2.add(side), p2.subtract(side), u0, u1, light);
             }
+
             var captured = entity.victim();
             if (captured != null) {
                 Vec3 center = captured.position().add(0.0D, captured.getBbHeight() * 0.5D, 0.0D)
@@ -60,22 +110,25 @@ public class SourRibbonsRenderer extends EntityRenderer<SourRibbonsEntity> {
                     Vec3 p2 = center.add(Math.cos(b) * rx, yb, Math.sin(b) * rz);
                     Vec3 sideA = new Vec3(Math.cos(a), 0.0D, Math.sin(a)).scale(0.075D);
                     Vec3 sideB = new Vec3(Math.cos(b), 0.0D, Math.sin(b)).scale(0.075D);
-                    quad(coils, matrix, p1, p1.add(sideA), p2.add(sideB), p2,
-                            i / 8.0F, (i + 1) / 8.0F, light);
+                    quad(coils, matrix, p1, p1.add(sideA), p2.add(sideB), p2, i / 8.0F, (i + 1) / 8.0F, light);
                 }
             }
             VertexConsumer hand = buffers.getBuffer(RenderType.entityCutout(HAND));
-            Vec3 c=end;
-            Vec3 right=new Vec3(0.22,0,0), up=new Vec3(0,0.22,0);
-            quad(hand,matrix,c.subtract(right).subtract(up),c.add(right).subtract(up),c.add(right).add(up),c.subtract(right).add(up),0,1,light);
+            Vec3 c = end;
+            Vec3 right = new Vec3(0.22, 0, 0), up = new Vec3(0, 0.22, 0);
+            quad(hand, matrix, c.subtract(right).subtract(up), c.add(right).subtract(up),
+                    c.add(right).add(up), c.subtract(right).add(up), 0, 1, light);
         }
-        super.render(entity,yaw,partial,pose,buffers,light);
+        super.render(entity, yaw, partial, pose, buffers, light);
     }
-    private static void quad(VertexConsumer out, Matrix4f m, Vec3 a, Vec3 b, Vec3 c, Vec3 d,float u0,float u1,int light) {
-        vertex(out,m,a,u0,1,light); vertex(out,m,b,u1,1,light); vertex(out,m,c,u1,0,light); vertex(out,m,d,u0,0,light);
+
+    private static void quad(VertexConsumer out, Matrix4f m, Vec3 a, Vec3 b, Vec3 c, Vec3 d,
+                             float u0, float u1, int light) {
+        vertex(out, m, a, u0, 1, light); vertex(out, m, b, u1, 1, light);
+        vertex(out, m, c, u1, 0, light); vertex(out, m, d, u0, 0, light);
     }
-    private static void vertex(VertexConsumer out,Matrix4f m,Vec3 p,float u,float v,int light) {
-        out.vertex(m,(float)p.x,(float)p.y,(float)p.z).color(255,255,255,255).uv(u,v)
+    private static void vertex(VertexConsumer out, Matrix4f m, Vec3 p, float u, float v, int light) {
+        out.vertex(m, (float) p.x, (float) p.y, (float) p.z).color(255,255,255,255).uv(u,v)
                 .overlayCoords(OverlayTexture.NO_OVERLAY).uv2(light).normal(0,1,0).endVertex();
     }
 }
