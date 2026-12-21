@@ -235,6 +235,8 @@ public class SourRibbonsEntity extends Entity {
 
         LivingEntity target = victim();
         if (target != null) {
+            // Rebuild the runtime entity ID after chunk/world reloads from the saved UUID.
+            entityData.set(VICTIM_ENTITY_ID, target.getId());
             tickCapturedTarget(player, target);
             return;
         }
