@@ -283,7 +283,13 @@ public class SourRibbonsEntity extends Entity {
         if (hitCooldown > 0) hitCooldown--;
 
         LivingEntity target = victim();
-        if (target != null) {
+        if (isHoldingTarget()) {
+            // A saved target may be gone or dead by the time the tether ticks again.
+            // Release cleanly instead of letting a stale tether resume flying as a projectile.
+            if (target == null || !target.isAlive()) {
+                releaseWithVelocity();
+                return;
+            }
             // Rebuild the runtime entity ID after chunk/world reloads from the saved UUID.
             entityData.set(VICTIM_ENTITY_ID, target.getId());
             tickCapturedTarget(player, target);
