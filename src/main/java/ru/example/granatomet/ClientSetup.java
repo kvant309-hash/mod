@@ -40,7 +40,9 @@ public class ClientSetup {
         event.registerEntityRenderer(GranatometMod.NUCLEAR_FIRECRACKER.get(),
                 context -> new FirecrackerEntityRenderer<>(context, new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.TNT)));
         event.registerBlockEntityRenderer(GranatometMod.BIOETHANOL_STATION_BE.get(), BioethanolStationRenderer::new);
-        event.registerEntityRenderer(GranatometMod.MEAT_HOOK_PROJECTILE.get(), MeatHookRenderer::new);\n        event.registerEntityRenderer(GranatometMod.SOUR_RIBBONS_ENTITY.get(), SourRibbonsRenderer::new);\n        event.registerEntityRenderer(GranatometMod.SOUR_RIBBONS_HITBOX.get(), SourRibbonsHitboxRenderer::new);
+        event.registerEntityRenderer(GranatometMod.MEAT_HOOK_PROJECTILE.get(), MeatHookRenderer::new);
+        event.registerEntityRenderer(GranatometMod.SOUR_RIBBONS_ENTITY.get(), SourRibbonsRenderer::new);
+        event.registerEntityRenderer(GranatometMod.SOUR_RIBBONS_HITBOX.get(), SourRibbonsHitboxRenderer::new);
         event.registerEntityRenderer(GranatometMod.GNOME_BASTARD.get(), GnomeBastardRenderer::new);
         event.registerEntityRenderer(GranatometMod.MOZGOEB.get(), MozgoebRenderer::new);
         event.registerEntityRenderer(GranatometMod.SQUIDWARD.get(), SquidwardRenderer::new);
@@ -138,6 +140,16 @@ public class ClientSetup {
         }
     }
 
+
+    @SubscribeEvent
+    public static void onSourRibbonsInput(InputEvent.InteractionKeyMappingTriggered event) {
+        if (!event.isAttack()) return;
+        Minecraft minecraft = Minecraft.getInstance();
+        if (minecraft.player == null || !(minecraft.player.getMainHandItem().getItem() instanceof SourRibbonsItem)
+                || !minecraft.player.isUsingItem()) return;
+        event.setCanceled(true); event.setSwingHand(false);
+        SusloNetwork.CHANNEL.sendToServer(new SusloNetwork.SourRibbonsControlPacket());
+    }
 
     @SubscribeEvent
     public static void onFinskiyFireInput(InputEvent.InteractionKeyMappingTriggered event) {
