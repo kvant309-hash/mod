@@ -82,6 +82,11 @@ public class LivingFirecrackersItem extends Item implements SusloEnchantedItem, 
         var hit = level.clip(new net.minecraft.world.level.ClipContext(start, end,
                 net.minecraft.world.level.ClipContext.Block.COLLIDER, net.minecraft.world.level.ClipContext.Fluid.NONE, player));
         Vec3 point = hit.getLocation();
+        net.minecraft.core.BlockPos oldLight = net.minecraft.core.BlockPos.of(player.getPersistentData().getLong("LivingFirecrackersAimLight"));
+        net.minecraft.core.BlockPos newLight = net.minecraft.core.BlockPos.containing(point).above();
+        if (!oldLight.equals(newLight) && level.getBlockState(oldLight).is(net.minecraft.world.level.block.Blocks.LIGHT))
+            level.setBlock(oldLight, net.minecraft.world.level.block.Blocks.AIR.defaultBlockState(), 3);
+        player.getPersistentData().remove("LivingFirecrackersAimLight");
         NuclearFirecrackerEntity bomb = new NuclearFirecrackerEntity(GranatometMod.NUCLEAR_FIRECRACKER.get(), level);
         bomb.setOwner(player); bomb.setTarget(point);
         bomb.setPos(point.x, point.y + 100.0D, point.z);
@@ -101,6 +106,7 @@ public class LivingFirecrackersItem extends Item implements SusloEnchantedItem, 
                 level.addParticle(red, p.x, p.y + 0.03D, p.z + i * 0.22D, 0, 0, 0);
             }
             level.addParticle(net.minecraft.core.particles.ParticleTypes.END_ROD, p.x, p.y + 0.2D, p.z, 0, 0, 0);
+            if (remaining % 5 == 0) SusloNetwork.CHANNEL.sendToServer(new SusloNetwork.FirecrackerAimPacket(p.x, p.y, p.z));
         }
     }
     @Override public void appendHoverText(ItemStack stack, Level level, List<Component> tooltip, TooltipFlag flag) {
