@@ -1,0 +1,50 @@
+package ru.example.granatomet;
+
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.protocol.Packet;
+import net.minecraft.network.protocol.game.ClientGamePacketListener;
+import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.level.Level;
+import net.minecraftforge.network.NetworkHooks;
+import java.util.UUID;
+
+public class SourRibbonsHitbox extends Entity {
+    private UUID ownerId, tentacleId;
+    private float health = 8.0F;
+    public SourRibbonsHitbox(EntityType<? extends SourRibbonsHitbox> type, Level level) { super(type, level); }
+    @Override protected void defineSynchedData() {}
+    public void setOwner(Player p) { if (p != null) ownerId = p.getUUID(); }
+    public void setTentacle(SourRibbonsEntity e) { tentacleId = e.getUUID(); }
+    @Override public boolean hurt(DamageSource source, float amount) {
+        if (level().isClientSide || amount <= 0 || (source.getEntity() != null && source.getEntity().getUUID().equals(ownerId))) return false;
+        health -= amount;
+        if (health <= 0) {
+            if (level() instanceof net.minecraft.server.level.ServerLevel s && tentacleId != null) {
+                Entity e = s.getEntity(tentacleId);
+                if (e instanceof SourRibbonsEntity tentacle) tentacle.releaseWithVelocity();
+            }
+            discard();
+        }
+        return true;
+    }
+    @Override public boolean isPickable() { return true; }
+    @Override public boolean isPushable() { return false; }
+    @Override public void tick() {
+        super.tick();
+        if (tickCount > 200 || (tentacleId != null && level() instanceof net.minecraft.server.level.ServerLevel s && s.getEntity(tentacleId) == null)) discard();
+    }
+    @Override protected void addAdditionalSaveData(CompoundTag t) {
+        t.putFloat("Health", health);
+        if (ownerId != null) t.putUUID("Owner", ownerId);
+        if (tentacleId != null) t.putUUID("Tentacle", tentacleId);
+    }
+    @Override protected void readAdditionalSaveData(CompoundTag t) {
+        health = t.getFloat("Health");
+        if (t.hasUUID("Owner")) ownerId = t.getUUID("Owner");
+        if (t.hasUUID("Tentacle")) tentacleId = t.getUUID("Tentacle");
+    }
+    @Override public Packet<ClientGamePacketListener> getAddEntityPacket() { return NetworkHooks.getEntitySpawningPacket(this); }
+}
