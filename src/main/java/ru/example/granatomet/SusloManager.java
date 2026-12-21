@@ -124,7 +124,7 @@ public final class SusloManager {
     }
 
     public static int getEffectiveCooldownTicks(int baseTicks, ItemStack stack, Player player) {
-        if (player != null && CooldownToggle.disabled(player)) return 1;
+        if (player != null && CooldownToggle.disabled(player)) return 0;
         int ticks = getApexCooldownTicks(baseTicks, stack);
         if (player != null && net.minecraftforge.fml.ModList.get().isLoaded("curios")) {
             int rings = CuriosCompat.countItem(player, "ring", GranatometMod.QUICK_SORCERER_RING.get());
