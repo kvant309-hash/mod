@@ -68,10 +68,6 @@ public class SourRibbonsEntity extends Entity {
         victimVelocity = Vec3.ZERO;
         target.setNoGravity(true);
         target.setDeltaMovement(Vec3.ZERO);
-        if (target instanceof Mob mob && owner() != null) {
-            // The captor is the mob's forced combat target; attacks are redirected to the nearby weak point.
-            mob.setTarget(owner());
-        }
         setPos(target.getX(), target.getY() + target.getBbHeight() * 0.5D, target.getZ());
         SourRibbonsHitbox hitbox = new SourRibbonsHitbox(GranatometMod.SOUR_RIBBONS_HITBOX.get(), level());
         hitbox.setOwner(owner());
@@ -105,7 +101,7 @@ public class SourRibbonsEntity extends Entity {
         Vec3 pull = anchor.subtract(player.getEyePosition());
         player.setNoGravity(false);
         if (pull.lengthSqr() > 1.0E-5D) {
-            player.setDeltaMovement(pull.normalize().scale(Math.min(1.45D, 0.55D + pull.length() * 0.12D)));
+            player.setDeltaMovement(player.getDeltaMovement().add(pull.normalize().scale(0.42D)));
             player.hasImpulse = true;
         }
         player.fallDistance = 0;
@@ -119,7 +115,7 @@ public class SourRibbonsEntity extends Entity {
         Vec3 pull = player.getEyePosition().subtract(target.position());
         target.setNoGravity(false);
         if (pull.lengthSqr() > 1.0E-5D) {
-            target.setDeltaMovement(pull.normalize().scale(0.9D));
+            target.setDeltaMovement(target.getDeltaMovement().add(pull.normalize().scale(0.42D)));
         }
         target.addEffect(new net.minecraft.world.effect.MobEffectInstance(
                 net.minecraft.world.effect.MobEffects.MOVEMENT_SLOWDOWN, 100, 2));
@@ -149,40 +145,11 @@ public class SourRibbonsEntity extends Entity {
             releaseWithVelocity();
             return;
         }
-
-        if (target instanceof Mob mob && mob.getTarget() != player) mob.setTarget(player);
-
+        // The claw holds the victim at the exact point of impact; there is no automatic pull.
         target.setNoGravity(true);
-        Vec3 desired = player.getEyePosition().add(player.getLookAngle().normalize().scale(1.8D));
-        Vec3 error = desired.subtract(target.position());
-        Vec3 desiredVelocity = error.scale(0.30D);
-        if (desiredVelocity.length() > 1.15D) desiredVelocity = desiredVelocity.normalize().scale(1.15D);
-
-        // A damped spring follows the view smoothly instead of teleporting the victim to the aim point.
-        Vec3 attemptedVelocity = victimVelocity.scale(0.55D).add(desiredVelocity.scale(0.45D));
-        if (attemptedVelocity.length() > 1.15D) attemptedVelocity = attemptedVelocity.normalize().scale(1.15D);
-
-        Vec3 oldPosition = target.position();
-        target.setDeltaMovement(attemptedVelocity);
-        target.move(MoverType.SELF, attemptedVelocity);
-        Vec3 actualMovement = target.position().subtract(oldPosition);
-
-        boolean collided = target.horizontalCollision || target.verticalCollision;
-        if (collided && !wasBlockColliding && hitCooldown == 0) {
-            float impactDamage = (float) Math.min(6.0D, attemptedVelocity.length() * 6.0D);
-            if (impactDamage > 0.25F) {
-                MagicDamage.hurt(target, level(), player, this, impactDamage);
-                hitCooldown = 5;
-            }
-        }
-
-        wasBlockColliding = collided;
-        victimVelocity = target.getDeltaMovement();
-        if (!collided) victimVelocity = actualMovement;
-        target.setDeltaMovement(victimVelocity);
+        target.setDeltaMovement(Vec3.ZERO);
         target.hurtMarked = true;
         setPos(target.getX(), target.getY() + target.getBbHeight() * 0.5D, target.getZ());
-
         if (hitboxId != null && level() instanceof ServerLevel server) {
             Entity hitbox = server.getEntity(hitboxId);
             if (hitbox != null) hitbox.setPos(getX(), getY(), getZ());
@@ -204,17 +171,24 @@ public class SourRibbonsEntity extends Entity {
         }
 
         if (isLatched()) {
-            Vec3 delta = anchor.subtract(player.getEyePosition());
-            if (delta.length() > 12.5D || !player.isUsingItem()) {
-                player.setNoGravity(false);
+            if (!player.isUsingItem() || player.getEyePosition().distanceTo(anchor) > 12.0D) {
                 releaseWithVelocity();
                 return;
             }
-            player.setNoGravity(true);
-            Vec3 pullVelocity = delta.lengthSqr() < 0.02D
-                    ? Vec3.ZERO : delta.normalize().scale(Math.min(0.55D, delta.length() * 0.12D));
-            player.setDeltaMovement(pullVelocity);
-            player.fallDistance = 0;
+            // A taut 12-block rope constrains only radial motion; gravity creates a natural pendulum.
+            Vec3 fromAnchor = player.getEyePosition().subtract(anchor);
+            double distance = fromAnchor.length();
+            if (distance >= 11.95D) {
+                Vec3 radial = fromAnchor.scale(1.0D / Math.max(distance, 1.0E-6D));
+                Vec3 velocity = player.getDeltaMovement();
+                double outward = velocity.dot(radial);
+                if (outward > 0.0D) player.setDeltaMovement(velocity.subtract(radial.scale(outward)));
+                if (distance > 12.0D) {
+                    Vec3 corrected = anchor.add(radial.scale(12.0D)).subtract(0.0D, player.getEyeHeight(), 0.0D);
+                    player.setPos(corrected.x, corrected.y, corrected.z);
+                }
+            }
+            player.setNoGravity(false);
             setPos(anchor);
             return;
         }
@@ -232,7 +206,7 @@ public class SourRibbonsEntity extends Entity {
         if (block.getType() == HitResult.Type.BLOCK) {
             anchor = block.getLocation();
             entityData.set(LATCHED, true);
-            player.setNoGravity(true);
+            player.setNoGravity(false);
             setPos(anchor);
             setDeltaMovement(Vec3.ZERO);
             return;
