@@ -56,7 +56,7 @@ public class LivingFirecrackersItem extends Item implements SusloEnchantedItem, 
             if (mode(stack) == 0) {
                 if (!SusloManager.trySpend(player, 15.0D, stack)) return InteractionResultHolder.fail(stack);
                 LivingFirecrackerProjectile rocket = new LivingFirecrackerProjectile(GranatometMod.LIVING_FIRECRACKER.get(), level);
-                rocket.setOwner(player); rocket.setDamage(6.0F); rocket.setFuse(40); rocket.setHoming(false);
+                rocket.setOwner(player); rocket.setDamage(10.0F); rocket.setFuse(40); rocket.setHoming(false);
                 rocket.setPos(player.getX(), player.getEyeY() - 0.1D, player.getZ());
                 rocket.setDeltaMovement(player.getLookAngle().normalize().scale(0.15D));
                 level.addFreshEntity(rocket);
