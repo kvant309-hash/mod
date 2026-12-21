@@ -110,7 +110,13 @@ public class SourRibbonsEntity extends Entity {
         Vec3 pull = anchor.subtract(player.getEyePosition());
         player.setNoGravity(false);
         if (pull.lengthSqr() > 1.0E-5D) {
-            player.setDeltaMovement(player.getDeltaMovement().add(pull.normalize().scale(0.42D)));
+            Vec3 direction = pull.normalize();
+            Vec3 velocity = player.getDeltaMovement();
+            double towardSpeed = velocity.dot(direction);
+            // Preserve tangential momentum, but make sure the pull actually reverses
+            // an outward drift instead of merely slowing it down.
+            double impulse = Math.max(0.42D, 0.42D - towardSpeed);
+            player.setDeltaMovement(velocity.add(direction.scale(impulse)));
             player.hasImpulse = true;
         }
         player.fallDistance = 0;
@@ -121,10 +127,17 @@ public class SourRibbonsEntity extends Entity {
         LivingEntity target = victim();
         Player player = owner();
         if (target == null || player == null) return;
-        Vec3 pull = player.getEyePosition().subtract(target.position());
+        Vec3 targetCenter = target.position().add(0.0D, target.getBbHeight() * 0.5D, 0.0D);
+        Vec3 pull = player.getEyePosition().subtract(targetCenter);
         target.setNoGravity(false);
         if (pull.lengthSqr() > 1.0E-5D) {
-            target.setDeltaMovement(target.getDeltaMovement().add(pull.normalize().scale(0.42D)));
+            Vec3 direction = pull.normalize();
+            Vec3 velocity = target.getDeltaMovement();
+            double towardSpeed = velocity.dot(direction);
+            // Apply the usual pull impulse and compensate enough to turn a target
+            // that is still moving away, without deleting its tangential velocity.
+            double impulse = Math.max(0.42D, 0.42D - towardSpeed);
+            target.setDeltaMovement(velocity.add(direction.scale(impulse)));
         }
         target.addEffect(new net.minecraft.world.effect.MobEffectInstance(
                 net.minecraft.world.effect.MobEffects.MOVEMENT_SLOWDOWN, 100, 2));
