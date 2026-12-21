@@ -37,6 +37,7 @@ public class LivingFirecrackerProjectile extends Entity {
         super.tick(); age++;
         if (level().isClientSide || exploded) return;
         Vec3 velocity = getDeltaMovement();
+        if (!homing && age > 10) velocity = Vec3.ZERO;
         if (homing && targetId != null && level() instanceof ServerLevel server) {
             Entity target = server.getEntity(targetId);
             if (target instanceof LivingEntity living && living.isAlive()) {
