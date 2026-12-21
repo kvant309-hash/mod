@@ -7,6 +7,10 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
+import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraftforge.event.entity.EntityAttributeCreationEvent;
 import net.minecraft.world.entity.decoration.ArmorStand;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
@@ -25,6 +29,15 @@ public class SourRibbonsHitbox extends ArmorStand {
         setNoBasePlate(true);
         setShowArms(false);
         setNoGravity(true);
+    }
+
+    /** Register the attributes required by LivingEntity/ArmorStand during construction. */
+    public static void registerAttributes(EntityAttributeCreationEvent event) {
+        AttributeSupplier.Builder attributes = Mob.createMobAttributes()
+                .add(Attributes.MAX_HEALTH, 8.0D)
+                .add(Attributes.MOVEMENT_SPEED, 0.0D)
+                .add(Attributes.KNOCKBACK_RESISTANCE, 1.0D);
+        event.put(GranatometMod.SOUR_RIBBONS_HITBOX.get(), attributes.build());
     }
 
     public void setOwner(Player p) { if (p != null) ownerId = p.getUUID(); }
