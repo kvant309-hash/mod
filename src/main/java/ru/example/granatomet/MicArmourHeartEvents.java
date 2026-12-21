@@ -29,7 +29,9 @@ public final class MicArmourHeartEvents {
  }
  private static void tickMadkid(ServerPlayer player,float volume,int elapsed){
   double radius=1.0D+31.0D*volume;float dps=1.0F+9.0F*volume;ServerLevel level=(ServerLevel)player.level();
-  for(LivingEntity target:level.getEntitiesOfClass(LivingEntity.class,player.getBoundingBox().inflate(radius),e->e!=player&&e.isAlive()&&(e instanceof Enemy||(e instanceof Mob mob&&mob.getTarget()==player))){
+  for (LivingEntity target : level.getEntitiesOfClass(LivingEntity.class, player.getBoundingBox().inflate(radius),
+          entity -> entity != player && entity.isAlive()
+                  && (entity instanceof Enemy || (entity instanceof Mob mob && mob.getTarget() == player)))) {
    if(target.distanceToSqr(player)>radius*radius)continue;
    if(elapsed%10==0)target.addEffect(new MobEffectInstance(MobEffects.CONFUSION,40,4,true,true,true));
    if(elapsed%20==0)MagicDamage.hurt(target,level,player,player,target.getType()==EntityType.WARDEN?dps*2.0F:dps);
