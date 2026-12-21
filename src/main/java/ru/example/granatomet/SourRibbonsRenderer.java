@@ -22,8 +22,8 @@ public class SourRibbonsRenderer extends EntityRenderer<SourRibbonsEntity> {
                                  MultiBufferSource buffers, int light) {
         Player owner = entity.owner();
         if (owner != null) {
-            Vec3 start = owner.getPosition(partial).add(0, owner.getBbHeight() * 0.78D, 0);
-            Vec3 end = entity.getPosition(partial);
+            Vec3 start = owner.getPosition(partial).add(0, owner.getBbHeight() * 0.78D, 0).subtract(entity.getPosition(partial));
+            Vec3 end = Vec3.ZERO;
             Vec3 delta = end.subtract(start);
             double length = delta.length();
             int segments = Math.max(2, (int)(length * 3.0D));
