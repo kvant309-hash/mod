@@ -67,6 +67,14 @@ public class LivingFirecrackerProjectile extends Entity {
                 }
             }
             Vec3 next = position().add(velocity);
+            AABB swept = getBoundingBox().expandTowards(velocity).inflate(0.25D);
+            LivingEntity collision = level().getEntitiesOfClass(LivingEntity.class, swept,
+                    e -> e != owner() && e.isAlive() && e.getBoundingBox().intersects(getBoundingBox().move(velocity)))
+                    .stream().findFirst().orElse(null);
+            if (collision != null) {
+                explode();
+                return;
+            }
             if (level().clip(new ClipContext(position(), next, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, this)).getType() == HitResult.Type.BLOCK) {
                 explode();
                 return;
