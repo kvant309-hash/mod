@@ -136,5 +136,8 @@
   "tooltip.granatomet.firecrackers.controls": "ПКМ — использовать; Shift+ПКМ — сменить режим.",
   "tooltip.granatomet.firecrackers.info.0": "15 сусла; бросок на 6 блоков; 10 магического урона; взрыв 3×3×3; перезарядка 1 сек.",
   "tooltip.granatomet.firecrackers.info.1": "25% максимального сусла; ракета 12 блоков/сек.; 23 магического урона; цель можно менять в полёте; перезарядка 1 сек.",
-  "tooltip.granatomet.firecrackers.info.2": "Удерживай ПКМ для прицеливания на 200 блоков. 100% сусла; падение бомбы 5 сек.; перезарядка 2 мин."
+  "tooltip.granatomet.firecrackers.info.2": "Удерживай ПКМ для прицеливания на 200 блоков. 100% сусла; падение бомбы 5 сек.; перезарядка 2 мин.",
+  "item.granatomet.sour_ribbons": "Кислые ленточки А4",
+  "entity.granatomet.sour_ribbons_entity": "Щупальце кислых ленточек",
+  "entity.granatomet.sour_ribbons_hitbox": "Слабое место щупальца"
 }
