@@ -87,7 +87,7 @@ public class SourRibbonsEntity extends Entity {
         target.setDeltaMovement(pull);
         target.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.MOVEMENT_SLOWDOWN, 100, 2));
         target.hurtMarked = true;
-        entityData.set(VICTIM, Optional.empty());
+        entityData.set(VICTIM, Optional.empty()); entityData.set(VICTIM_ENTITY_ID, -1);
         removeHitbox();
         discard();
     }
