@@ -22,7 +22,6 @@ public class SourRibbonsHitbox extends ArmorStand {
     public SourRibbonsHitbox(EntityType<? extends ArmorStand> type, Level level) {
         super(type, level);
         setInvisible(true);
-        setSmall(true);
         setNoBasePlate(true);
         setShowArms(false);
         setNoGravity(true);
@@ -57,13 +56,13 @@ public class SourRibbonsHitbox extends ArmorStand {
         setNoGravity(true);
         if (tickCount > 200 || (tentacleId != null && level() instanceof ServerLevel s && s.getEntity(tentacleId) == null)) discard();
     }
-    @Override protected void addAdditionalSaveData(CompoundTag t) {
+    @Override public void addAdditionalSaveData(CompoundTag t) {
         super.addAdditionalSaveData(t);
         t.putFloat("WeakPointHealth", weakPointHealth);
         if (ownerId != null) t.putUUID("Owner", ownerId);
         if (tentacleId != null) t.putUUID("Tentacle", tentacleId);
     }
-    @Override protected void readAdditionalSaveData(CompoundTag t) {
+    @Override public void readAdditionalSaveData(CompoundTag t) {
         super.readAdditionalSaveData(t);
         weakPointHealth = t.getFloat("WeakPointHealth");
         if (t.hasUUID("Owner")) ownerId = t.getUUID("Owner");
