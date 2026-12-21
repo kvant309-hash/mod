@@ -92,7 +92,7 @@ public final class SusloManager {
         if (stack.getItem() instanceof IntelligentBladeItem) return 30.0D;
         if (stack.getItem() instanceof SerenadeItem) return 30.0D;
         if (stack.getItem() instanceof MicArmourHeartItem) return 30.0D;
-        if (stack.getItem() instanceof LivingFirecrackersItem) return 15.0D;
+        if (stack.getItem() instanceof LivingFirecrackersItem) return switch (LivingFirecrackersItem.mode(stack)) { case 1 -> 25.0D; case 2 -> 100.0D; default -> 15.0D; };
         if (stack.getItem() instanceof LivingFirecrackersItem) return 15.0D;
         if (stack.getItem() instanceof MegagandonItem) return 30.0D;
         if (stack.getItem() instanceof MalachiteGloveItem) return 100.0D;
