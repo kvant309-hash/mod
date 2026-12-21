@@ -1,6 +1,7 @@
 package ru.example.granatomet;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.BlockParticleOption;
+import net.minecraft.core.particles.ItemParticleOption;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -12,8 +13,9 @@ import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.monster.Enemy;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.event.entity.living.LivingHurtEvent;
 import net.minecraftforge.event.entity.living.LivingEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
@@ -26,6 +28,8 @@ public final class MicArmourHeartEvents {
  public static void tickAbility(ServerPlayer player,ItemStack stack,float volume,int elapsed){
   if(elapsed%20==0){if(!SusloManager.trySpend(player,30.0D,stack)){player.stopUsingItem();return;}stack.hurtAndBreak(2,player,p->p.broadcastBreakEvent(player.getUsedItemHand()));}
   switch(MicArmourHeartItem.getPreset(stack)){case 1->tickEarthquake(player,volume,elapsed);case 2->tickHealing(player,volume,elapsed);default->tickMadkid(player,volume,elapsed);}
+  // Each one-second ability pulse consumes the loudest sample accumulated since the previous pulse.
+  if(elapsed%20==0)player.getPersistentData().putFloat(VOLUME_KEY,0.0F);
  }
  private static void tickMadkid(ServerPlayer player,float volume,int elapsed){
   double radius=1.0D+31.0D*volume;float dps=1.0F+9.0F*volume;ServerLevel level=(ServerLevel)player.level();
@@ -83,7 +87,11 @@ public final class MicArmourHeartEvents {
  @SubscribeEvent public static void onNauseatedTick(LivingEvent.LivingTickEvent event){
   LivingEntity entity=event.getEntity();if(entity.level().isClientSide||!(entity.level() instanceof ServerLevel level)||entity.tickCount%2!=0)return;
   MobEffectInstance nausea=entity.getEffect(MobEffects.CONFUSION);if(nausea==null)return;int amp=Math.max(0,nausea.getAmplifier());
-  double spread=0.025D+Math.min(9,amp)*0.018D;double fountain=0.08D+Math.min(9,amp)*0.14D;
-  level.sendParticles(ParticleTypes.SPIT,entity.getX(),entity.getY()+entity.getBbHeight()*0.88D,entity.getZ(),1+amp,spread,spread*0.35D,spread,fountain);
+  int count=2+amp*2;double spread=0.018D+Math.min(9,amp)*0.004D;
+  Vec3 look=entity.getLookAngle().normalize();
+  double x=entity.getX()+look.x*0.28D,y=entity.getY()+entity.getBbHeight()*0.88D+look.y*0.28D,z=entity.getZ()+look.z*0.28D;
+  // Slime-ball item particles are visibly green; their normal particle physics adds downward gravity.
+  level.sendParticles(new ItemParticleOption(ParticleTypes.ITEM,new ItemStack(Items.SLIME_BALL)),x,y,z,count,
+          look.x*0.22D-spread,look.y*0.22D-0.025D-spread,look.z*0.22D-spread,0.72D+Math.min(9,amp)*0.035D);
  }
 }

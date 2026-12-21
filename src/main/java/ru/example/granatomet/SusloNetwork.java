@@ -78,7 +78,7 @@ public final class SusloNetwork {
                         ServerPlayer player = context.get().getSender();
                         if (player == null || !player.isUsingItem() || !(player.getUseItem().getItem() instanceof MicArmourHeartItem)) return;
                         float volume = Math.max(0.0F, Math.min(1.0F, msg.volume));
-                        player.getPersistentData().putFloat(MicArmourHeartEvents.VOLUME_KEY, volume);
+                        float peak = player.getPersistentData().getFloat(MicArmourHeartEvents.VOLUME_KEY);\n                        player.getPersistentData().putFloat(MicArmourHeartEvents.VOLUME_KEY, Math.max(peak, volume));
                         player.getPersistentData().putLong(MicArmourHeartEvents.VOLUME_TICK_KEY, player.level().getGameTime());
                     });
                     context.get().setPacketHandled(true);
