@@ -52,8 +52,12 @@ public class SourRibbonsItem extends SwordItem implements SusloEnchantedItem, Co
     @Override public void onUseTick(Level level, net.minecraft.world.entity.LivingEntity entity, ItemStack stack, int remaining) {
         if (level.isClientSide || !(entity instanceof Player player)) return;
         SourRibbonsEntity tentacle = SourRibbonsEntity.findOwned(level, player);
-        if (tentacle == null || !tentacle.isHoldingTarget()) return;
-        if (player.tickCount % 20 == 0 && !SusloManager.trySpend(player, 20.0D, stack)) tentacle.releaseWithVelocity();
+        if (tentacle == null || (!tentacle.isHoldingTarget() && !tentacle.isLatched())) return;
+        // The cast is free; keeping either a mob or a block grapple active costs 20
+        // suslo per second. Exhaustion is one of the explicit ways to release the rope.
+        if (player.tickCount % 20 == 0 && !SusloManager.trySpend(player, 20.0D, stack)) {
+            tentacle.releaseWithVelocity();
+        }
     }
 
     @Override public void releaseUsing(ItemStack stack, Level level, net.minecraft.world.entity.LivingEntity entity, int timeLeft) {
@@ -73,7 +77,7 @@ public class SourRibbonsItem extends SwordItem implements SusloEnchantedItem, Co
         super.appendHoverText(stack, level, tooltip, flag);
         tooltip.add(Component.literal("Ближняя атака: 9 магического урона.").withStyle(ChatFormatting.GRAY));
         tooltip.add(Component.literal("ПКМ: выпустить щупальце; удерживай для захвата.").withStyle(ChatFormatting.GRAY));
-        tooltip.add(Component.literal("Удержание захваченной цели: 20 сусла/сек.").withStyle(ChatFormatting.DARK_GRAY));
+        tooltip.add(Component.literal("Удержание моба или зацепа за блок: 20 сусла/сек.").withStyle(ChatFormatting.DARK_GRAY));
         tooltip.add(Component.literal("ЛКМ: притянуть захваченную цель; при зацепе за блок — подтянуть себя.").withStyle(ChatFormatting.DARK_GRAY));
         tooltip.add(Component.literal("Притянутая цель получает Замедление III на 5 секунд.").withStyle(ChatFormatting.DARK_GRAY));
     }
