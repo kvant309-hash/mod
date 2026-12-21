@@ -1,6 +1,8 @@
 package ru.example.granatomet;
 
 import net.minecraft.core.BlockPos;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.LightBlock;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.game.ClientGamePacketListener;
@@ -17,9 +19,15 @@ public class NuclearFirecrackerEntity extends Entity {
     private UUID ownerId;
     private Vec3 target = Vec3.ZERO;
     private int age;
+    private BlockPos lightPos = BlockPos.ZERO;
     public NuclearFirecrackerEntity(EntityType<? extends NuclearFirecrackerEntity> type, Level level) { super(type, level); }
     public void setOwner(Player player) { ownerId = player.getUUID(); }
-    public void setTarget(Vec3 point) { target = point; }
+    public void setTarget(Vec3 point) {
+        target = point;
+        lightPos = BlockPos.containing(point).above();
+        if (level().isEmptyBlock(lightPos))
+            level().setBlock(lightPos, Blocks.LIGHT.defaultBlockState().setValue(LightBlock.LEVEL, 5), 3);
+    }
     @Override public void tick() {
         super.tick(); age++;
         if (level().isClientSide) return;
@@ -37,6 +45,7 @@ public class NuclearFirecrackerEntity extends Entity {
         if (!(level() instanceof ServerLevel server)) return;
         Player owner = ownerId == null ? null : server.getPlayerByUUID(ownerId);
         server.explode(this, target.x, target.y, target.z, 120.0F, Level.ExplosionInteraction.TNT);
+        if (server.getBlockState(lightPos).is(Blocks.LIGHT)) server.setBlock(lightPos, Blocks.AIR.defaultBlockState(), 3);
         // Turn the visible surface and exposed crater walls into netherrack.
         BlockPos center = BlockPos.containing(target);
         int radius = 32;
@@ -48,7 +57,7 @@ public class NuclearFirecrackerEntity extends Entity {
         discard();
     }
     @Override protected void defineSynchedData() {}
-    @Override protected void addAdditionalSaveData(CompoundTag t) { if(ownerId!=null)t.putUUID("Owner",ownerId);t.putDouble("TX",target.x);t.putDouble("TY",target.y);t.putDouble("TZ",target.z);t.putInt("Age",age); }
-    @Override protected void readAdditionalSaveData(CompoundTag t) { if(t.hasUUID("Owner"))ownerId=t.getUUID("Owner");target=new Vec3(t.getDouble("TX"),t.getDouble("TY"),t.getDouble("TZ"));age=t.getInt("Age"); }
+    @Override protected void addAdditionalSaveData(CompoundTag t) { if(ownerId!=null)t.putUUID("Owner",ownerId);t.putDouble("TX",target.x);t.putDouble("TY",target.y);t.putDouble("TZ",target.z);t.putInt("Age",age);t.putLong("LightPos",lightPos.asLong()); }
+    @Override protected void readAdditionalSaveData(CompoundTag t) { if(t.hasUUID("Owner"))ownerId=t.getUUID("Owner");target=new Vec3(t.getDouble("TX"),t.getDouble("TY"),t.getDouble("TZ"));age=t.getInt("Age");lightPos=BlockPos.of(t.getLong("LightPos")); }
     @Override public Packet<ClientGamePacketListener> getAddEntityPacket() { return NetworkHooks.getEntitySpawningPacket(this); }
 }
