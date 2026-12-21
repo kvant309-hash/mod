@@ -3,6 +3,7 @@ package ru.example.granatomet;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.game.ClientGamePacketListener;
+import net.minecraft.network.protocol.game.ClientboundSetEntityMotionPacket;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
@@ -27,6 +28,7 @@ public class SourRibbonsEntity extends Entity {
     private static final EntityDataAccessor<Integer> VICTIM_ENTITY_ID = SynchedEntityData.defineId(SourRibbonsEntity.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Boolean> LATCHED = SynchedEntityData.defineId(SourRibbonsEntity.class, EntityDataSerializers.BOOLEAN);
     private static final EntityDataAccessor<Float> ROPE_LENGTH = SynchedEntityData.defineId(SourRibbonsEntity.class, EntityDataSerializers.FLOAT);
+    private static final String OWNER_TETHER_TAG = "GranatometSourRibbonsTether";
     private UUID hitboxId;
     private Vec3 anchor = Vec3.ZERO;
     private Vec3 victimVelocity = Vec3.ZERO;
@@ -47,7 +49,12 @@ public class SourRibbonsEntity extends Entity {
         entityData.define(ROPE_LENGTH, 12.0F);
     }
 
-    public void setOwner(Player player) { entityData.set(OWNER, Optional.of(player.getUUID())); }
+    public void setOwner(Player player) {
+        entityData.set(OWNER, Optional.of(player.getUUID()));
+        if (!player.level().isClientSide) {
+            player.getPersistentData().putUUID(OWNER_TETHER_TAG, getUUID());
+        }
+    }
     public Player owner() { return entityData.get(OWNER).map(level()::getPlayerByUUID).orElse(null); }
     public boolean isOwnedBy(Player player) { return entityData.get(OWNER).filter(player.getUUID()::equals).isPresent(); }
     public boolean isHoldingTarget() { return entityData.get(VICTIM).isPresent(); }
@@ -55,8 +62,26 @@ public class SourRibbonsEntity extends Entity {
     public double ropeLength() { return isHoldingTarget() ? entityData.get(ROPE_LENGTH) : 12.0D; }
 
     public static SourRibbonsEntity findOwned(Level level, Player player) {
-        return level.getEntitiesOfClass(SourRibbonsEntity.class, player.getBoundingBox().inflate(32),
+        // On the server resolve the exact active tether in O(1), even if telekinesis
+        // has carried the victim hundreds of blocks away from the player.
+        if (level instanceof ServerLevel server && player.getPersistentData().hasUUID(OWNER_TETHER_TAG)) {
+            Entity linked = server.getEntity(player.getPersistentData().getUUID(OWNER_TETHER_TAG));
+            if (linked instanceof SourRibbonsEntity ribbons && ribbons.isAlive() && ribbons.isOwnedBy(player)) {
+                return ribbons;
+            }
+        }
+        // Client fallback: only tracked entities are visible here, so search a generous
+        // range. The LMB packet itself does not depend on this client-side lookup.
+        return level.getEntitiesOfClass(SourRibbonsEntity.class, player.getBoundingBox().inflate(512.0D),
                 entity -> entity.isAlive() && entity.isOwnedBy(player)).stream().findFirst().orElse(null);
+    }
+
+    private void clearOwnerReference() {
+        Player player = owner();
+        if (player != null && player.getPersistentData().hasUUID(OWNER_TETHER_TAG)
+                && player.getPersistentData().getUUID(OWNER_TETHER_TAG).equals(getUUID())) {
+            player.getPersistentData().remove(OWNER_TETHER_TAG);
+        }
     }
 
     public LivingEntity victim() {
@@ -101,6 +126,7 @@ public class SourRibbonsEntity extends Entity {
         entityData.set(VICTIM, Optional.empty());
         entityData.set(VICTIM_ENTITY_ID, -1);
         removeHitbox();
+        clearOwnerReference();
         discard();
     }
 
@@ -115,6 +141,10 @@ public class SourRibbonsEntity extends Entity {
             Vec3 pullVelocity = pull.normalize().scale(Math.min(1.35D, 0.16D + pull.length() * 0.10D));
             player.setDeltaMovement(pullVelocity);
             player.hasImpulse = true;
+            player.hurtMarked = true;
+            if (player instanceof net.minecraft.server.level.ServerPlayer serverPlayer) {
+                serverPlayer.connection.send(new ClientboundSetEntityMotionPacket(player));
+            }
         }
         player.fallDistance = 0.0F;
         releaseWithVelocity();
@@ -140,6 +170,7 @@ public class SourRibbonsEntity extends Entity {
         entityData.set(VICTIM, Optional.empty());
         entityData.set(VICTIM_ENTITY_ID, -1);
         removeHitbox();
+        clearOwnerReference();
         discard();
     }
 
@@ -251,26 +282,35 @@ public class SourRibbonsEntity extends Entity {
         }
 
         if (isLatched()) {
-            // While latched to a block the rope cannot snap because the player falls
-            // past its length. It simply becomes taut, removes outward radial speed and
-            // moves the player back to the 12-block boundary using collision resolution.
-            if (!player.isUsingItem()) {
-                releaseWithVelocity();
-                return;
-            }
+            // The rope remains latched until the item's releaseUsing callback, suslo
+            // exhaustion or explicit destruction. Distance and falling never snap it.
             player.setNoGravity(false);
             Vec3 fromAnchor = player.getEyePosition().subtract(anchor);
             double distance = fromAnchor.length();
-            if (distance >= 11.95D && distance > 1.0E-6D) {
+            if (distance >= 11.90D && distance > 1.0E-6D) {
                 Vec3 radial = fromAnchor.scale(1.0D / distance);
                 Vec3 velocity = player.getDeltaMovement();
                 double outward = velocity.dot(radial);
-                if (outward > 0.0D) player.setDeltaMovement(velocity.subtract(radial.scale(outward)));
+
+                // A taut rope cancels only velocity directed away from its anchor.
+                // Tangential speed is untouched, so the player can swing like a pendulum.
+                if (outward > 0.0D) {
+                    velocity = velocity.subtract(radial.scale(outward));
+                    player.setDeltaMovement(velocity);
+                    player.hurtMarked = true;
+                }
 
                 if (distance > 12.0D) {
                     Vec3 corrected = anchor.add(radial.scale(12.0D))
                             .subtract(0.0D, player.getEyeHeight(), 0.0D);
                     player.move(MoverType.SELF, corrected.subtract(player.position()));
+                    player.fallDistance = 0.0F;
+                }
+
+                // Player velocity is normally client-authoritative. Explicitly sync the
+                // rope constraint so the local client does not keep predicting a free fall.
+                if (player instanceof net.minecraft.server.level.ServerPlayer serverPlayer) {
+                    serverPlayer.connection.send(new ClientboundSetEntityMotionPacket(player));
                 }
             }
             setPos(anchor);
