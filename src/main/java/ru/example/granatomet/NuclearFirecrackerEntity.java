@@ -1,0 +1,54 @@
+package ru.example.granatomet;
+
+import net.minecraft.core.BlockPos;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.protocol.Packet;
+import net.minecraft.network.protocol.game.ClientGamePacketListener;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.phys.Vec3;
+import net.minecraftforge.network.NetworkHooks;
+import java.util.UUID;
+
+public class NuclearFirecrackerEntity extends Entity {
+    private UUID ownerId;
+    private Vec3 target = Vec3.ZERO;
+    private int age;
+    public NuclearFirecrackerEntity(EntityType<? extends NuclearFirecrackerEntity> type, Level level) { super(type, level); }
+    public void setOwner(Player player) { ownerId = player.getUUID(); }
+    public void setTarget(Vec3 point) { target = point; }
+    @Override public void tick() {
+        super.tick(); age++;
+        if (level().isClientSide) return;
+        Vec3 destination = target.add(0, 0.7D, 0);
+        Vec3 delta = destination.subtract(position());
+        if (age >= 100 || delta.length() < 1.2D) detonate();
+        else {
+            Vec3 motion = delta.scale(1.0D / Math.max(1.0D, 101 - age));
+            setDeltaMovement(motion); setPos(position().add(motion));
+            if (level() instanceof ServerLevel server && age % 2 == 0)
+                server.sendParticles(net.minecraft.core.particles.ParticleTypes.SMOKE, getX(), getY(), getZ(), 8, 0.25D, 0.25D, 0.25D, 0.01D);
+        }
+    }
+    private void detonate() {
+        if (!(level() instanceof ServerLevel server)) return;
+        Player owner = ownerId == null ? null : server.getPlayerByUUID(ownerId);
+        server.explode(this, target.x, target.y, target.z, 120.0F, Level.ExplosionInteraction.TNT);
+        // Turn the visible surface and exposed crater walls into netherrack.
+        BlockPos center = BlockPos.containing(target);
+        int radius = 32;
+        for (BlockPos pos : BlockPos.betweenClosed(center.offset(-radius, -radius, -radius), center.offset(radius, radius, radius))) {
+            if (pos.distToCenterSqr(target) > radius * radius) continue;
+            if (server.isEmptyBlock(pos) && !server.isEmptyBlock(pos.below()))
+                server.setBlock(pos.below(), net.minecraft.world.level.block.Blocks.NETHERRACK.defaultBlockState(), 3);
+        }
+        discard();
+    }
+    @Override protected void defineSynchedData() {}
+    @Override protected void addAdditionalSaveData(CompoundTag t) { if(ownerId!=null)t.putUUID("Owner",ownerId);t.putDouble("TX",target.x);t.putDouble("TY",target.y);t.putDouble("TZ",target.z);t.putInt("Age",age); }
+    @Override protected void readAdditionalSaveData(CompoundTag t) { if(t.hasUUID("Owner"))ownerId=t.getUUID("Owner");target=new Vec3(t.getDouble("TX"),t.getDouble("TY"),t.getDouble("TZ"));age=t.getInt("Age"); }
+    @Override public Packet<ClientGamePacketListener> getAddEntityPacket() { return NetworkHooks.getEntitySpawningPacket(this); }
+}
