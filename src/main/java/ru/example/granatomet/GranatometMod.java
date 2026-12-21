@@ -100,6 +100,8 @@ public class GranatometMod {
             () -> new InfernoBladeItem(new Item.Properties()));
     public static final RegistryObject<Item> SERENADE = ITEMS.register("serenade",
             () -> new SerenadeItem(new Item.Properties()));
+    public static final RegistryObject<Item> MIC_ARMOUR_HEART = ITEMS.register("mic_armour_heart",
+            () -> new MicArmourHeartItem(new Item.Properties().stacksTo(1).durability(1337)));
     public static final RegistryObject<Item> MALACHITE_GLOVE = ITEMS.register("malachite_glove",
             () -> new MalachiteGloveItem(new Item.Properties().stacksTo(1)));
     public static final RegistryObject<Item> DELAYED_DAMAGE_CLOCK = ITEMS.register("delayed_damage_clock",
