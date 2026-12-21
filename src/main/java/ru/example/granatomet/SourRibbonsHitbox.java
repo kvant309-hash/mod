@@ -67,7 +67,15 @@ public class SourRibbonsHitbox extends ArmorStand {
     @Override public void tick() {
         super.tick();
         setNoGravity(true);
-        if (tickCount > 200 || (tentacleId != null && level() instanceof ServerLevel s && s.getEntity(tentacleId) == null)) discard();
+        if (level() instanceof ServerLevel server) {
+            Entity tether = tentacleId == null ? null : server.getEntity(tentacleId);
+            // The weak point exists for the entire active grab. It is cleaned up when
+            // the tether is gone or no longer holds a target, not after an arbitrary
+            // ten-second timer that could silently make the captured mob invulnerable.
+            if (!(tether instanceof SourRibbonsEntity ribbons) || !ribbons.isHoldingTarget()) {
+                discard();
+            }
+        }
     }
     @Override public void addAdditionalSaveData(CompoundTag t) {
         super.addAdditionalSaveData(t);
