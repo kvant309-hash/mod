@@ -7,13 +7,14 @@ import java.util.function.Consumer;
 public final class PocketBilliards {
     private static final double LEFT_RAIL = 31.0D;
     private static final double RIGHT_RAIL = 353.0D;
-    private static final double TOP_RAIL = 160.0D;
-    private static final double BOTTOM_RAIL = 190.0D;
+    private static final double TOP_RAIL = 151.0D;
+    private static final double BOTTOM_RAIL = 197.0D;
     private static final double BALL_RADIUS = 4.2D;
     private static final double POCKET_RADIUS_SQUARED = 9.0D * 9.0D;
+    private static final int PHYSICS_SUBSTEPS = 4;
     private static final double[][] POCKETS = {
-            {31.0D, 158.0D}, {192.0D, 158.0D}, {353.0D, 158.0D},
-            {31.0D, 192.0D}, {192.0D, 192.0D}, {353.0D, 192.0D}
+            {27.0D, 151.0D}, {192.0D, 151.0D}, {357.0D, 151.0D},
+            {27.0D, 197.0D}, {192.0D, 197.0D}, {357.0D, 197.0D}
     };
 
     private PocketBilliards() {
@@ -55,64 +56,79 @@ public final class PocketBilliards {
     public static int remainingObjectBalls(List<Ball> balls) {
         int remaining = 0;
         for (Ball ball : balls) {
-            if (!ball.cue && !ball.potted) remaining++;
+            if (!ball.cue && !ball.potted) {
+                remaining++;
+            }
         }
         return remaining;
     }
 
     public static void tick(List<Ball> balls, Consumer<Ball> pottedCallback) {
-        for (Ball ball : balls) {
-            if (!ball.potted) {
-                ball.x += ball.vx;
-                ball.y += ball.vy;
-            }
-        }
-
-        for (int first = 0; first < balls.size(); first++) {
-            Ball a = balls.get(first);
-            if (a.potted) continue;
-            for (int second = first + 1; second < balls.size(); second++) {
-                Ball b = balls.get(second);
-                if (!b.potted) collide(a, b);
-            }
-        }
-
-        for (Ball ball : balls) {
-            if (ball.potted) continue;
-            if (insidePocket(ball.x, ball.y)) {
-                if (ball.cue) {
-                    ball.x = 90.0D;
-                    ball.y = 175.0D;
-                    ball.vx = 0.0D;
-                    ball.vy = 0.0D;
-                } else {
-                    ball.potted = true;
-                    ball.vx = 0.0D;
-                    ball.vy = 0.0D;
-                    pottedCallback.accept(ball);
+        for (int step = 0; step < PHYSICS_SUBSTEPS; step++) {
+            for (Ball ball : balls) {
+                if (!ball.potted) {
+                    ball.x += ball.vx / PHYSICS_SUBSTEPS;
+                    ball.y += ball.vy / PHYSICS_SUBSTEPS;
                 }
-                continue;
             }
 
-            if (ball.x < LEFT_RAIL + BALL_RADIUS) {
-                ball.x = LEFT_RAIL + BALL_RADIUS;
-                ball.vx = Math.abs(ball.vx) * 0.88D;
-            } else if (ball.x > RIGHT_RAIL - BALL_RADIUS) {
-                ball.x = RIGHT_RAIL - BALL_RADIUS;
-                ball.vx = -Math.abs(ball.vx) * 0.88D;
-            }
-            if (ball.y < TOP_RAIL + BALL_RADIUS) {
-                ball.y = TOP_RAIL + BALL_RADIUS;
-                ball.vy = Math.abs(ball.vy) * 0.88D;
-            } else if (ball.y > BOTTOM_RAIL - BALL_RADIUS) {
-                ball.y = BOTTOM_RAIL - BALL_RADIUS;
-                ball.vy = -Math.abs(ball.vy) * 0.88D;
+            for (int first = 0; first < balls.size(); first++) {
+                Ball a = balls.get(first);
+                if (a.potted) {
+                    continue;
+                }
+                for (int second = first + 1; second < balls.size(); second++) {
+                    Ball b = balls.get(second);
+                    if (!b.potted) {
+                        collide(a, b);
+                    }
+                }
             }
 
-            ball.vx *= 0.986D;
-            ball.vy *= 0.986D;
-            if (Math.abs(ball.vx) < 0.025D) ball.vx = 0.0D;
-            if (Math.abs(ball.vy) < 0.025D) ball.vy = 0.0D;
+            for (Ball ball : balls) {
+                if (ball.potted) {
+                    continue;
+                }
+                if (insidePocket(ball.x, ball.y)) {
+                    if (ball.cue) {
+                        ball.x = 90.0D;
+                        ball.y = 175.0D;
+                        ball.vx = 0.0D;
+                        ball.vy = 0.0D;
+                    } else {
+                        ball.potted = true;
+                        ball.vx = 0.0D;
+                        ball.vy = 0.0D;
+                        pottedCallback.accept(ball);
+                    }
+                    continue;
+                }
+
+                if (ball.x < LEFT_RAIL + BALL_RADIUS) {
+                    ball.x = LEFT_RAIL + BALL_RADIUS;
+                    ball.vx = Math.abs(ball.vx) * 0.88D;
+                } else if (ball.x > RIGHT_RAIL - BALL_RADIUS) {
+                    ball.x = RIGHT_RAIL - BALL_RADIUS;
+                    ball.vx = -Math.abs(ball.vx) * 0.88D;
+                }
+                if (ball.y < TOP_RAIL + BALL_RADIUS) {
+                    ball.y = TOP_RAIL + BALL_RADIUS;
+                    ball.vy = Math.abs(ball.vy) * 0.88D;
+                } else if (ball.y > BOTTOM_RAIL - BALL_RADIUS) {
+                    ball.y = BOTTOM_RAIL - BALL_RADIUS;
+                    ball.vy = -Math.abs(ball.vy) * 0.88D;
+                }
+
+                double friction = Math.pow(0.986D, 1.0D / PHYSICS_SUBSTEPS);
+                ball.vx *= friction;
+                ball.vy *= friction;
+                if (Math.abs(ball.vx) < 0.025D) {
+                    ball.vx = 0.0D;
+                }
+                if (Math.abs(ball.vy) < 0.025D) {
+                    ball.vy = 0.0D;
+                }
+            }
         }
     }
 
@@ -120,7 +136,9 @@ public final class PocketBilliards {
         for (double[] pocket : POCKETS) {
             double dx = x - pocket[0];
             double dy = y - pocket[1];
-            if (dx * dx + dy * dy <= POCKET_RADIUS_SQUARED) return true;
+            if (dx * dx + dy * dy <= POCKET_RADIUS_SQUARED) {
+                return true;
+            }
         }
         return false;
     }
@@ -130,7 +148,9 @@ public final class PocketBilliards {
         double dy = b.y - a.y;
         double distanceSquared = dx * dx + dy * dy;
         double diameter = BALL_RADIUS * 2.0D;
-        if (distanceSquared <= 0.0001D || distanceSquared >= diameter * diameter) return;
+        if (distanceSquared <= 0.0001D || distanceSquared >= diameter * diameter) {
+            return;
+        }
 
         double distance = Math.sqrt(distanceSquared);
         double nx = dx / distance;
