@@ -79,7 +79,7 @@ public class SourRibbonsRenderer extends EntityRenderer<SourRibbonsEntity> {
             }
             rope.points[0] = start;
             rope.points[ROPE_SEGMENTS] = end;
-            VertexConsumer out = buffers.getBuffer(RenderType.entityCutout(SEGMENT));
+            VertexConsumer out = buffers.getBuffer(RenderType.entityCutoutNoCull(SEGMENT));
             Matrix4f matrix = pose.last().pose();
             for (int i = 0; i < ROPE_SEGMENTS; i++) {
                 Vec3 p1 = rope.points[i].subtract(entity.getPosition(partial));
@@ -99,7 +99,7 @@ public class SourRibbonsRenderer extends EntityRenderer<SourRibbonsEntity> {
                 double rx = Math.max(0.34D, captured.getBbWidth() * 0.58D);
                 double rz = rx;
                 double halfHeight = Math.max(0.35D, captured.getBbHeight() * 0.43D);
-                VertexConsumer coils = buffers.getBuffer(RenderType.entityCutout(SEGMENT));
+                VertexConsumer coils = buffers.getBuffer(RenderType.entityCutoutNoCull(SEGMENT));
                 int steps = 48;
                 for (int i = 0; i < steps; i++) {
                     double a = i / (double) steps * Math.PI * 6.0D;
