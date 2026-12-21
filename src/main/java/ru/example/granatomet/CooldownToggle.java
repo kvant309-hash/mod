@@ -27,7 +27,7 @@ public final class CooldownToggle {
     private static java.util.List<Item> cooldownItems() {
         return java.util.List.of(GranatometMod.DAGON.get(), GranatometMod.DAGON_II.get(), GranatometMod.DAGON_III.get(),
                 GranatometMod.DAGON_IV.get(), GranatometMod.DAGON_V.get(), GranatometMod.MEAT_HOOK.get(),
-                GranatometMod.PSI_AMULET.get(), GranatometMod.WITHER_STAFF.get(), GranatometMod.STAFF_OF_EXTINCTION.get(),
+                GranatometMod.PSI_AMULET.get(), GranatometMod.SOUR_RIBBONS.get(), GranatometMod.WITHER_STAFF.get(), GranatometMod.STAFF_OF_EXTINCTION.get(),
                 GranatometMod.GRANATOMET.get(), GranatometMod.MALACHITE_GRANATOMET.get(),
                 GranatometMod.DUNE_SABRE.get(), GranatometMod.INTELLIGENT_BLADE.get(), GranatometMod.SERENADE.get(), GranatometMod.LIVING_FIRECRACKERS.get(),
                 GranatometMod.MEGAGANDON.get(), GranatometMod.MALACHITE_GLOVE.get(), GranatometMod.END_DAGGER.get(),
