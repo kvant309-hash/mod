@@ -100,6 +100,11 @@ public class GranatometMod {
             () -> new InfernoBladeItem(new Item.Properties()));
     public static final RegistryObject<Item> SERENADE = ITEMS.register("serenade",
             () -> new SerenadeItem(new Item.Properties()));
+    public static final RegistryObject<Item> LIVING_FIRECRACKERS = ITEMS.register("living_firecrackers", () -> new LivingFirecrackersItem(new Item.Properties()));
+    public static final RegistryObject<EntityType<LivingFirecrackerProjectile>> LIVING_FIRECRACKER = ENTITIES.register("living_firecracker",
+            () -> EntityType.Builder.<LivingFirecrackerProjectile>of(LivingFirecrackerProjectile::new, MobCategory.MISC).sized(0.22F, 0.22F).clientTrackingRange(12).updateInterval(1).build("living_firecracker"));
+    public static final RegistryObject<EntityType<NuclearFirecrackerEntity>> NUCLEAR_FIRECRACKER = ENTITIES.register("nuclear_firecracker",
+            () -> EntityType.Builder.<NuclearFirecrackerEntity>of(NuclearFirecrackerEntity::new, MobCategory.MISC).sized(1.0F, 1.0F).clientTrackingRange(16).updateInterval(1).build("nuclear_firecracker"));
     public static final RegistryObject<Item> MIC_ARMOUR_HEART = ITEMS.register("mic_armour_heart",
             () -> new MicArmourHeartItem(new Item.Properties().stacksTo(1).durability(1337)));
     public static final RegistryObject<Item> MALACHITE_GLOVE = ITEMS.register("malachite_glove",
@@ -226,6 +231,7 @@ public class GranatometMod {
                 output.accept(INFERNO_BLADE.get());
                 output.accept(SERENADE.get());
                 output.accept(MIC_ARMOUR_HEART.get());
+                output.accept(LIVING_FIRECRACKERS.get());
                 output.accept(MEGAGANDON.get());
                 output.accept(MALACHITE_GLOVE.get());
                 output.accept(END_DAGGER.get());
