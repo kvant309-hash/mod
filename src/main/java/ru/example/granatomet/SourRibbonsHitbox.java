@@ -20,7 +20,7 @@ public class SourRibbonsHitbox extends Entity {
     public void setOwner(Player p) { if (p != null) ownerId = p.getUUID(); }
     public void setTentacle(SourRibbonsEntity e) { tentacleId = e.getUUID(); }
     @Override public boolean hurt(DamageSource source, float amount) {
-        if (level().isClientSide || amount <= 0 || (source.getEntity() != null && source.getEntity().getUUID().equals(ownerId))) return false;
+        if (level().isClientSide || amount <= 0) return false;
         health -= amount;
         if (health <= 0) {
             if (level() instanceof net.minecraft.server.level.ServerLevel s && tentacleId != null) {
