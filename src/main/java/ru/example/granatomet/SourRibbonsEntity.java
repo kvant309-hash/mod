@@ -23,6 +23,7 @@ import java.util.UUID;
 public class SourRibbonsEntity extends Entity {
     private static final EntityDataAccessor<Optional<UUID>> OWNER = SynchedEntityData.defineId(SourRibbonsEntity.class, EntityDataSerializers.OPTIONAL_UUID);
     private static final EntityDataAccessor<Optional<UUID>> VICTIM = SynchedEntityData.defineId(SourRibbonsEntity.class, EntityDataSerializers.OPTIONAL_UUID);
+    private static final EntityDataAccessor<Integer> VICTIM_ENTITY_ID = SynchedEntityData.defineId(SourRibbonsEntity.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Boolean> LATCHED = SynchedEntityData.defineId(SourRibbonsEntity.class, EntityDataSerializers.BOOLEAN);
     private UUID hitboxId;
     private Vec3 anchor = Vec3.ZERO, previousVictimPos = Vec3.ZERO, victimVelocity = Vec3.ZERO;
@@ -31,7 +32,7 @@ public class SourRibbonsEntity extends Entity {
 
     public SourRibbonsEntity(EntityType<? extends SourRibbonsEntity> type, Level level) { super(type, level); noPhysics = true; }
     @Override protected void defineSynchedData() {
-        entityData.define(OWNER, Optional.empty()); entityData.define(VICTIM, Optional.empty()); entityData.define(LATCHED, false);
+        entityData.define(OWNER, Optional.empty()); entityData.define(VICTIM, Optional.empty()); entityData.define(VICTIM_ENTITY_ID, -1); entityData.define(LATCHED, false);
     }
     public void setOwner(Player p) { entityData.set(OWNER, Optional.of(p.getUUID())); }
     public Player owner() { return entityData.get(OWNER).map(level()::getPlayerByUUID).orElse(null); }
@@ -43,11 +44,11 @@ public class SourRibbonsEntity extends Entity {
     }
     public LivingEntity victim() {
         UUID id = entityData.get(VICTIM).orElse(null);
-        Entity e = id == null ? null : (level() instanceof ServerLevel s ? s.getEntity(id) : level().getPlayerByUUID(id));
+        Entity e = level().isClientSide ? level().getEntity(entityData.get(VICTIM_ENTITY_ID)) : (id == null ? null : ((ServerLevel) level()).getEntity(id));
         return e instanceof LivingEntity l ? l : null;
     }
     private void catchTarget(LivingEntity target) {
-        entityData.set(VICTIM, Optional.of(target.getUUID()));
+        entityData.set(VICTIM, Optional.of(target.getUUID())); entityData.set(VICTIM_ENTITY_ID, target.getId());
         previousVictimPos = target.position();
         victimVelocity = Vec3.ZERO;
         setPos(target.getX(), target.getY() + target.getBbHeight() * 0.5D, target.getZ());
@@ -65,7 +66,7 @@ public class SourRibbonsEntity extends Entity {
             target.hasImpulse = true;
             target.hurtMarked = true;
         }
-        entityData.set(VICTIM, Optional.empty());
+        entityData.set(VICTIM, Optional.empty()); entityData.set(VICTIM_ENTITY_ID, -1);
         removeHitbox();
         discard();
     }
