@@ -29,6 +29,7 @@ public class SourRibbonsEntity extends Entity {
     private UUID hitboxId;
     private Vec3 anchor = Vec3.ZERO;
     private Vec3 victimVelocity = Vec3.ZERO;
+    private double victimRopeLength = 12.0D;
     private int age, hitCooldown;
     private boolean released, wasBlockColliding;
 
@@ -65,9 +66,10 @@ public class SourRibbonsEntity extends Entity {
     private void catchTarget(LivingEntity target) {
         entityData.set(VICTIM, Optional.of(target.getUUID()));
         entityData.set(VICTIM_ENTITY_ID, target.getId());
-        victimVelocity = Vec3.ZERO;
-        target.setNoGravity(true);
-        target.setDeltaMovement(Vec3.ZERO);
+        victimVelocity = target.getDeltaMovement();
+        Player player = owner();
+        victimRopeLength = player == null ? 12.0D : Math.max(2.0D, Math.min(12.0D, player.getEyePosition().distanceTo(target.position().add(0.0D, target.getBbHeight() * 0.5D, 0.0D))));
+        target.setNoGravity(false);
         setPos(target.getX(), target.getY() + target.getBbHeight() * 0.5D, target.getZ());
         SourRibbonsHitbox hitbox = new SourRibbonsHitbox(GranatometMod.SOUR_RIBBONS_HITBOX.get(), level());
         hitbox.setOwner(owner());
@@ -147,10 +149,23 @@ public class SourRibbonsEntity extends Entity {
             releaseWithVelocity();
             return;
         }
-        // The claw holds the victim at the exact point of impact; there is no automatic pull.
-        target.setNoGravity(true);
-        target.setDeltaMovement(Vec3.ZERO);
-        target.hurtMarked = true;
+        // Keep normal entity physics: the target can fall, move and retain momentum.
+        target.setNoGravity(false);
+        Vec3 tetherPoint = target.position().add(0.0D, target.getBbHeight() * 0.5D, 0.0D);
+        Vec3 fromPlayer = tetherPoint.subtract(player.getEyePosition());
+        double distance = fromPlayer.length();
+        if (distance > victimRopeLength && distance > 1.0E-6D) {
+            Vec3 radial = fromPlayer.scale(1.0D / distance);
+            Vec3 velocity = target.getDeltaMovement();
+            double outward = velocity.dot(radial);
+            if (outward > 0.0D) target.setDeltaMovement(velocity.subtract(radial.scale(outward)));
+            Vec3 corrected = player.getEyePosition().add(radial.scale(victimRopeLength))
+                    .subtract(0.0D, target.getBbHeight() * 0.5D, 0.0D);
+            target.setPos(corrected.x, corrected.y, corrected.z);
+            target.hasImpulse = true;
+            target.hurtMarked = true;
+        }
+        victimVelocity = target.getDeltaMovement();
         setPos(target.getX(), target.getY() + target.getBbHeight() * 0.5D, target.getZ());
         if (hitboxId != null && level() instanceof ServerLevel server) {
             Entity hitbox = server.getEntity(hitboxId);
@@ -244,6 +259,7 @@ public class SourRibbonsEntity extends Entity {
         tag.putDouble("VictimVelocityX", victimVelocity.x);
         tag.putDouble("VictimVelocityY", victimVelocity.y);
         tag.putDouble("VictimVelocityZ", victimVelocity.z);
+        tag.putDouble("VictimRopeLength", victimRopeLength);
     }
 
     @Override protected void readAdditionalSaveData(CompoundTag tag) {
@@ -254,6 +270,7 @@ public class SourRibbonsEntity extends Entity {
         age = tag.getInt("Age");
         if (tag.hasUUID("Hitbox")) hitboxId = tag.getUUID("Hitbox");
         victimVelocity = new Vec3(tag.getDouble("VictimVelocityX"), tag.getDouble("VictimVelocityY"), tag.getDouble("VictimVelocityZ"));
+        victimRopeLength = tag.contains("VictimRopeLength") ? tag.getDouble("VictimRopeLength") : 12.0D;
     }
 
     @Override public Packet<ClientGamePacketListener> getAddEntityPacket() {
