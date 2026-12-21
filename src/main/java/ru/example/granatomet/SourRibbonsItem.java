@@ -74,6 +74,7 @@ public class SourRibbonsItem extends SwordItem implements SusloEnchantedItem, Co
         tooltip.add(Component.literal("Ближняя атака: 9 магического урона.").withStyle(ChatFormatting.GRAY));
         tooltip.add(Component.literal("ПКМ: выпустить щупальце; удерживай для захвата.").withStyle(ChatFormatting.GRAY));
         tooltip.add(Component.literal("Удержание захваченной цели: 20 сусла/сек.").withStyle(ChatFormatting.DARK_GRAY));
-        tooltip.add(Component.literal("ЛКМ по захваченной цели: притянуть и замедлить III на 5 сек.").withStyle(ChatFormatting.DARK_GRAY));
+        tooltip.add(Component.literal("ЛКМ: притянуть захваченную цель; при зацепе за блок — подтянуть себя.").withStyle(ChatFormatting.DARK_GRAY));
+        tooltip.add(Component.literal("Притянутая цель получает Замедление III на 5 секунд.").withStyle(ChatFormatting.DARK_GRAY));
     }
 }
