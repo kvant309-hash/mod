@@ -28,8 +28,7 @@ public class LivingFirecrackersItem extends Item implements SusloEnchantedItem, 
             if (!level.isClientSide) {
                 int next = (mode(stack) + 1) % 3;
                 stack.getOrCreateTag().putInt(MODE, next);
-                player.displayClientMessage(Component.translatable("tooltip.granatomet.firecrackers.mode",
-                        Component.translatable("tooltip.granatomet.firecrackers.mode." + next)).withStyle(ChatFormatting.GOLD), true);
+                SusloNetwork.sendFirecrackerModeToast((ServerPlayer) player, next);
             }
             return InteractionResultHolder.sidedSuccess(stack, level.isClientSide);
         }
