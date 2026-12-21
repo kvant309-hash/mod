@@ -26,6 +26,7 @@ public class SourRibbonsEntity extends Entity {
     private static final EntityDataAccessor<Optional<UUID>> VICTIM = SynchedEntityData.defineId(SourRibbonsEntity.class, EntityDataSerializers.OPTIONAL_UUID);
     private static final EntityDataAccessor<Integer> VICTIM_ENTITY_ID = SynchedEntityData.defineId(SourRibbonsEntity.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Boolean> LATCHED = SynchedEntityData.defineId(SourRibbonsEntity.class, EntityDataSerializers.BOOLEAN);
+    private static final EntityDataAccessor<Float> ROPE_LENGTH = SynchedEntityData.defineId(SourRibbonsEntity.class, EntityDataSerializers.FLOAT);
     private UUID hitboxId;
     private Vec3 anchor = Vec3.ZERO;
     private Vec3 victimVelocity = Vec3.ZERO;
@@ -43,6 +44,7 @@ public class SourRibbonsEntity extends Entity {
         entityData.define(VICTIM, Optional.empty());
         entityData.define(VICTIM_ENTITY_ID, -1);
         entityData.define(LATCHED, false);
+        entityData.define(ROPE_LENGTH, 12.0F);
     }
 
     public void setOwner(Player player) { entityData.set(OWNER, Optional.of(player.getUUID())); }
@@ -50,6 +52,7 @@ public class SourRibbonsEntity extends Entity {
     public boolean isOwnedBy(Player player) { return entityData.get(OWNER).filter(player.getUUID()::equals).isPresent(); }
     public boolean isHoldingTarget() { return entityData.get(VICTIM).isPresent(); }
     public boolean isLatched() { return entityData.get(LATCHED); }
+    public double ropeLength() { return isHoldingTarget() ? entityData.get(ROPE_LENGTH) : 12.0D; }
 
     public static SourRibbonsEntity findOwned(Level level, Player player) {
         return level.getEntitiesOfClass(SourRibbonsEntity.class, player.getBoundingBox().inflate(32),
@@ -69,6 +72,7 @@ public class SourRibbonsEntity extends Entity {
         victimVelocity = target.getDeltaMovement();
         Player player = owner();
         victimRopeLength = player == null ? 12.0D : Math.max(2.0D, Math.min(12.0D, player.getEyePosition().distanceTo(target.position().add(0.0D, target.getBbHeight() * 0.5D, 0.0D))));
+        entityData.set(ROPE_LENGTH, (float) victimRopeLength);
         target.setNoGravity(false);
         setPos(target.getX(), target.getY() + target.getBbHeight() * 0.5D, target.getZ());
         SourRibbonsHitbox hitbox = new SourRibbonsHitbox(GranatometMod.SOUR_RIBBONS_HITBOX.get(), level());
@@ -314,6 +318,7 @@ public class SourRibbonsEntity extends Entity {
         if (tag.hasUUID("Hitbox")) hitboxId = tag.getUUID("Hitbox");
         victimVelocity = new Vec3(tag.getDouble("VictimVelocityX"), tag.getDouble("VictimVelocityY"), tag.getDouble("VictimVelocityZ"));
         victimRopeLength = tag.contains("VictimRopeLength") ? tag.getDouble("VictimRopeLength") : 12.0D;
+        entityData.set(ROPE_LENGTH, (float) victimRopeLength);
         victimImpactCooldown = tag.getInt("VictimImpactCooldown");
     }
 
