@@ -22,9 +22,6 @@ public class LivingFirecrackersItem extends Item implements SusloEnchantedItem, 
     private static final String MODE = "LivingFirecrackersMode";
     public LivingFirecrackersItem(Properties properties) { super(properties.stacksTo(1)); }
     public static int mode(ItemStack stack) { return Math.floorMod(stack.getOrCreateTag().getInt(MODE), 3); }
-    private static double cost(Player player, ItemStack stack, double base) {
-        return SusloManager.getEffectiveCost(base, stack, player);
-    }
     @Override public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand hand) {
         ItemStack stack = player.getItemInHand(hand);
         if (player.isShiftKeyDown()) {
