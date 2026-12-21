@@ -137,7 +137,7 @@ public class GranatometMod {
     public static final RegistryObject<Item> SUSLO_BREW = ITEMS.register("suslo_brew", () -> new SusloBrewItem(new Item.Properties()));
     public static final RegistryObject<Item> WARDEN_SOUL = ITEMS.register("warden_soul", () -> new Item(new Item.Properties()));
     public static final RegistryObject<Item> PSI_AMULET = ITEMS.register("psi_amulet", () -> new PsiAmuletItem(new Item.Properties()));
-    public static final RegistryObject<Item> MEAT_HOOK = ITEMS.register("meat_hook", () -> new MeatHookItem(new Item.Properties().stacksTo(1).durability(375)));
+    public static final RegistryObject<Item> MEAT_HOOK = ITEMS.register("meat_hook", () -> new MeatHookItem(new Item.Properties().stacksTo(1).durability(375)));\n    public static final RegistryObject<Item> SOUR_RIBBONS = ITEMS.register("sour_ribbons", () -> new SourRibbonsItem(new Item.Properties()));\n    public static final RegistryObject<EntityType<SourRibbonsEntity>> SOUR_RIBBONS_ENTITY = ENTITIES.register("sour_ribbons_entity", () -> EntityType.Builder.<SourRibbonsEntity>of(SourRibbonsEntity::new, MobCategory.MISC).sized(0.25F,0.25F).clientTrackingRange(16).updateInterval(1).build("sour_ribbons_entity"));\n    public static final RegistryObject<EntityType<SourRibbonsHitbox>> SOUR_RIBBONS_HITBOX = ENTITIES.register("sour_ribbons_hitbox", () -> EntityType.Builder.<SourRibbonsHitbox>of(SourRibbonsHitbox::new, MobCategory.MISC).sized(0.45F,0.45F).clientTrackingRange(8).updateInterval(1).build("sour_ribbons_hitbox"));
     public static final RegistryObject<Item> HOOK_CHAIN = ITEMS.register("hook_chain", () -> new Item(new Item.Properties().stacksTo(1)));
     public static final RegistryObject<EntityType<MeatHookProjectile>> MEAT_HOOK_PROJECTILE = ENTITIES.register("meat_hook_projectile",
             () -> EntityType.Builder.<MeatHookProjectile>of(MeatHookProjectile::new, MobCategory.MISC).sized(0.50F, 0.50F).clientTrackingRange(10).updateInterval(1).build("meat_hook_projectile"));
@@ -249,7 +249,7 @@ public class GranatometMod {
                 output.accept(DAGON_IV.get());
                 output.accept(DAGON_V.get());
                 output.accept(DAGON_CORE.get());
-                output.accept(MEAT_HOOK.get());
+                output.accept(MEAT_HOOK.get());\n                output.accept(SOUR_RIBBONS.get());
                 output.accept(HOOK_CHAIN.get());
                 output.accept(PSI_AMULET.get());
                 output.accept(WARDEN_SOUL.get());
