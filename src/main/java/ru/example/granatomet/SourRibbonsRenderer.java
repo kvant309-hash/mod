@@ -11,7 +11,7 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.phys.Vec3;
 import org.joml.Matrix4f;
-import java.util.HashMap;
+import java.util.WeakHashMap;
 import java.util.Map;
 
 public class SourRibbonsRenderer extends EntityRenderer<SourRibbonsEntity> {
@@ -19,7 +19,7 @@ public class SourRibbonsRenderer extends EntityRenderer<SourRibbonsEntity> {
     private static final ResourceLocation HAND = new ResourceLocation("granatomet", "textures/entity/sour_ribbon_hand.png");
     private static final int ROPE_SEGMENTS = 24;
     private static final int SOLVER_ITERATIONS = 7;
-    private static final Map<Integer, RopeState> ROPE_STATES = new HashMap<>();
+    private static final Map<SourRibbonsEntity, RopeState> ROPE_STATES = new WeakHashMap<>();
 
     private static final class RopeState {
         final Vec3[] points = new Vec3[ROPE_SEGMENTS + 1];
@@ -72,7 +72,7 @@ public class SourRibbonsRenderer extends EntityRenderer<SourRibbonsEntity> {
         if (owner != null) {
             Vec3 start = owner.getPosition(partial).add(0, owner.getBbHeight() * 0.78D, 0);
             Vec3 end = entity.getPosition(partial);
-            RopeState rope = ROPE_STATES.computeIfAbsent(entity.getId(), id -> new RopeState(start, end));
+            RopeState rope = ROPE_STATES.computeIfAbsent(entity, key -> new RopeState(start, end));
             if (rope.lastTick != entity.tickCount) {
                 rope.step(start, end, entity.ropeLength());
                 rope.lastTick = entity.tickCount;
