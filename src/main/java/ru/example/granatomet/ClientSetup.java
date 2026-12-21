@@ -35,6 +35,10 @@ public class ClientSetup {
 
     public static void registerRenderers(EntityRenderersEvent.RegisterRenderers event) {
         event.registerEntityRenderer(GranatometMod.SNARYAD_PROJECTILE.get(), ThrownItemRenderer::new);
+        event.registerEntityRenderer(GranatometMod.LIVING_FIRECRACKER.get(),
+                context -> new FirecrackerEntityRenderer<>(context, new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.FIREWORK_ROCKET)));
+        event.registerEntityRenderer(GranatometMod.NUCLEAR_FIRECRACKER.get(),
+                context -> new FirecrackerEntityRenderer<>(context, new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.TNT)));
         event.registerBlockEntityRenderer(GranatometMod.BIOETHANOL_STATION_BE.get(), BioethanolStationRenderer::new);
         event.registerEntityRenderer(GranatometMod.MEAT_HOOK_PROJECTILE.get(), MeatHookRenderer::new);
         event.registerEntityRenderer(GranatometMod.GNOME_BASTARD.get(), GnomeBastardRenderer::new);
