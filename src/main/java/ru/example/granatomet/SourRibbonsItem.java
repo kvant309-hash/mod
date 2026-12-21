@@ -71,6 +71,7 @@ public class SourRibbonsItem extends SwordItem implements SusloEnchantedItem, Co
 
     @Override public void appendHoverText(ItemStack stack, Level level, List<Component> tooltip, TooltipFlag flag) {
         super.appendHoverText(stack, level, tooltip, flag);
+        tooltip.add(Component.literal("Ближняя атака: 9 магического урона.").withStyle(ChatFormatting.GRAY));
         tooltip.add(Component.literal("ПКМ: выпустить щупальце; удерживай для захвата.").withStyle(ChatFormatting.GRAY));
         tooltip.add(Component.literal("Удержание захваченной цели: 20 сусла/сек.").withStyle(ChatFormatting.DARK_GRAY));
         tooltip.add(Component.literal("ЛКМ по захваченной цели: притянуть и замедлить III на 5 сек.").withStyle(ChatFormatting.DARK_GRAY));
