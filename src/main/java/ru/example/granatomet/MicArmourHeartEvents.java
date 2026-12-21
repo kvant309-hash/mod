@@ -52,8 +52,15 @@ public final class MicArmourHeartEvents {
   BlockPos center=player.blockPosition();double phase=player.tickCount*0.19D;
   for(int i=0;i<8;i++){
    double angle=phase+Math.PI*2.0D*i/8.0D;int x=net.minecraft.util.Mth.floor(player.getX()+Math.cos(angle)*radius);int z=net.minecraft.util.Mth.floor(player.getZ()+Math.sin(angle)*radius);
-   BlockPos pos=new BlockPos(x,center.getY(),z);if(pos.equals(center)||level.getBlockEntity(pos)!=null)continue;
-   BlockState state=level.getBlockState(pos);if(state.isAir()||!state.getFluidState().isEmpty())continue;
+   if(x==center.getX()&&z==center.getZ())continue;
+   BlockPos pos=null;
+   for(int dy=1;dy<=4;dy++){
+    BlockPos candidate=new BlockPos(x,center.getY()-dy,z);
+    BlockState candidateState=level.getBlockState(candidate);
+    if(!candidateState.isAir()&&candidateState.getFluidState().isEmpty()){pos=candidate;break;}
+   }
+   if(pos==null||level.getBlockEntity(pos)!=null)continue;
+   BlockState state=level.getBlockState(pos);
    level.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK,state),x+0.5D,pos.getY()+0.8D,z+0.5D,3,0.08D,0.05D,0.08D,0.15D+volume*2.65D);
   }
   level.sendParticles(ParticleTypes.CLOUD,player.getX(),player.getY()+0.08D,player.getZ(),2,radius*0.35D,0.02D,radius*0.35D,0.02D+volume*0.15D);
