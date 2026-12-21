@@ -130,9 +130,15 @@ public class LivingFirecrackerProjectile extends Entity {
         }
         server.sendParticles(net.minecraft.core.particles.ParticleTypes.EXPLOSION_EMITTER, getX(), getY(), getZ(), 1, 0, 0, 0, 0);
         Player owner = owner();
+        if (homing) {
+            // Creeper-strength blast; vanilla entity damage is suppressed so all damage remains magical.
+            getPersistentData().putBoolean("LivingFirecrackerCreeperBlast", true);
+            server.explode(this, getX(), getY(), getZ(), 3.0F, Level.ExplosionInteraction.MOB);
+        }
+        double radius = homing ? 3.0D : 1.5D;
         for (LivingEntity target : server.getEntitiesOfClass(LivingEntity.class,
-                new AABB(getX()-1.5D,getY()-1.5D,getZ()-1.5D,getX()+1.5D,getY()+1.5D,getZ()+1.5D),
-                e -> e.isAlive() && e != owner))
+                new AABB(getX()-radius,getY()-radius,getZ()-radius,getX()+radius,getY()+radius,getZ()+radius),
+                e -> e.isAlive() && e != owner && e.distanceToSqr(position()) <= radius * radius))
             MagicDamage.hurt(target, level(), owner, this, damage);
         discard();
     }
