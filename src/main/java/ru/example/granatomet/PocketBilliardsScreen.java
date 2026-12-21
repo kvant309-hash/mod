@@ -4,7 +4,6 @@ import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.util.Util;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.item.ItemStack;
 import java.util.List;
@@ -42,9 +41,7 @@ public class PocketBilliardsScreen extends AbstractContainerScreen<PocketMenu> {
         this.originY = (this.height - DESIGN_HEIGHT * this.uiScale) * 0.5D;
     }
 
-    @Override
-    public void tick() {
-        super.tick();
+    public void tickBilliards() {
         PocketBilliards.tick(balls, ball -> {
             if (!ball.isCue()) {
                 pottedCount++;
@@ -89,7 +86,7 @@ public class PocketBilliardsScreen extends AbstractContainerScreen<PocketMenu> {
         graphics.drawString(this.font, "Зажми ЛКМ на столе, наведи кий и отпусти для удара.", 12, 128, 0xFFE8E6EA, false);
         graphics.drawString(this.font, "Сила удара", 12, 140, 0xFFFFD18B, false);
 
-        long heldMillis = charging ? Math.max(0L, Util.getMillis() - chargeStarted) : 0L;
+        long heldMillis = charging ? Math.max(0L, System.currentTimeMillis() - chargeStarted) : 0L;
         float power = charging ? Math.min(1.0F, heldMillis / 1100.0F) : 0.0F;
         graphics.fill(91, 139, 280, 147, 0xFF17111D);
         graphics.fill(93, 141, 93 + (int) (185.0F * power), 145, 0xFFDD8D43);
@@ -191,7 +188,7 @@ public class PocketBilliardsScreen extends AbstractContainerScreen<PocketMenu> {
             if (inside(x, y, 25, 153, 334, 48) && !PocketBilliards.isMoving(balls)
                     && PocketBilliards.remainingObjectBalls(balls) > 0) {
                 charging = true;
-                chargeStarted = Util.getMillis();
+                chargeStarted = System.currentTimeMillis();
                 aimX = x;
                 aimY = y;
                 return true;
@@ -213,7 +210,7 @@ public class PocketBilliardsScreen extends AbstractContainerScreen<PocketMenu> {
             charging = false;
             aimX = (mouseX - originX) / uiScale;
             aimY = (mouseY - originY) / uiScale;
-            shoot(Util.getMillis() - chargeStarted);
+            shoot(System.currentTimeMillis() - chargeStarted);
             return true;
         }
         return super.mouseReleased(mouseX, mouseY, button);

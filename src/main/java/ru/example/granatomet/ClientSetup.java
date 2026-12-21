@@ -90,6 +90,9 @@ public class ClientSetup {
         if (recoilTicks > 0) recoilTicks--;
         if (serenadeDashCooldownTicks > 0) serenadeDashCooldownTicks--;
         Minecraft minecraft = Minecraft.getInstance();
+        if (minecraft.screen instanceof PocketBilliardsScreen pocketScreen) {
+            pocketScreen.tickBilliards();
+        }
         if (minecraft.player != null) {
             if (!minecraft.options.keyAttack.isDown()) serenadeDashAttackKeyHeld = false;
             if (minecraft.player.onGround()) serenadeDashUsed = false;
