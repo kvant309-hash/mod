@@ -13,6 +13,10 @@ public final class SourRibbonsEvents {
     public static void onAttack(AttackEntityEvent event) {
         var player = event.getEntity();
         if (player.level().isClientSide || !player.getMainHandItem().is(GranatometMod.SOUR_RIBBONS.get())) return;
+        // The weak point must remain attackable even while the owner holds RMB.
+        // Client input deliberately lets attacks aimed at this entity pass through.
+        if (event.getTarget() instanceof SourRibbonsHitbox) return;
+
         SourRibbonsEntity tentacle = SourRibbonsEntity.findOwned(player.level(), player);
 
         // LMB is the explicit pull command and only works while RMB use is still held.
@@ -26,7 +30,6 @@ public final class SourRibbonsEvents {
             tentacle.pullPlayerToAnchor();
             return;
         }
-        if (event.getTarget() instanceof SourRibbonsHitbox) return;
         if (event.getTarget() instanceof net.minecraft.world.entity.LivingEntity target) {
             event.setCanceled(true);
             MagicDamage.hurt(target, player.level(), player, player, 9.0F);
