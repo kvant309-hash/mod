@@ -180,6 +180,7 @@ public class GranatometMod {
             () -> EntityType.Builder.<SnaryadProjectile>of(SnaryadProjectile::new, MobCategory.MISC)
                     .sized(0.25F, 0.25F).clientTrackingRange(8).updateInterval(10).build("snaryad_projectile"));
     public static final RegistryObject<MobEffect> PSY_TERROR = EFFECTS.register("psy_terror", PsyTerrorEffect::new);
+    public static final RegistryObject<MobEffect> EUPHORIA = EFFECTS.register("euphoria", EuphoriaEffect::new);
     public static final RegistryObject<Enchantment> APEX = ENCHANTMENTS.register("apex", ApexEnchantment::new);
     public static final RegistryObject<Enchantment> ARCANE = ENCHANTMENTS.register("arcane", ArcaneEnchantment::new);
     public static final RegistryObject<Enchantment> VTORIACHOK = ENCHANTMENTS.register("vtoriachok", GranatometEnchantment::new);
@@ -222,6 +223,7 @@ public class GranatometMod {
                 output.accept(INTELLIGENT_BLADE.get());
                 output.accept(INFERNO_BLADE.get());
                 output.accept(SERENADE.get());
+                output.accept(MIC_ARMOUR_HEART.get());
                 output.accept(MEGAGANDON.get());
                 output.accept(MALACHITE_GLOVE.get());
                 output.accept(END_DAGGER.get());

@@ -114,5 +114,16 @@
   "tooltip.granatomet.stat.suslo_cost_per_second": "Расход сусла: %s в секунду",
   "tooltip.granatomet.stat.suslo_cost_per_stream": "Расход сусла: %s за струю",
   "tooltip.granatomet.stat.suslo_cost_per_axe": "Расход сусла: %s за топор",
-  "item.granatomet.managawk_thrown_axe": "Брошенный топор Манагавка"
+  "item.granatomet.managawk_thrown_axe": "Брошенный топор Манагавка",
+  "item.granatomet.mic_armour_heart": "Микрофон Армор Харта",
+  "effect.granatomet.euphoria": "ЕБЕЙШЕЕ СЧАСТЬЕ",
+  "tooltip.granatomet.mic.preset": "● Текущий пресет: %s",
+  "tooltip.granatomet.mic.cost": "Расход: %s сусла/сек. Прочность: 2/сек.",
+  "tooltip.granatomet.mic.madkid": "Пресет madk1d",
+  "tooltip.granatomet.mic.prince": "Пресет Тёмного Принца",
+  "tooltip.granatomet.mic.vvaby": "Пресет VVaby",
+  "tooltip.granatomet.mic.use": "Удерживай ПКМ. Shift+ПКМ — сменить пресет.",
+  "tooltip.granatomet.mic.madkid.detail": "Тошнота V и магический урон: 1–10/сек.; радиус 1–32.",
+  "tooltip.granatomet.mic.prince.detail": "Землетрясение: радиус 1–16; магический урон 1–15/сек.",
+  "tooltip.granatomet.mic.vvaby.detail": "Лечение 0,5–3 сердца/сек. в радиусе 1–20; счастье X."
 }

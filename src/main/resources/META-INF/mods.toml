@@ -40,3 +40,10 @@ mandatory=false
 versionRange="[5.14.1,)"
 ordering="AFTER"
 side="BOTH"
+
+[[dependencies.${mod_id}]]
+modId="plasmovoice"
+mandatory=true
+versionRange="[2.1.17,2.1.18)"
+ordering="AFTER"
+side="BOTH"

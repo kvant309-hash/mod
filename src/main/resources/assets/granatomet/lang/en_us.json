@@ -88,5 +88,16 @@
   "advancements.granatomet.tabellnoe.title": "Service Issue",
   "advancements.granatomet.tabellnoe.description": "Craft your first Dagon.",
   "advancements.granatomet.zakus.title": "Snack",
-  "advancements.granatomet.zakus.description": "Pick up your first Burmaldan."
+  "advancements.granatomet.zakus.description": "Pick up your first Burmaldan.",
+  "item.granatomet.mic_armour_heart": "Armor Heart Microphone",
+  "effect.granatomet.euphoria": "INSANE HAPPINESS",
+  "tooltip.granatomet.mic.preset": "● Current preset: %s",
+  "tooltip.granatomet.mic.cost": "Cost: %s Suslo/sec. Durability: 2/sec.",
+  "tooltip.granatomet.mic.madkid": "madk1d Preset",
+  "tooltip.granatomet.mic.prince": "Dark Prince Preset",
+  "tooltip.granatomet.mic.vvaby": "VVaby Preset",
+  "tooltip.granatomet.mic.use": "Hold right-click. Shift+right-click changes preset.",
+  "tooltip.granatomet.mic.madkid.detail": "Nausea V and magic damage: 1–10/sec; radius 1–32.",
+  "tooltip.granatomet.mic.prince.detail": "Earthquake: radius 1–16; magic damage 1–15/sec.",
+  "tooltip.granatomet.mic.vvaby.detail": "Heals 0.5–3 hearts/sec within radius 1–20; Happiness X."
 }

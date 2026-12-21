@@ -89,6 +89,7 @@ public final class SusloManager {
         if (stack.getItem() instanceof DuneSabreItem) return 50.0D;
         if (stack.getItem() instanceof IntelligentBladeItem) return 30.0D;
         if (stack.getItem() instanceof SerenadeItem) return 30.0D;
+        if (stack.getItem() instanceof MicArmourHeartItem) return 30.0D;
         if (stack.getItem() instanceof MegagandonItem) return 30.0D;
         if (stack.getItem() instanceof MalachiteGloveItem) return 100.0D;
         if (stack.getItem() instanceof EndDaggerItem) return 50.0D;
@@ -179,7 +180,7 @@ public final class SusloManager {
                     || stack.getItem() instanceof PsiAmuletItem || stack.getItem() instanceof WitherStaffItem
                     || stack.getItem() instanceof StaffOfExtinctionItem || stack.getItem() instanceof ArterItem
                     || stack.getItem() instanceof DuneSabreItem || stack.getItem() instanceof ManaganItem || stack.getItem() instanceof IntelligentBladeItem
-                    || stack.getItem() instanceof SerenadeItem || stack.getItem() instanceof MegagandonItem || stack.getItem() instanceof MalachiteGloveItem || stack.getItem() instanceof EndDaggerItem || stack.getItem() instanceof ManagawkItem || stack.getItem() instanceof InfernoBladeItem) return true;
+                    || stack.getItem() instanceof SerenadeItem || stack.getItem() instanceof MicArmourHeartItem || stack.getItem() instanceof MegagandonItem || stack.getItem() instanceof MalachiteGloveItem || stack.getItem() instanceof EndDaggerItem || stack.getItem() instanceof ManagawkItem || stack.getItem() instanceof InfernoBladeItem) return true;
         }
         return false;
     }

@@ -70,7 +70,7 @@ public final class SusloNetwork {
         CHANNEL.registerMessage(5, FinskiyFirePacket.class,
                 (msg, buffer) -> { }, buffer -> new FinskiyFirePacket(),
                 (msg, context) -> { context.get().enqueueWork(() -> { ServerPlayer player = context.get().getSender(); if (player != null && player.getMainHandItem().getItem() instanceof FinskiyIceItem) FinskiyIceItem.fire((net.minecraft.server.level.ServerLevel)player.level(), player, player.getMainHandItem()); }); context.get().setPacketHandled(true); });
-        CHANNEL.registerMessage(6, FinskiyScopeTogglePacket.class,
+        CHANNEL.registerMessage(7, MicVolumePacket.class,\n                (msg, buffer) -> buffer.writeFloat(msg.volume),\n                buffer -> new MicVolumePacket(buffer.readFloat()),\n                (msg, context) -> {\n                    context.get().enqueueWork(() -> {\n                        ServerPlayer player = context.get().getSender();\n                        if (player == null || !player.isUsingItem() || !(player.getUseItem().getItem() instanceof MicArmourHeartItem)) return;\n                        float volume = Math.max(0.0F, Math.min(1.0F, msg.volume));\n                        player.getPersistentData().putFloat(MicArmourHeartEvents.VOLUME_KEY, volume);\n                        player.getPersistentData().putLong(MicArmourHeartEvents.VOLUME_TICK_KEY, player.level().getGameTime());\n                    });\n                    context.get().setPacketHandled(true);\n                });\n        CHANNEL.registerMessage(8, MicPresetToastPacket.class,\n                (msg, buffer) -> buffer.writeInt(msg.preset),\n                buffer -> new MicPresetToastPacket(buffer.readInt()),\n                (msg, context) -> {\n                    context.get().enqueueWork(() -> net.minecraftforge.fml.DistExecutor.unsafeRunWhenOn(\n                            net.minecraftforge.api.distmarker.Dist.CLIENT,\n                            () -> () -> MicClientEvents.showPreset(msg.preset)));\n                    context.get().setPacketHandled(true);\n                });\n        CHANNEL.registerMessage(9, MicShakePacket.class,\n                (msg, buffer) -> buffer.writeFloat(msg.intensity),\n                buffer -> new MicShakePacket(buffer.readFloat()),\n                (msg, context) -> {\n                    context.get().enqueueWork(() -> net.minecraftforge.fml.DistExecutor.unsafeRunWhenOn(\n                            net.minecraftforge.api.distmarker.Dist.CLIENT,\n                            () -> () -> MicClientEvents.setShake(msg.intensity)));\n                    context.get().setPacketHandled(true);\n                });\n        CHANNEL.registerMessage(6, FinskiyScopeTogglePacket.class,
                 (msg, buffer) -> { }, buffer -> new FinskiyScopeTogglePacket(),
                 (msg, context) -> {
                     context.get().enqueueWork(() -> {
@@ -81,7 +81,7 @@ public final class SusloNetwork {
                 });
     }
 
-    public static void syncFinskiyScopeOff(ServerPlayer player) {
+    public static void sendMicPresetToast(ServerPlayer player, int preset) {\n        CHANNEL.send(PacketDistributor.PLAYER.with(() -> player), new MicPresetToastPacket(preset));\n    }\n\n    public static void sendMicShake(ServerPlayer player, float intensity) {\n        CHANNEL.send(PacketDistributor.PLAYER.with(() -> player), new MicShakePacket(intensity));\n    }\n\n    public static void syncFinskiyScopeOff(ServerPlayer player) {
         CHANNEL.send(PacketDistributor.PLAYER.with(() -> player), new FinskiyScopeOffPacket());
     }
 
@@ -93,7 +93,7 @@ public final class SusloNetwork {
         CHANNEL.send(PacketDistributor.PLAYER.with(() -> player), new SusloSyncPacket(value, show, insufficient));
     }
 
-    public static class FinskiyScopeOffPacket { }
+    public static class MicVolumePacket { final float volume; public MicVolumePacket(float volume) { this.volume = volume; } }\n    public static class MicPresetToastPacket { final int preset; public MicPresetToastPacket(int preset) { this.preset = preset; } }\n    public static class MicShakePacket { final float intensity; public MicShakePacket(float intensity) { this.intensity = intensity; } }\n    public static class FinskiyScopeOffPacket { }
     public static class FinskiyFirePacket { }
     public static class FinskiyScopeTogglePacket { }
     public static class SerenadeDashPacket { }
