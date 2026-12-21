@@ -147,6 +147,8 @@ public class ClientSetup {
         Minecraft minecraft = Minecraft.getInstance();
         if (minecraft.player == null || !(minecraft.player.getMainHandItem().getItem() instanceof SourRibbonsItem)
                 || !minecraft.player.isUsingItem()) return;
+        if (minecraft.hitResult instanceof net.minecraft.world.phys.EntityHitResult hit
+                && hit.getEntity() instanceof SourRibbonsHitbox) return;
         event.setCanceled(true); event.setSwingHand(false);
         SusloNetwork.CHANNEL.sendToServer(new SusloNetwork.SourRibbonsControlPacket());
     }
