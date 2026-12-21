@@ -88,8 +88,8 @@ public class SourRibbonsRenderer extends EntityRenderer<SourRibbonsEntity> {
                 Vec3 side = direction.cross(new Vec3(0, 0, 1));
                 if (side.lengthSqr() < 1.0E-5D) side = direction.cross(new Vec3(1, 0, 0));
                 side = side.normalize().scale(0.105D);
-                float u0 = i * 0.75F, u1 = (i + 1) * 0.75F;
-                quad(out, matrix, p1.subtract(side), p1.add(side), p2.add(side), p2.subtract(side), u0, u1, light);
+                // Every physical segment receives the complete same texture; UVs never shrink or drift along the rope.
+                quad(out, matrix, p1.subtract(side), p1.add(side), p2.add(side), p2.subtract(side), 0.0F, 1.0F, light);
             }
 
             var captured = entity.victim();
@@ -110,7 +110,7 @@ public class SourRibbonsRenderer extends EntityRenderer<SourRibbonsEntity> {
                     Vec3 p2 = center.add(Math.cos(b) * rx, yb, Math.sin(b) * rz);
                     Vec3 sideA = new Vec3(Math.cos(a), 0.0D, Math.sin(a)).scale(0.075D);
                     Vec3 sideB = new Vec3(Math.cos(b), 0.0D, Math.sin(b)).scale(0.075D);
-                    quad(coils, matrix, p1, p1.add(sideA), p2.add(sideB), p2, i / 8.0F, (i + 1) / 8.0F, light);
+                    quad(coils, matrix, p1, p1.add(sideA), p2.add(sideB), p2, 0.0F, 1.0F, light);
                 }
             }
             VertexConsumer hand = buffers.getBuffer(RenderType.entityCutout(HAND));
