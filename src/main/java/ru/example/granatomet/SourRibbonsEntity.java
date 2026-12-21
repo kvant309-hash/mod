@@ -58,6 +58,7 @@ public class SourRibbonsEntity extends Entity {
     public void releaseWithVelocity() {
         if (released) return;
         released = true;
+        Player p = owner(); if (p != null) p.setNoGravity(false);
         LivingEntity target = victim();
         if (target != null && target.isAlive()) {
             target.setDeltaMovement(victimVelocity);
@@ -67,6 +68,15 @@ public class SourRibbonsEntity extends Entity {
         entityData.set(VICTIM, Optional.empty());
         removeHitbox();
         discard();
+    }
+    public void pullPlayerToAnchor() {
+        Player p = owner();
+        if (p == null || !entityData.get(LATCHED)) return;
+        Vec3 pull = anchor.subtract(p.getEyePosition());
+        p.setNoGravity(false);
+        p.setDeltaMovement(pull.normalize().scale(Math.min(1.35D, pull.length() * 0.22D)));
+        p.hasImpulse = true; p.fallDistance = 0;
+        releaseWithVelocity();
     }
     public void pullTarget() {
         LivingEntity target = victim();
@@ -125,7 +135,8 @@ public class SourRibbonsEntity extends Entity {
         if (entityData.get(LATCHED)) {
             Vec3 delta = anchor.subtract(p.getEyePosition());
             if (delta.length() > 12.5D || !p.isUsingItem()) { releaseWithVelocity(); return; }
-            p.setDeltaMovement(delta.normalize().scale(Math.min(0.55D, delta.length() * 0.12D)));
+            p.setNoGravity(true);
+            p.setDeltaMovement(delta.lengthSqr() < 0.02D ? Vec3.ZERO : delta.normalize().scale(Math.min(0.55D, delta.length() * 0.12D)));
             p.fallDistance = 0;
             setPos(anchor);
             return;
@@ -135,7 +146,7 @@ public class SourRibbonsEntity extends Entity {
         BlockHitResult block = level().clip(new net.minecraft.world.level.ClipContext(position(), next,
                 net.minecraft.world.level.ClipContext.Block.COLLIDER, net.minecraft.world.level.ClipContext.Fluid.NONE, this));
         if (block.getType() == HitResult.Type.BLOCK) {
-            anchor = block.getLocation(); entityData.set(LATCHED, true); setPos(anchor); setDeltaMovement(Vec3.ZERO); return;
+            anchor = block.getLocation(); entityData.set(LATCHED, true); p.setNoGravity(true); setPos(anchor); setDeltaMovement(Vec3.ZERO); return;
         }
         LivingEntity hit = level().getEntitiesOfClass(LivingEntity.class, getBoundingBox().expandTowards(velocity).inflate(0.35D),
                 e -> e != p && e.isAlive() && e.getBoundingBox().inflate(0.2D).intersects(getBoundingBox().move(velocity)))
