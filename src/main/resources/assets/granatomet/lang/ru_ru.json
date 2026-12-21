@@ -125,5 +125,16 @@
   "tooltip.granatomet.mic.use": "Удерживай ПКМ. Shift+ПКМ — сменить пресет.",
   "tooltip.granatomet.mic.madkid.detail": "Тошнота V и магический урон: 1–10/сек.; радиус 1–32.",
   "tooltip.granatomet.mic.prince.detail": "Землетрясение: радиус 1–16; магический урон 1–15/сек.",
-  "tooltip.granatomet.mic.vvaby.detail": "Лечение 0,5–3 сердца/сек. в радиусе 1–20; счастье X."
+  "tooltip.granatomet.mic.vvaby.detail": "Лечение 0,5–3 сердца/сек. в радиусе 1–20; счастье X.",
+  "item.granatomet.living_firecrackers": "Живые петарды",
+  "entity.granatomet.living_firecracker": "Живая петарда",
+  "entity.granatomet.nuclear_firecracker": "Ядерная бомба",
+  "tooltip.granatomet.firecrackers.mode": "Режим: %s",
+  "tooltip.granatomet.firecrackers.mode.0": "Минимальный урон",
+  "tooltip.granatomet.firecrackers.mode.1": "Умеренное разрушение",
+  "tooltip.granatomet.firecrackers.mode.2": "Полное уничтожение",
+  "tooltip.granatomet.firecrackers.controls": "ПКМ — использовать; Shift+ПКМ — сменить режим.",
+  "tooltip.granatomet.firecrackers.info.0": "15 сусла; 6 магического урона; взрыв 3×3×3; перезарядка 1 сек.",
+  "tooltip.granatomet.firecrackers.info.1": "25% максимального сусла; ракета 12 блоков/сек.; 20 магического урона; перезарядка 1 сек.",
+  "tooltip.granatomet.firecrackers.info.2": "Удерживай ПКМ для прицеливания на 200 блоков. 100% сусла; падение бомбы 5 сек.; перезарядка 2 мин."
 }
