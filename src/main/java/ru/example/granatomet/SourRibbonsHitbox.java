@@ -21,7 +21,7 @@ import java.util.UUID;
 /** Invisible, genuinely attackable living weak point so ordinary mob melee goals can hit it. */
 public class SourRibbonsHitbox extends ArmorStand {
     private UUID ownerId, tentacleId;
-    private float weakPointHealth = 8.0F;
+    private float weakPointHealth = 16.0F;
 
     public SourRibbonsHitbox(EntityType<? extends ArmorStand> type, Level level) {
         super(type, level);
@@ -34,7 +34,7 @@ public class SourRibbonsHitbox extends ArmorStand {
     /** Register the attributes required by LivingEntity/ArmorStand during construction. */
     public static void registerAttributes(EntityAttributeCreationEvent event) {
         AttributeSupplier.Builder attributes = Mob.createMobAttributes()
-                .add(Attributes.MAX_HEALTH, 8.0D)
+                .add(Attributes.MAX_HEALTH, 16.0D)
                 .add(Attributes.MOVEMENT_SPEED, 0.0D)
                 .add(Attributes.KNOCKBACK_RESISTANCE, 1.0D);
         event.put(GranatometMod.SOUR_RIBBONS_HITBOX.get(), attributes.build());
