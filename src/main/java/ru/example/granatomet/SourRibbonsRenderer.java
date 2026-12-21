@@ -32,7 +32,7 @@ public class SourRibbonsRenderer extends EntityRenderer<SourRibbonsEntity> {
                 previous[i] = p;
             }
         }
-        void step(Vec3 start, Vec3 end) {
+        void step(Vec3 start, Vec3 end, double ropeLength) {
             points[0] = start;
             points[ROPE_SEGMENTS] = end;
             for (int i = 1; i < ROPE_SEGMENTS; i++) {
@@ -41,7 +41,7 @@ public class SourRibbonsRenderer extends EntityRenderer<SourRibbonsEntity> {
                 previous[i] = current;
                 points[i] = current.add(velocity).add(0.0D, -0.018D, 0.0D);
             }
-            double restLength = 12.0D / ROPE_SEGMENTS;
+            double restLength = Math.max(1.0D, Math.min(12.0D, ropeLength)) / ROPE_SEGMENTS;
             for (int iteration = 0; iteration < SOLVER_ITERATIONS; iteration++) {
                 points[0] = start;
                 points[ROPE_SEGMENTS] = end;
@@ -74,7 +74,7 @@ public class SourRibbonsRenderer extends EntityRenderer<SourRibbonsEntity> {
             Vec3 end = entity.getPosition(partial);
             RopeState rope = ROPE_STATES.computeIfAbsent(entity.getId(), id -> new RopeState(start, end));
             if (rope.lastTick != entity.tickCount) {
-                rope.step(start, end);
+                rope.step(start, end, entity.ropeLength());
                 rope.lastTick = entity.tickCount;
             }
             rope.points[0] = start;
