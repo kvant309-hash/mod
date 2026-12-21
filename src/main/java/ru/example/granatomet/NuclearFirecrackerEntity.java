@@ -53,9 +53,9 @@ public class NuclearFirecrackerEntity extends Entity {
         if (!(level() instanceof ServerLevel server)) return;
         Player owner = getOwnerPlayer();
         for (net.minecraft.world.entity.LivingEntity living : server.getEntitiesOfClass(net.minecraft.world.entity.LivingEntity.class,
-                new net.minecraft.world.phys.AABB(target.x - 20.0D, target.y - 20.0D, target.z - 20.0D,
-                        target.x + 20.0D, target.y + 20.0D, target.z + 20.0D),
-                entity -> entity.isAlive() && entity.distanceToSqr(target) <= 400.0D && entity != owner))
+                new net.minecraft.world.phys.AABB(target.x - 18.0D, target.y - 18.0D, target.z - 18.0D,
+                        target.x + 18.0D, target.y + 18.0D, target.z + 18.0D),
+                entity -> entity.isAlive() && entity.distanceToSqr(target) <= (120.0D / 7.0D) * (120.0D / 7.0D) && entity != owner))
             MagicDamage.hurt(living, level(), owner, this, 120.0F / 7.0F);
         server.explode(this, target.x, target.y, target.z, 120.0F / 7.0F, Level.ExplosionInteraction.TNT);
         if (server.getBlockState(lightPos).is(Blocks.LIGHT)) server.setBlock(lightPos, Blocks.AIR.defaultBlockState(), 3);
