@@ -38,8 +38,8 @@ public final class SourRibbonsEvents {
     @SubscribeEvent
     public static void onLeftClickBlock(PlayerInteractEvent.LeftClickBlock event) {
         var player = event.getEntity();
-        if (player.level().isClientSide || !player.getMainHandItem().is(GranatometMod.SOUR_RIBBONS.get())
-                ) return;
+        if (player.level().isClientSide
+                || !player.getMainHandItem().is(GranatometMod.SOUR_RIBBONS.get())) return;
         SourRibbonsEntity tentacle = SourRibbonsEntity.findOwned(player.level(), player);
         if (tentacle == null) return;
         if (tentacle.isLatched()) {
