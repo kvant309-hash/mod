@@ -16,7 +16,7 @@ import net.minecraft.world.level.Level;
 import net.minecraft.server.level.ServerPlayer;
 import java.util.List;
 import java.util.Locale;
-public class MicArmourHeartItem extends SwordItem implements SusloEnchantedItem {
+public class MicArmourHeartItem extends SwordItem implements SusloEnchantedItem, CooldownEnchantedItem {
  private static final String PRESET_KEY="MicArmourHeartPreset";
  public MicArmourHeartItem(Properties properties){super(Tiers.IRON,2.0F,-2.4F,properties);}
  public static int getPreset(ItemStack stack){return Math.max(0,Math.min(2,stack.getOrCreateTag().getInt(PRESET_KEY)));}
