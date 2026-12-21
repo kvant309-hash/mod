@@ -135,6 +135,20 @@ public final class SusloNetwork {
                             () -> () -> MicClientEvents.setShake(msg.intensity)));
                     context.get().setPacketHandled(true);
                 });
+        CHANNEL.registerMessage(12, SourRibbonsControlPacket.class,
+                (msg, buffer) -> { }, buffer -> new SourRibbonsControlPacket(),
+                (msg, context) -> {
+                    context.get().enqueueWork(() -> {
+                        ServerPlayer player = context.get().getSender();
+                        if (player == null || !player.isUsingItem()
+                                || !(player.getUseItem().getItem() instanceof SourRibbonsItem)) return;
+                        SourRibbonsEntity tentacle = SourRibbonsEntity.findOwned(player.level(), player);
+                        if (tentacle == null) return;
+                        if (tentacle.isHoldingTarget()) tentacle.pullTarget();
+                        else tentacle.pullPlayerToAnchor();
+                    });
+                    context.get().setPacketHandled(true);
+                });
         CHANNEL.registerMessage(6, FinskiyScopeTogglePacket.class,
                 (msg, buffer) -> { }, buffer -> new FinskiyScopeTogglePacket(),
                 (msg, context) -> {
@@ -174,7 +188,7 @@ public final class SusloNetwork {
     public static class MicPresetToastPacket { final int preset; public MicPresetToastPacket(int preset) { this.preset = preset; } }
     public static class MicShakePacket { final float intensity; public MicShakePacket(float intensity) { this.intensity = intensity; } }
     public static class FirecrackerModeToastPacket { final int mode; public FirecrackerModeToastPacket(int mode) { this.mode = mode; } }
-    public static class FirecrackerAimPacket { final double x,y,z; public FirecrackerAimPacket(double x,double y,double z){this.x=x;this.y=y;this.z=z;} }
+    public static class FirecrackerAimPacket { final double x,y,z; public FirecrackerAimPacket(double x,double y,double z){this.x=x;this.y=y;this.z=z;} }\n    public static class SourRibbonsControlPacket { }
     public static class FinskiyScopeOffPacket { }
     public static class FinskiyFirePacket { }
     public static class FinskiyScopeTogglePacket { }
