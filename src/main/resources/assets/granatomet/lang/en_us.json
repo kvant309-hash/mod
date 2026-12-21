@@ -99,5 +99,16 @@
   "tooltip.granatomet.mic.use": "Hold right-click. Shift+right-click changes preset.",
   "tooltip.granatomet.mic.madkid.detail": "Nausea V and magic damage: 1–10/sec; radius 1–32.",
   "tooltip.granatomet.mic.prince.detail": "Earthquake: radius 1–16; magic damage 1–15/sec.",
-  "tooltip.granatomet.mic.vvaby.detail": "Heals 0.5–3 hearts/sec within radius 1–20; Happiness X."
+  "tooltip.granatomet.mic.vvaby.detail": "Heals 0.5–3 hearts/sec within radius 1–20; Happiness X.",
+  "item.granatomet.living_firecrackers": "Living Firecrackers",
+  "entity.granatomet.living_firecracker": "Living Firecracker",
+  "entity.granatomet.nuclear_firecracker": "Nuclear Bomb",
+  "tooltip.granatomet.firecrackers.mode": "Mode: %s",
+  "tooltip.granatomet.firecrackers.mode.0": "Minimum Damage",
+  "tooltip.granatomet.firecrackers.mode.1": "Moderate Destruction",
+  "tooltip.granatomet.firecrackers.mode.2": "Total Annihilation",
+  "tooltip.granatomet.firecrackers.controls": "Right-click to use; Shift+right-click to change mode.",
+  "tooltip.granatomet.firecrackers.info.0": "15 Suslo; 6 magic damage; 3×3×3 blast; 1 sec cooldown.",
+  "tooltip.granatomet.firecrackers.info.1": "25% max Suslo; 12 blocks/sec rocket; 20 magic damage; 1 sec cooldown.",
+  "tooltip.granatomet.firecrackers.info.2": "Hold right-click to aim up to 200 blocks. 100% Suslo; bomb falls for 5 sec; 2 min cooldown."
 }
