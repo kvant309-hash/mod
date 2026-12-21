@@ -30,7 +30,7 @@ public class SourRibbonsEntity extends Entity {
     private Vec3 anchor = Vec3.ZERO;
     private Vec3 victimVelocity = Vec3.ZERO;
     private double victimRopeLength = 12.0D;
-    private int age, hitCooldown;
+    private int age, hitCooldown, victimImpactCooldown;
     private boolean released, wasBlockColliding;
 
     public SourRibbonsEntity(EntityType<? extends SourRibbonsEntity> type, Level level) {
@@ -149,6 +149,30 @@ public class SourRibbonsEntity extends Entity {
             releaseWithVelocity();
             return;
         }
+        // Resolve a hard collision using the velocity retained from the previous movement tick.
+        if (victimImpactCooldown > 0) victimImpactCooldown--;
+        if (victimImpactCooldown == 0 && (target.horizontalCollision || target.verticalCollision)) {
+            Vec3 incoming = victimVelocity;
+            double impactSpeed = Math.sqrt(
+                    (target.horizontalCollision ? incoming.x * incoming.x + incoming.z * incoming.z : 0.0D)
+                    + (target.verticalCollision ? incoming.y * incoming.y : 0.0D));
+            if (impactSpeed > 0.35D) {
+                float impactDamage = (float) Math.min(12.0D, 2.0D + impactSpeed * 7.0D);
+                target.hurt(level().damageSources().flyIntoWall(), impactDamage);
+                Vec3 rebound = target.getDeltaMovement();
+                if (target.horizontalCollision) rebound = new Vec3(
+                        Math.abs(incoming.x) > 0.05D ? -Math.signum(incoming.x) * Math.max(0.18D, Math.abs(incoming.x) * 0.55D) : rebound.x,
+                        rebound.y,
+                        Math.abs(incoming.z) > 0.05D ? -Math.signum(incoming.z) * Math.max(0.18D, Math.abs(incoming.z) * 0.55D) : rebound.z);
+                if (target.verticalCollision && Math.abs(incoming.y) > 0.05D) {
+                    rebound = new Vec3(rebound.x, Math.abs(incoming.y) * 0.35D, rebound.z);
+                }
+                target.setDeltaMovement(rebound);
+                target.hasImpulse = true;
+                target.hurtMarked = true;
+                victimImpactCooldown = 10;
+            }
+        }
         // Keep normal entity physics: the target can fall, move and retain momentum.
         target.setNoGravity(false);
         Vec3 tetherPoint = target.position().add(0.0D, target.getBbHeight() * 0.5D, 0.0D);
@@ -260,6 +284,7 @@ public class SourRibbonsEntity extends Entity {
         tag.putDouble("VictimVelocityY", victimVelocity.y);
         tag.putDouble("VictimVelocityZ", victimVelocity.z);
         tag.putDouble("VictimRopeLength", victimRopeLength);
+        tag.putInt("VictimImpactCooldown", victimImpactCooldown);
     }
 
     @Override protected void readAdditionalSaveData(CompoundTag tag) {
@@ -271,6 +296,7 @@ public class SourRibbonsEntity extends Entity {
         if (tag.hasUUID("Hitbox")) hitboxId = tag.getUUID("Hitbox");
         victimVelocity = new Vec3(tag.getDouble("VictimVelocityX"), tag.getDouble("VictimVelocityY"), tag.getDouble("VictimVelocityZ"));
         victimRopeLength = tag.contains("VictimRopeLength") ? tag.getDouble("VictimRopeLength") : 12.0D;
+        victimImpactCooldown = tag.getInt("VictimImpactCooldown");
     }
 
     @Override public Packet<ClientGamePacketListener> getAddEntityPacket() {
