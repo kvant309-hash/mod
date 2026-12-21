@@ -52,7 +52,8 @@ public class LivingFirecrackersItem extends Item implements SusloEnchantedItem, 
             return InteractionResultHolder.sidedSuccess(stack, level.isClientSide);
         }
         if (!level.isClientSide) {
-            int currentMode = mode(stack);\n            if (isModeOnCooldown(player, currentMode)) return InteractionResultHolder.fail(stack);
+            int currentMode = mode(stack);
+            if (isModeOnCooldown(player, currentMode)) return InteractionResultHolder.fail(stack);
             if (mode(stack) == 0) {
                 if (!SusloManager.trySpend(player, 15.0D, stack)) return InteractionResultHolder.fail(stack);
                 LivingFirecrackerProjectile rocket = new LivingFirecrackerProjectile(GranatometMod.LIVING_FIRECRACKER.get(), level);
