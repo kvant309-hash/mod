@@ -36,6 +36,8 @@ public final class CooldownToggle {
     }
     private static void clearAll(Player player, boolean syncClient) {
         LivingFirecrackersItem.clearCooldowns(player);
+        player.getPersistentData().putLong("SerenadeDashCooldownUntil", 0L);
+        player.getPersistentData().putBoolean("SerenadeDashUsed", false);
         for (Item item : cooldownItems()) {
             player.getCooldowns().removeCooldown(item);
             if (syncClient && player instanceof ServerPlayer serverPlayer)
