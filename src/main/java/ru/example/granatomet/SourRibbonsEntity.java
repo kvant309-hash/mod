@@ -138,7 +138,7 @@ public class SourRibbonsEntity extends Entity {
         if (pull.lengthSqr() > 1.0E-5D) {
             // A direct reel-in impulse, matching the original grapple behaviour.
             // Replace outward drift so a falling player is actually pulled to the anchor.
-            Vec3 pullVelocity = pull.normalize().scale(Math.min(1.35D, 0.16D + pull.length() * 0.10D));
+            Vec3 pullVelocity = pull.normalize().scale(Math.min(4.05D, 0.48D + pull.length() * 0.30D));
             player.setDeltaMovement(pullVelocity);
             player.hasImpulse = true;
             player.hurtMarked = true;
@@ -224,7 +224,7 @@ public class SourRibbonsEntity extends Entity {
             double impactSpeed = nextVelocity.length();
             if (victimImpactCooldown > 0) victimImpactCooldown--;
             if (victimImpactCooldown == 0 && impactSpeed > 0.20D) {
-                MagicDamage.hurt(target, level(), player, this, (float) Math.min(6.0D, impactSpeed * 4.0D));
+                MagicDamage.hurt(target, level(), player, this, (float) Math.min(18.0D, impactSpeed * 12.0D));
                 victimImpactCooldown = 5;
             }
 
