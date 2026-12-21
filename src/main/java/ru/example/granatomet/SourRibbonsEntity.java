@@ -30,7 +30,7 @@ public class SourRibbonsEntity extends Entity {
     private Vec3 anchor = Vec3.ZERO;
     private Vec3 victimVelocity = Vec3.ZERO;
     private int age, hitCooldown;
-    private boolean released;
+    private boolean released, wasBlockColliding;
 
     public SourRibbonsEntity(EntityType<? extends SourRibbonsEntity> type, Level level) {
         super(type, level);
@@ -167,9 +167,8 @@ public class SourRibbonsEntity extends Entity {
         target.move(MoverType.SELF, attemptedVelocity);
         Vec3 actualMovement = target.position().subtract(oldPosition);
 
-        boolean collided = target.horizontalCollision || target.verticalCollision
-                || actualMovement.distanceTo(attemptedVelocity) > 0.035D;
-        if (collided && hitCooldown == 0) {
+        boolean collided = target.horizontalCollision || target.verticalCollision;
+        if (collided && !wasBlockColliding && hitCooldown == 0) {
             float impactDamage = (float) Math.min(6.0D, attemptedVelocity.length() * 6.0D);
             if (impactDamage > 0.25F) {
                 MagicDamage.hurt(target, level(), player, this, impactDamage);
@@ -177,6 +176,7 @@ public class SourRibbonsEntity extends Entity {
             }
         }
 
+        wasBlockColliding = collided;
         victimVelocity = target.getDeltaMovement();
         if (!collided) victimVelocity = actualMovement;
         target.setDeltaMovement(victimVelocity);
