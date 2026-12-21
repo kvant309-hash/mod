@@ -201,12 +201,48 @@ public class SourRibbonsEntity extends Entity {
         if (distance > victimRopeLength && distance > 1.0E-6D) {
             Vec3 radial = fromPlayer.scale(1.0D / distance);
             Vec3 velocity = target.getDeltaMovement();
-            double outward = velocity.dot(radial);
+            // The rope constrains relative radial motion, not the target's velocity in
+            // isolation. When the player runs or swings away, the taut rope transfers
+            // that radial momentum to the captured target just like a physical tether.
+            Vec3 relativeVelocity = velocity.subtract(player.getDeltaMovement());
+            double outward = relativeVelocity.dot(radial);
             if (outward > 0.0D) target.setDeltaMovement(velocity.subtract(radial.scale(outward)));
+
             Vec3 corrected = player.getEyePosition().add(radial.scale(victimRopeLength))
                     .subtract(0.0D, target.getBbHeight() * 0.5D, 0.0D);
             // Move through collision resolution instead of teleporting through terrain.
-            target.move(MoverType.SELF, corrected.subtract(target.position()));
+            // A fast correction can itself drive the target into a wall, so measure the
+            // blocked part of that movement and resolve it as a physical impact too.
+            Vec3 beforeCorrection = target.position();
+            Vec3 requestedCorrection = corrected.subtract(beforeCorrection);
+            target.move(MoverType.SELF, requestedCorrection);
+            Vec3 actualCorrection = target.position().subtract(beforeCorrection);
+            Vec3 blockedCorrection = requestedCorrection.subtract(actualCorrection);
+            double correctionImpactSpeed = blockedCorrection.length();
+            if (victimImpactCooldown == 0 && correctionImpactSpeed > 0.35D) {
+                float impactDamage = (float) Math.min(12.0D, 2.0D + correctionImpactSpeed * 7.0D);
+                target.hurt(level().damageSources().flyIntoWall(), impactDamage);
+
+                Vec3 rebound = target.getDeltaMovement();
+                if (Math.abs(blockedCorrection.x) > 0.05D) {
+                    double bounceX = -Math.signum(requestedCorrection.x)
+                            * Math.max(Math.abs(rebound.x), Math.abs(requestedCorrection.x) * 0.55D);
+                    rebound = new Vec3(bounceX, rebound.y, rebound.z);
+                }
+                if (Math.abs(blockedCorrection.z) > 0.05D) {
+                    double bounceZ = -Math.signum(requestedCorrection.z)
+                            * Math.max(Math.abs(rebound.z), Math.abs(requestedCorrection.z) * 0.55D);
+                    rebound = new Vec3(rebound.x, rebound.y, bounceZ);
+                }
+                if (Math.abs(blockedCorrection.y) > 0.05D) {
+                    double bounceY = requestedCorrection.y < 0.0D
+                            ? Math.abs(requestedCorrection.y) * 0.35D
+                            : -Math.abs(requestedCorrection.y) * 0.25D;
+                    rebound = new Vec3(rebound.x, bounceY, rebound.z);
+                }
+                target.setDeltaMovement(rebound);
+                victimImpactCooldown = 10;
+            }
             target.hasImpulse = true;
             target.hurtMarked = true;
         }
