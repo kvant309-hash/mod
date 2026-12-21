@@ -12,7 +12,8 @@ public final class SourRibbonsEvents {
     @SubscribeEvent
     public static void onAttack(AttackEntityEvent event) {
         var player = event.getEntity();
-        if (player.level().isClientSide || !player.getMainHandItem().is(GranatometMod.SOUR_RIBBONS.get())) return;
+        if (player.level().isClientSide || !player.getMainHandItem().is(GranatometMod.SOUR_RIBBONS.get())
+                || !player.isUsingItem()) return;
         SourRibbonsEntity tentacle = SourRibbonsEntity.findOwned(player.level(), player);
 
         // Shift+LMB deliberately attacks the weak point. Plain LMB while a tether
@@ -39,7 +40,8 @@ public final class SourRibbonsEvents {
     public static void onLeftClickBlock(PlayerInteractEvent.LeftClickBlock event) {
         var player = event.getEntity();
         if (player.level().isClientSide
-                || !player.getMainHandItem().is(GranatometMod.SOUR_RIBBONS.get())) return;
+                || !player.getMainHandItem().is(GranatometMod.SOUR_RIBBONS.get())
+                || !player.isUsingItem()) return;
         SourRibbonsEntity tentacle = SourRibbonsEntity.findOwned(player.level(), player);
         if (tentacle == null) return;
         if (tentacle.isLatched()) {
