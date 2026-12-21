@@ -49,7 +49,6 @@ public class SourRibbonsEntity extends Entity {
     public boolean isOwnedBy(Player player) { return entityData.get(OWNER).filter(player.getUUID()::equals).isPresent(); }
     public boolean isHoldingTarget() { return entityData.get(VICTIM).isPresent(); }
     public boolean isLatched() { return entityData.get(LATCHED); }
-    public boolean isLatched() { return entityData.get(LATCHED); }
 
     public static SourRibbonsEntity findOwned(Level level, Player player) {
         return level.getEntitiesOfClass(SourRibbonsEntity.class, player.getBoundingBox().inflate(32),
