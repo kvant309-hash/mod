@@ -47,7 +47,7 @@ public class BioethanolStationScreen extends AbstractContainerScreen<BioethanolS
 
         // Layer order: background, crafting grid, fuel slot, progress arrow,
         // result slot, empty gauge, moving gauge fill, live target, heart button.
-        blit(g, BACKGROUND, x, y, imageWidth, imageHeight);
+        g.blit(BACKGROUND, x - 26, y - 28, 0, 0, 228, 246, 228, 246);
         blit(g, GRID, x + 7, y + 21, 58, 58);
         blit(g, FUEL, x + 80, y + 22, 18, 18);
 

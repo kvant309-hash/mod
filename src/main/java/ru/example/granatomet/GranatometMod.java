@@ -180,6 +180,8 @@ public class GranatometMod {
             () -> new PouchItem(new Item.Properties().stacksTo(1)));
     public static final RegistryObject<Item> POCKET = ITEMS.register("pocket",
             () -> new PocketItem(new Item.Properties().stacksTo(1)));
+    public static final RegistryObject<Item> QUEST_BOOK = ITEMS.register("quest_book",
+            () -> new QuestBookItem(new Item.Properties().stacksTo(1)));
     public static final RegistryObject<Item> RED_BULL = ITEMS.register("red_bull", () -> new PocketFoodItem(true));
     public static final RegistryObject<Item> GABAGOOL = ITEMS.register("gabagool", () -> new PocketFoodItem(false));
     public static final RegistryObject<MenuType<PouchMenu>> POUCH_MENU = MENUS.register("pouch",
@@ -253,6 +255,7 @@ public class GranatometMod {
                 output.accept(SNARYAD.get());
                 output.accept(POUCH.get());
                 output.accept(POCKET.get());
+                output.accept(QUEST_BOOK.get());
                 output.accept(RED_BULL.get());
                 output.accept(GABAGOOL.get());
                 output.accept(DAGON.get());
