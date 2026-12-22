@@ -1,69 +1,127 @@
 package ru.example.granatomet;
 
-import com.mojang.blaze3d.systems.RenderSystem;
+import com.mojang.blaze3d.pipeline.RenderTarget;
+import com.mojang.blaze3d.pipeline.TextureTarget;
+import com.mojang.blaze3d.shaders.Uniform;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.GameRenderer;
-import net.minecraftforge.client.gui.overlay.VanillaGuiOverlay;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.client.renderer.PostPass;
+import net.minecraft.server.packs.resources.ResourceManager;
 import net.minecraftforge.client.event.RenderGuiOverlayEvent;
+import net.minecraftforge.client.gui.overlay.VanillaGuiOverlay;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
+import org.slf4j.Logger;
 
-import java.awt.Color;
+import com.mojang.logging.LogUtils;
+import java.io.IOException;
 
-@Mod.EventBusSubscriber(modid = GranatometMod.MOD_ID, value = net.minecraftforge.api.distmarker.Dist.CLIENT, bus = Mod.EventBusSubscriber.Bus.FORGE)
+@Mod.EventBusSubscriber(modid = GranatometMod.MOD_ID, value = net.minecraftforge.api.distmarker.Dist.CLIENT,
+        bus = Mod.EventBusSubscriber.Bus.FORGE)
 public final class PsyTerrorOverlay {
-    private static final ResourceLocation[] VISIONS = new ResourceLocation[] {
-            new ResourceLocation(GranatometMod.MOD_ID, "textures/gui/psy_vision_1.png"),
-            new ResourceLocation(GranatometMod.MOD_ID, "textures/gui/psy_vision_2.png"),
-            new ResourceLocation(GranatometMod.MOD_ID, "textures/gui/psy_vision_3.png"),
-            new ResourceLocation(GranatometMod.MOD_ID, "textures/gui/psy_vision_4.png")
-    };
+    private static final Logger LOGGER = LogUtils.getLogger();
+
+    private static TextureTarget shaderTarget;
+    private static PostPass psychedelicPass;
+    private static PostPass copyPass;
+    private static ResourceManager shaderResourceManager;
+    private static int targetWidth;
+    private static int targetHeight;
+    private static Uniform timeUniform;
+    private static Uniform strengthUniform;
+    private static Uniform resolutionUniform;
+    private static long activationTime;
+
+    private PsyTerrorOverlay() {
+    }
 
     @SubscribeEvent
     public static void onOverlay(RenderGuiOverlayEvent.Post event) {
         if (event.getOverlay() != VanillaGuiOverlay.HOTBAR.type()) return;
-        Minecraft mc = Minecraft.getInstance();
-        if (mc.player == null || !mc.player.hasEffect(GranatometMod.PSY_TERROR.get())) return;
 
-        long time = System.currentTimeMillis();
-        int width = event.getWindow().getGuiScaledWidth();
-        int height = event.getWindow().getGuiScaledHeight();
-        var gui = event.getGuiGraphics();
-        float pulse = (float)(0.5D + 0.5D * Math.sin(time / 105.0D));
-
-        // Strong chromatic interference across the whole screen.
-        RenderSystem.enableBlend();
-        for (int y = 0; y < height; y += 3) {
-            float hue = (float)((time / 1700.0D + y / (double)Math.max(1, height)) % 1.0D);
-            int rgb = Color.HSBtoRGB(hue, 1.0F, 1.0F);
-            int alpha = 18 + (int)(pulse * 38.0F);
-            int wave = (int)(Math.sin(y * 0.075D + time / 95.0D) * 18.0D);
-            gui.fill(wave, y, width + wave, Math.min(height, y + 3), (alpha << 24) | (rgb & 0x00FFFFFF));
+        Minecraft minecraft = Minecraft.getInstance();
+        if (minecraft.player == null || minecraft.level == null
+                || !minecraft.player.hasEffect(GranatometMod.PSY_TERROR.get())) {
+            releasePipeline();
+            return;
         }
-        int flashAlpha = 12 + (int)(pulse * 24.0F);
-        gui.fill(0, 0, width, height, (flashAlpha << 24) | 0x00A020FF);
 
-        // Each vision flashes in at a pseudo-random interval, fills the screen, then fades away.
-        // The gaps and durations vary so the sequence does not look like a slideshow.
-        long cycle = time / 1450L;
-        long local = time % 1450L;
-        long seed = cycle * 1103515245L + 12345L;
-        int delay = 100 + (int)(Math.abs(seed >> 8) % 360L);
-        int duration = 420 + (int)(Math.abs(seed >> 16) % 430L);
-        if (local >= delay && local <= delay + duration) {
-            int index = (int)(Math.abs(seed >> 24) % VISIONS.length);
-            int elapsed = (int)(local - delay);
-            int fadeIn = Math.min(1, elapsed / 110.0F) == 1 ? 255 : (int)(elapsed / 110.0F * 255.0F);
-            int remaining = (int)(delay + duration - local);
-            int fadeOut = remaining < 240 ? Math.max(0, (int)(remaining / 240.0F * 255.0F)) : 255;
-            int alpha = Math.min(fadeIn, fadeOut);
-            RenderSystem.setShader(GameRenderer::getPositionTexShader);
-            RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, alpha / 255.0F);
-            gui.blit(VISIONS[index], 0, 0, 0, 0, width, height, 128, 128);
-            RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
+        RenderTarget mainTarget = minecraft.getMainRenderTarget();
+        if (!ensurePipeline(minecraft, mainTarget)) return;
+
+        long now = System.nanoTime();
+        if (activationTime == 0L) activationTime = now;
+        float elapsedSeconds = (now - activationTime) / 1_000_000_000.0F;
+        var effect = minecraft.player.getEffect(GranatometMod.PSY_TERROR.get());
+        float durationPulse = effect == null ? 0.0F
+                : Math.min(1.0F, effect.getDuration() / 100.0F);
+        float strength = 0.72F + 0.18F * durationPulse;
+
+        try {
+            timeUniform.set(elapsedSeconds);
+            strengthUniform.set(strength);
+            resolutionUniform.set((float) targetWidth, (float) targetHeight);
+            psychedelicPass.process(event.getPartialTick());
+            copyPass.process(event.getPartialTick());
+        } catch (RuntimeException exception) {
+            LOGGER.error("Не удалось применить постобработку PSI-излучения", exception);
+            releasePipeline();
+        } finally {
+            mainTarget.bindWrite(true);
         }
-        RenderSystem.disableBlend();
     }
 
+    private static boolean ensurePipeline(Minecraft minecraft, RenderTarget mainTarget) {
+        ResourceManager currentResources = minecraft.getResourceManager();
+        if (psychedelicPass != null && copyPass != null && shaderTarget != null
+                && shaderResourceManager == currentResources
+                && targetWidth == mainTarget.width && targetHeight == mainTarget.height) {
+            return true;
+        }
+
+        releasePipeline();
+        if (mainTarget.width <= 0 || mainTarget.height <= 0) return false;
+
+        try {
+            targetWidth = mainTarget.width;
+            targetHeight = mainTarget.height;
+            shaderResourceManager = currentResources;
+            shaderTarget = new TextureTarget(targetWidth, targetHeight, false, false);
+            psychedelicPass = new PostPass(currentResources, "granatomet:psi_turbulence", mainTarget, shaderTarget);
+            copyPass = new PostPass(currentResources, "blit", shaderTarget, mainTarget);
+
+            timeUniform = psychedelicPass.getEffect().getUniform("Time");
+            strengthUniform = psychedelicPass.getEffect().getUniform("Strength");
+            resolutionUniform = psychedelicPass.getEffect().getUniform("Resolution");
+            if (timeUniform == null || strengthUniform == null || resolutionUniform == null) {
+                throw new IllegalStateException("В программе granatomet:psi_turbulence отсутствует обязательный uniform");
+            }
+            return true;
+        } catch (IOException | RuntimeException exception) {
+            LOGGER.error("Не удалось загрузить постобработку PSI-излучения", exception);
+            releasePipeline();
+            return false;
+        }
+    }
+
+    private static void releasePipeline() {
+        if (psychedelicPass != null) {
+            psychedelicPass.close();
+            psychedelicPass = null;
+        }
+        if (copyPass != null) {
+            copyPass.close();
+            copyPass = null;
+        }
+        if (shaderTarget != null) {
+            shaderTarget.destroyBuffers();
+            shaderTarget = null;
+        }
+        shaderResourceManager = null;
+        targetWidth = 0;
+        targetHeight = 0;
+        timeUniform = null;
+        strengthUniform = null;
+        resolutionUniform = null;
+        activationTime = 0L;
+    }
 }

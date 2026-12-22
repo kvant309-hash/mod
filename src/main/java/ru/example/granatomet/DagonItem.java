@@ -15,7 +15,6 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.ChatFormatting;
-import net.minecraft.world.item.enchantment.EnchantmentHelper;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
@@ -25,13 +24,23 @@ import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 import org.joml.Vector3f;
-import java.util.List;
+
 import java.util.ArrayList;
+import java.util.List;
 
 public class DagonItem extends Item implements SusloEnchantedItem, CooldownEnchantedItem {
+    private static final int THREAD_COUNT = 6;
     private final int tier;
-    public DagonItem(Properties properties, int tier) { super(properties.stacksTo(1)); this.tier = tier; }
-    public int getTier() { return tier; }
+
+    public DagonItem(Properties properties, int tier) {
+        super(properties.stacksTo(1));
+        this.tier = tier;
+    }
+
+    public int getTier() {
+        return tier;
+    }
+
     public static int getLevel(ItemStack stack) {
         if (stack.is(GranatometMod.DAGON.get())) return 1;
         if (stack.is(GranatometMod.DAGON_II.get())) return 2;
@@ -40,10 +49,13 @@ public class DagonItem extends Item implements SusloEnchantedItem, CooldownEncha
         if (stack.is(GranatometMod.DAGON_V.get())) return 5;
         return 1;
     }
+
     private int cooldownTicks(ItemStack stack) {
         return SusloManager.getApexCooldownTicks((20 - 2 * tier) * 20, stack);
     }
-    @Override public void appendHoverText(ItemStack stack, Level level, List<Component> tooltip, TooltipFlag flag) {
+
+    @Override
+    public void appendHoverText(ItemStack stack, Level level, List<Component> tooltip, TooltipFlag flag) {
         super.appendHoverText(stack, level, tooltip, flag);
         tooltip.add(Component.literal("Огранитель душ").withStyle(ChatFormatting.DARK_GRAY, ChatFormatting.ITALIC));
         tooltip.add(Component.translatable("tooltip.granatomet.dagon.level", tier, 5).withStyle(ChatFormatting.DARK_GRAY, ChatFormatting.ITALIC));
@@ -57,49 +69,79 @@ public class DagonItem extends Item implements SusloEnchantedItem, CooldownEncha
             tooltip.add(Component.literal("Для улучшения: " + template + " + Ядро Дагона").withStyle(ChatFormatting.DARK_GRAY, ChatFormatting.ITALIC));
         }
     }
-    @Override public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand hand) {
+
+    @Override
+    public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand hand) {
         ItemStack stack = player.getItemInHand(hand);
         if (CooldownToggle.isOnCooldown(player, this)) return InteractionResultHolder.fail(stack);
         if (!level.isClientSide && level instanceof ServerLevel server) {
             double susloCost = 80.0D + 20.0D * tier;
             if (!SusloManager.trySpend(player, susloCost, stack)) return InteractionResultHolder.fail(stack);
-            Vec3 start = player.getEyePosition(), direction = player.getLookAngle().normalize();
+
+            Vec3 start = player.getEyePosition();
+            Vec3 direction = player.getLookAngle().normalize();
             Vec3 maxEnd = start.add(direction.scale(15.0D));
             BlockHitResult blockHit = level.clip(new ClipContext(start, maxEnd, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, player));
             Vec3 end = blockHit.getType() == HitResult.Type.BLOCK ? blockHit.getLocation() : maxEnd;
             level.playSound(null, player.blockPosition(), SoundEvents.GENERIC_EXPLODE, SoundSource.PLAYERS, 2.0F, 0.65F);
+
             double distance = start.distanceTo(end);
-            int steps = Math.max(1, (int)Math.ceil(distance * 10.0D));
-            int particlesPerStep = 1 + tier;
+            int steps = Math.max(1, (int) Math.ceil(distance * 10.0D));
             Vec3 side = direction.cross(new Vec3(0.0D, 1.0D, 0.0D));
             if (side.lengthSqr() < 1.0E-5D) side = direction.cross(new Vec3(1.0D, 0.0D, 0.0D));
             side = side.normalize();
             Vec3 vertical = side.cross(direction).normalize();
-            List<Vec3> beamPoints = new ArrayList<>(steps + 1);
-            beamPoints.add(start);
+
+            List<List<Vec3>> threadPoints = new ArrayList<>(THREAD_COUNT);
             double animationPhase = player.tickCount * 0.32D;
-            for (int i = 1; i <= steps; i++) {
-                double t = i / (double) steps;
-                double wave = Math.sin(t * distance * 1.55D + animationPhase);
-                // The envelope changes smoothly along the beam, so each section has a different amplitude.
-                double envelope = 0.070D + 0.48D * (0.5D + 0.5D * Math.sin(t * 19.0D + animationPhase * 0.37D));
-                double secondWave = Math.sin(t * distance * 1.08D + animationPhase * 0.73D + 1.4D);
-                Vec3 base = start.add(end.subtract(start).scale(t));
-                Vec3 point = base.add(side.scale(wave * envelope)).add(vertical.scale(secondWave * envelope * 0.48D));
-                beamPoints.add(point);
-                server.sendParticles(new DustParticleOptions(new Vector3f(1.0F, 0.12F, 0.015F), 1.25F), point.x, point.y, point.z, particlesPerStep, 0.018, 0.018, 0.018, 0.0);
-                server.sendParticles(new DustParticleOptions(new Vector3f(1.0F, 0.78F, 0.08F), 0.8F), point.x, point.y, point.z, Math.max(1, tier), 0.015, 0.015, 0.015, 0.0);
-            }
-            AABB corridor = new AABB(start, end).inflate(1.05D);
-            for (LivingEntity target : level.getEntitiesOfClass(LivingEntity.class, corridor,
-                    e -> e.isAlive() && e != player && start.distanceTo(e.position()) <= distance + 1.0D)) {
-                boolean touched = false;
-                AABB targetBox = target.getBoundingBox().inflate(0.32D);
-                for (int i = 1; i < beamPoints.size(); i++) {
-                    if (targetBox.clip(beamPoints.get(i - 1), beamPoints.get(i)).isPresent()) {
-                        touched = true;
-                        break;
+            DustParticleOptions hotCore = new DustParticleOptions(new Vector3f(1.0F, 0.19F, 0.015F), 1.22F);
+            DustParticleOptions orangeGlow = new DustParticleOptions(new Vector3f(1.0F, 0.48F, 0.035F), 1.02F);
+            DustParticleOptions goldenCore = new DustParticleOptions(new Vector3f(1.0F, 0.82F, 0.20F), 0.68F);
+
+            for (int strand = 0; strand < THREAD_COUNT; strand++) {
+                List<Vec3> points = new ArrayList<>(steps + 1);
+                double strandPhase = Math.PI * 2.0D * strand / THREAD_COUNT;
+                for (int i = 0; i <= steps; i++) {
+                    double t = i / (double) steps;
+                    double envelope = Math.sin(Math.PI * t);
+                    double slowChaos = Math.sin(t * 11.7D + animationPhase * 0.43D + strandPhase * 1.7D);
+                    double fastChaos = Math.sin(t * 29.0D - animationPhase * 0.71D + strandPhase * 2.3D);
+                    double amplitude = (0.13D + 0.24D * (0.5D + 0.5D * slowChaos)
+                            + 0.12D * (0.5D + 0.5D * fastChaos)) * envelope;
+                    double twist = t * (Math.PI * 5.2D + strand * 0.31D)
+                            + strandPhase
+                            + Math.sin(t * 8.3D + animationPhase * 0.55D + strandPhase) * 0.92D
+                            + Math.sin(t * 21.0D - animationPhase * 0.38D + strandPhase * 1.9D) * 0.31D;
+                    double sideOffset = Math.cos(twist) * amplitude;
+                    double verticalOffset = Math.sin(twist) * amplitude * 0.82D;
+                    Vec3 base = start.add(end.subtract(start).scale(t));
+                    Vec3 point = base.add(side.scale(sideOffset)).add(vertical.scale(verticalOffset));
+                    points.add(point);
+
+                    if (i > 0) {
+                        server.sendParticles(hotCore, point.x, point.y, point.z, 1 + tier / 2, 0.012D, 0.012D, 0.012D, 0.0D);
+                        server.sendParticles(orangeGlow, point.x, point.y, point.z, 1, 0.025D, 0.025D, 0.025D, 0.0D);
+                        if ((i + strand) % 3 == 0) {
+                            server.sendParticles(goldenCore, point.x, point.y, point.z, 1, 0.008D, 0.008D, 0.008D, 0.0D);
+                        }
                     }
+                }
+                threadPoints.add(points);
+            }
+
+            AABB corridor = new AABB(start, end).inflate(1.25D);
+            for (LivingEntity target : level.getEntitiesOfClass(LivingEntity.class, corridor,
+                    entity -> entity.isAlive() && entity != player && start.distanceTo(entity.position()) <= distance + 1.0D)) {
+                AABB targetBox = target.getBoundingBox().inflate(0.22D);
+                boolean touched = false;
+                for (List<Vec3> points : threadPoints) {
+                    for (int i = 1; i < points.size(); i++) {
+                        if (targetBox.clip(points.get(i - 1), points.get(i)).isPresent()) {
+                            touched = true;
+                            break;
+                        }
+                    }
+                    if (touched) break;
                 }
                 if (touched) {
                     target.getPersistentData().putLong("GranatometDagonKillUntil", level.getGameTime());
@@ -107,7 +149,8 @@ public class DagonItem extends Item implements SusloEnchantedItem, CooldownEncha
                     target.setSecondsOnFire(5);
                 }
             }
-            int lightLevel = 4 + (int)Math.round((tier - 1) * 11.0 / 4.0);
+
+            int lightLevel = 4 + (int) Math.round((tier - 1) * 11.0 / 4.0);
             for (double d = 1.0D; d < distance - 0.5D; d += 2.0D) {
                 BlockPos pos = BlockPos.containing(start.add(direction.scale(d)));
                 if (level.isEmptyBlock(pos)) {
@@ -117,17 +160,27 @@ public class DagonItem extends Item implements SusloEnchantedItem, CooldownEncha
             }
             if (blockHit.getType() == HitResult.Type.BLOCK) {
                 BlockPos firePos = blockHit.getBlockPos().relative(blockHit.getDirection());
-                if (level.isEmptyBlock(firePos) && Blocks.FIRE.defaultBlockState().canSurvive(level, firePos))
+                if (level.isEmptyBlock(firePos) && Blocks.FIRE.defaultBlockState().canSurvive(level, firePos)) {
                     level.setBlock(firePos, Blocks.FIRE.defaultBlockState(), 3);
+                }
             }
             CooldownToggle.addCooldown(player, this, cooldownTicks(stack));
         }
         return InteractionResultHolder.sidedSuccess(stack, level.isClientSide);
     }
 
-    @Override public boolean isEnchantable(ItemStack stack) { return true; }
-    @Override public int getEnchantmentValue() { return 18; }
-    @Override public boolean canApplyAtEnchantingTable(ItemStack stack, Enchantment enchantment) {
+    @Override
+    public boolean isEnchantable(ItemStack stack) {
+        return true;
+    }
+
+    @Override
+    public int getEnchantmentValue() {
+        return 18;
+    }
+
+    @Override
+    public boolean canApplyAtEnchantingTable(ItemStack stack, Enchantment enchantment) {
         return enchantment == GranatometMod.ARCANE.get() || enchantment == GranatometMod.APEX.get();
     }
 }
