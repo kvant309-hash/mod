@@ -19,6 +19,7 @@ public final class SerumRenderer {
     private static float visibility;
     private static float previousVisibility;
     private static float phase;
+    private static int soundTicks;
 
     private SerumRenderer() {
     }
@@ -33,7 +34,21 @@ public final class SerumRenderer {
                 && minecraft.options.keyAttack.isDown();
         visibility = active ? Math.min(1.0F, visibility + 1.0F / 6.0F)
                 : Math.max(0.0F, visibility - 1.0F / 6.0F);
-        if (active) phase += 0.075F;
+        if (active) {
+            phase += 0.075F;
+            soundTicks++;
+            var stack = minecraft.player.getMainHandItem();
+            if (!SerumItem.isMuted(stack) && soundTicks >= 8) {
+                soundTicks = 0;
+                float pitch = 0.65F + (SerumItem.getOctave(stack) + 2) * 0.16F
+                        + (SerumItem.getWave(stack) == 1 ? 0.22F : 0.0F);
+                minecraft.player.level().playLocalSound(minecraft.player.getX(), minecraft.player.getY(),
+                        minecraft.player.getZ(), net.minecraft.sounds.SoundEvents.NOTE_BLOCK_BIT,
+                        net.minecraft.sounds.SoundSource.PLAYERS, 0.10F, pitch, false);
+            }
+        } else {
+            soundTicks = 0;
+        }
     }
 
     @SubscribeEvent
