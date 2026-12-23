@@ -56,9 +56,9 @@ public final class SerumScreen extends Screen {
         graphics.fill(left + 10, top + 54, left + 190, top + 145, 0xFF07141D);
         drawWaveform(graphics, left + 15, top + 61, 170, 76);
 
-        drawKnob(graphics, left + 200, top + 36, "AMPLITUDE", amplitude + "/10");
-        drawKnob(graphics, left + 200, top + 76, "OCTAVE", (octave > 0 ? "+" : "") + octave);
-        drawKnob(graphics, left + 200, top + 116, "UNISON", Integer.toString(unison));
+        drawKnob(graphics, left + 200, top + 36, "AMPLITUDE", amplitude + "/10", (amplitude - 1) / 9.0D);
+        drawKnob(graphics, left + 200, top + 76, "OCTAVE", (octave > 0 ? "+" : "") + octave, (octave + 2) / 4.0D);
+        drawKnob(graphics, left + 200, top + 116, "UNISON", Integer.toString(unison), (unison - 1) / 2.0D);
 
         double cost = (amplitude * 5.0D + Math.abs(octave) * 10.0D)
                 * (unison == 1 ? 1.0D : unison == 2 ? 1.3D : 1.6D);
@@ -124,10 +124,22 @@ public final class SerumScreen extends Screen {
         }
     }
 
-    private void drawKnob(GuiGraphics graphics, int x, int y, String name, String value) {
+    private void drawKnob(GuiGraphics graphics, int x, int y, String name, String value, double setting) {
         graphics.fill(x, y, x + 104, y + 31, 0xFF1E2B36);
-        graphics.fill(x + 5, y + 5, x + 27, y + 27, 0xFF426171);
-        graphics.fill(x + 15, y + 8, x + 17, y + 17, 0xFFBDFBFF);
+        int centerX = x + 16;
+        int centerY = y + 16;
+        for (int dy = -10; dy <= 10; dy++) {
+            for (int dx = -10; dx <= 10; dx++) {
+                if (dx * dx + dy * dy <= 100) {
+                    graphics.fill(centerX + dx, centerY + dy, centerX + dx + 1, centerY + dy + 1,
+                            0xFF426171);
+                }
+            }
+        }
+        double angle = -Math.PI * 0.75D + setting * Math.PI * 1.5D;
+        int pointerX = centerX + (int)Math.round(Math.cos(angle) * 7.0D);
+        int pointerY = centerY + (int)Math.round(Math.sin(angle) * 7.0D);
+        drawSegment(graphics, centerX, centerY, pointerX, pointerY, 0xFFBDFBFF);
         graphics.drawString(font, name, x + 34, y + 5, 0xFF8FAEB9);
         graphics.drawString(font, value, x + 34, y + 17, 0xFFFFFFFF);
     }
