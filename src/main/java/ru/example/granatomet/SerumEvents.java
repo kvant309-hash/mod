@@ -77,43 +77,45 @@ public final class SerumEvents {
         long now = player.level().getGameTime();
         long last = player.getPersistentData().getLong(LAST_ACTION);
         int interval = SusloManager.getApexCooldownTicks(intervals[octave + 2], player.getMainHandItem());
-        if (now - last < interval) {
-            return;
-        }
+        if (now - last < interval) return;
         player.getPersistentData().putLong(LAST_ACTION, now);
 
         Vec3 start = player.getEyePosition();
         Vec3 direction = player.getLookAngle().normalize();
-        Vec3 end = start.add(direction.scale(24.0D));
         AABB search = player.getBoundingBox().expandTowards(direction.scale(24.0D)).inflate(1.5D);
         List<LivingEntity> candidates = player.level().getEntitiesOfClass(LivingEntity.class, search,
                 target -> target != player && target.isAlive() && !target.isSpectator());
         candidates.sort(Comparator.comparingDouble(target -> distanceToRaySquared(
                 target.getBoundingBox().getCenter(), start, direction)));
         Set<LivingEntity> hit = new HashSet<>();
-        LivingEntity previous = null;
         int[] pierceByUnison = {1, 2, 4};
         int pierceCount = pierceByUnison[unison - 1];
-        int jumpCount = unison;
-        float damage = 2.0F + amplitude;
+        float damage = (float)(3.0D + (amplitude - 1) * (10.0D / 9.0D));
+
         for (LivingEntity target : candidates) {
             double along = target.getBoundingBox().getCenter().subtract(start).dot(direction);
             if (along < 0.0D || along > 24.0D
                     || distanceToRaySquared(target.getBoundingBox().getCenter(), start, direction) > 1.1D) {
                 continue;
             }
-            if (previous != null) {
-                if (jumpCount <= 0 || target.distanceToSqr(previous) > 64.0D) {
-                    continue;
-                }
-                jumpCount--;
-            }
-            if (hit.size() >= pierceCount) {
-                break;
-            }
+            if (hit.size() >= pierceCount) break;
             target.hurt(player.damageSources().magic(), damage);
             hit.add(target);
-            previous = target;
+        }
+
+        LivingEntity previous = candidates.stream().filter(hit::contains).reduce((first, second) -> second).orElse(null);
+        for (int jump = 0; jump < unison && previous != null; jump++) {
+            AABB chainArea = previous.getBoundingBox().inflate(8.0D);
+            LivingEntity next = player.level().getEntitiesOfClass(LivingEntity.class, chainArea,
+                            target -> target != player && target.isAlive() && !target.isSpectator()
+                                    && !hit.contains(target))
+                    .stream()
+                    .min(Comparator.comparingDouble(previous::distanceToSqr))
+                    .orElse(null);
+            if (next == null) break;
+            next.hurt(player.damageSources().magic(), damage);
+            hit.add(next);
+            previous = next;
         }
     }
 
