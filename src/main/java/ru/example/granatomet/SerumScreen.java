@@ -56,7 +56,7 @@ public final class SerumScreen extends Screen {
         drawKnob(graphics, left + 207, top + 78, "OCTAVE", (octave > 0 ? "+" : "") + octave);
         drawKnob(graphics, left + 207, top + 114, "UNISON", Integer.toString(unison));
         graphics.drawString(font, "СУСЛО / СЕК", left + 10, top + 158, 0xFFB7F8FF);
-        double cost = (amplitude * 5.0D + Math.max(0, octave) * 10.0D)
+        double cost = (amplitude * 5.0D + Math.abs(octave) * 10.0D)
                 * (unison == 1 ? 1.0D : unison == 2 ? 1.3D : 1.6D);
         int color = cost < 30.0D ? 0xFF36E58A : cost < 60.0D ? 0xFFFFD34D : 0xFFFF554F;
         graphics.fill(left + 105, top + 160, left + 310, top + 171, 0xFF28323A);
