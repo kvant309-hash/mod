@@ -67,14 +67,7 @@ public final class SerumRenderer {
         Vec3 camera = event.getCamera().getPosition();
         Vec3 start = minecraft.player.getEyePosition(event.getPartialTick()).subtract(camera);
         Vec3 direction = minecraft.player.getViewVector(event.getPartialTick()).normalize();
-        Vec3 horizontalDirection = new Vec3(direction.x, 0.0D, direction.z);
-        Vec3 horizontalSide = new Vec3(horizontalDirection.z, 0.0D, -horizontalDirection.x);
-        if (horizontalSide.lengthSqr() < 1.0E-5D) {
-            double yaw = Math.toRadians(minecraft.player.getYRot());
-            horizontalSide = new Vec3(Math.cos(yaw), 0.0D, Math.sin(yaw));
-        } else {
-            horizontalSide = horizontalSide.normalize();
-        }
+        Vec3 verticalAxis = new Vec3(0.0D, 1.0D, 0.0D);
 
         ItemSettings settings = ItemSettings.read(minecraft.player.getMainHandItem());
         double length = settings.wave == 0 ? 24.0D : 8.0D;
@@ -87,13 +80,13 @@ public final class SerumRenderer {
 
         for (int waveIndex = 0; waveIndex < settings.unison; waveIndex++) {
             double laneOffset = (waveIndex - (settings.unison - 1) * 0.5D) * 0.09D;
-            Vec3 previous = point(start, direction, horizontalSide, 0.0D, laneOffset,
+            Vec3 previous = point(start, direction, verticalAxis, 0.0D, laneOffset,
                     length, settings.wave, amplitudeScale);
             double previousWaveValue = waveValue(0.0D, settings.wave);
 
             for (int segment = 1; segment <= WAVE_SEGMENTS; segment++) {
                 double t = segment / (double)WAVE_SEGMENTS;
-                Vec3 current = point(start, direction, horizontalSide, t, laneOffset,
+                Vec3 current = point(start, direction, verticalAxis, t, laneOffset,
                         length, settings.wave, amplitudeScale);
                 double currentWaveValue = waveValue(t, settings.wave);
 
@@ -115,18 +108,18 @@ public final class SerumRenderer {
         buffers.endBatch(RenderType.lines());
     }
 
-    private static Vec3 point(Vec3 start, Vec3 direction, Vec3 horizontalSide, double t,
+    private static Vec3 point(Vec3 start, Vec3 direction, Vec3 verticalAxis, double t,
                               double laneOffset, double length, int wave, double amplitudeScale) {
         double envelope = Math.sin(Math.PI * t);
         double lateralOffset = (waveValue(t, wave) * amplitudeScale + laneOffset) * envelope;
-        return start.add(direction.scale(length * t)).add(horizontalSide.scale(lateralOffset));
+        return start.add(direction.scale(length * t)).add(verticalAxis.scale(lateralOffset));
     }
 
     private static double waveValue(double t, int wave) {
         double spatialPhase = TWO_PI * WAVE_CYCLES * t - phase;
         if (wave == 0) {
             double cycle = spatialPhase / TWO_PI;
-            return 2.0D * (cycle - Math.floor(cycle + 0.5D));
+            return 2.0D * (cycle - Math.floor(cycle)) - 1.0D;
         }
         return Math.sin(spatialPhase);
     }
