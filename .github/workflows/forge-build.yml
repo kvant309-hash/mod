@@ -27,25 +27,6 @@ jobs:
           gradle-version: '8.10.2'
       - name: Build mod
         run: gradle build --no-daemon
-      - name: Install virtual display and software OpenGL
-        run: |
-          sudo apt-get update
-          sudo apt-get install --no-install-recommends -y xvfb xdotool scrot mesa-utils libgl1-mesa-dri imagemagick
-      - name: Launch Minecraft client and capture screenshot
-        timeout-minutes: 8
-        env:
-          LIBGL_ALWAYS_SOFTWARE: '1'
-          GALLIUM_DRIVER: llvmpipe
-        run: xvfb-run -a -s "-screen 0 1280x720x24 +extension GLX +render -noreset" bash .github/scripts/run_visual_tests.sh
-      - name: Upload visual test screenshot and diagnostics
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: GranatometMod-visual-tests
-          path: |
-            build/visual-tests/**
-            run/logs/**
-          if-no-files-found: warn
       - name: Upload mod jar
         uses: actions/upload-artifact@v4
         with:

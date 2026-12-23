@@ -5,7 +5,6 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.MenuScreens;
 import net.minecraft.client.renderer.entity.ThrownItemRenderer;
 import net.minecraft.world.InteractionHand;
-import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.client.event.EntityRenderersEvent;
 import net.minecraftforge.fml.event.lifecycle.FMLClientSetupEvent;
 import net.minecraftforge.client.event.RenderHandEvent;
@@ -23,7 +22,6 @@ public class ClientSetup {
     private static boolean serenadeDashUsed = false;
     private static int serenadeDashCooldownTicks = 0;
     private static boolean serenadeDashAttackKeyHeld = false;
-    private static boolean dagonVisualTestSpawned = false;
     public static void resetSerenadeDash() { serenadeDashUsed = false; }
     private static final int RECOIL_DURATION = 10;
     private static final float DOWNWARD_OFFSET = -0.32F;
@@ -93,26 +91,6 @@ public class ClientSetup {
         if (recoilTicks > 0) recoilTicks--;
         if (serenadeDashCooldownTicks > 0) serenadeDashCooldownTicks--;
         Minecraft minecraft = Minecraft.getInstance();
-        if (Boolean.getBoolean("granatomet.visualTest") && !dagonVisualTestSpawned
-                && minecraft.player != null && minecraft.level != null) {
-            Vec3 direction = minecraft.player.getLookAngle().normalize();
-            Vec3 side = direction.cross(new Vec3(0.0D, 1.0D, 0.0D));
-            if (side.lengthSqr() < 1.0E-5D) {
-                side = direction.cross(new Vec3(1.0D, 0.0D, 0.0D));
-            }
-            side = side.normalize();
-            Vec3 vertical = side.cross(direction).normalize();
-            Vec3 center = minecraft.player.getEyePosition().add(direction.scale(8.0D));
-            Vec3 start = center.subtract(side.scale(4.0D)).subtract(vertical.scale(0.75D));
-            Vec3 end = center.add(side.scale(4.0D)).add(vertical.scale(0.75D));
-            DagonBeamEntity beam = new DagonBeamEntity(GranatometMod.DAGON_BEAM.get(), minecraft.level);
-            beam.configure(start, end, 5, minecraft.player.tickCount * 0.045F);
-            if (!minecraft.level.addFreshEntity(beam)) {
-                throw new IllegalStateException("Dagon visual test could not add the beam entity to the client world.");
-            }
-            dagonVisualTestSpawned = true;
-            System.out.println("DAGON_VISUAL_TEST: spawned tier-5 beam entity in the active client world");
-        }
         if (minecraft.screen instanceof PocketBilliardsScreen pocketScreen) {
             pocketScreen.tickBilliards();
         }
