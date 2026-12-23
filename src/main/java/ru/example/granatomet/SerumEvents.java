@@ -76,7 +76,8 @@ public final class SerumEvents {
         int[] intervals = {40, 30, 20, 15, 10};
         long now = player.level().getGameTime();
         long last = player.getPersistentData().getLong(LAST_ACTION);
-        if (now - last < intervals[octave + 2]) {
+        int interval = SusloManager.getApexCooldownTicks(intervals[octave + 2], player.getMainHandItem());
+        if (now - last < interval) {
             return;
         }
         player.getPersistentData().putLong(LAST_ACTION, now);
