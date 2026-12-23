@@ -43,7 +43,7 @@ public final class SerumRenderer {
                 float pitch = 0.65F + (SerumItem.getOctave(stack) + 2) * 0.16F
                         + (SerumItem.getWave(stack) == 1 ? 0.22F : 0.0F);
                 minecraft.player.level().playLocalSound(minecraft.player.getX(), minecraft.player.getY(),
-                        minecraft.player.getZ(), net.minecraft.sounds.SoundEvents.NOTE_BLOCK_BIT,
+                        minecraft.player.getZ(), net.minecraft.sounds.SoundEvents.NOTE_BLOCK_BIT.value(),
                         net.minecraft.sounds.SoundSource.PLAYERS, 0.10F, pitch, false);
             }
         } else {
