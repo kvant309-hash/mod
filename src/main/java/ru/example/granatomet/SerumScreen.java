@@ -112,19 +112,21 @@ public final class SerumScreen extends Screen {
     private void drawWaveform(GuiGraphics graphics, int x, int y, int w, int h) {
         int center = y + h / 2;
         graphics.fill(x, center, x + w, center + 1, 0xFF24515E);
+        double previousValue = wave == 0 ? -1.0D : 0.0D;
         int previousX = x;
-        int previousY = center;
+        int previousY = center - (int)Math.round(previousValue * (h * 0.42D));
         for (int i = 1; i <= w; i++) {
             double phase = i / (double)w * Math.PI * 4.0D;
             double cycle = phase / (Math.PI * 2.0D);
             double value = wave == 0 ? 2.0D * (cycle - Math.floor(cycle)) - 1.0D : Math.sin(phase);
             int nextY = center - (int)Math.round(value * (h * 0.42D));
             int nextX = x + i;
-            if (wave != 0 || value >= (center - previousY) / (h * 0.42D)) {
+            if (wave != 0 || value >= previousValue) {
                 drawSegment(graphics, previousX, previousY, nextX, nextY, 0xFF36E8FF);
             }
             previousX = nextX;
             previousY = nextY;
+            previousValue = value;
         }
     }
 
