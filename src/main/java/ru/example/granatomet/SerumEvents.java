@@ -3,14 +3,12 @@ package ru.example.granatomet;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.event.TickEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 
-import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.HashSet;
 import java.util.List;
@@ -67,13 +65,13 @@ public final class SerumEvents {
         }
 
         if (wave == 0) {
-            attack(player, amplitude, octave, unison);
+            attack(player, amplitude, unison);
         } else {
             mine(player, amplitude, octave, unison);
         }
     }
 
-    private static void attack(ServerPlayer player, int amplitude, int octave, int unison) {
+    private static void attack(ServerPlayer player, int amplitude, int unison) {
         long now = player.level().getGameTime();
         long last = player.getPersistentData().getLong(LAST_ACTION);
         int interval = SusloManager.getEffectiveCooldownTicks(
