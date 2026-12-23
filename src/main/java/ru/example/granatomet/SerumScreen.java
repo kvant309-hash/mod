@@ -72,7 +72,7 @@ public final class SerumScreen extends Screen {
         drawKnob(graphics, left + 200, top + 76, "OCTAVE", (octave > 0 ? "+" : "") + octave, (octave + 2) / 4.0D);
         drawKnob(graphics, left + 200, top + 116, "UNISON", Integer.toString(unison), (unison - 1) / 2.0D);
 
-        double cost = (amplitude * 5.0D + Math.abs(octave) * 10.0D)
+        double cost = (amplitude * 5.0D + (octave + 2) * 10.0D)
                 * (unison == 1 ? 1.0D : unison == 2 ? 1.3D : 1.6D);
         graphics.drawString(font, "SUSLO", left + 315, top + 28, 0xFFB7F8FF);
         graphics.fill(left + 320, top + 45, left + 342, top + 151, 0xFF28323A);
@@ -116,11 +116,13 @@ public final class SerumScreen extends Screen {
         int previousY = center;
         for (int i = 1; i <= w; i++) {
             double phase = i / (double)w * Math.PI * 4.0D;
-            double value = wave == 0 ? 2.0D * (phase / (Math.PI * 2.0D)
-                    - Math.floor(0.5D + phase / (Math.PI * 2.0D))) : Math.sin(phase);
+            double cycle = phase / (Math.PI * 2.0D);
+            double value = wave == 0 ? 2.0D * (cycle - Math.floor(cycle)) - 1.0D : Math.sin(phase);
             int nextY = center - (int)Math.round(value * (h * 0.42D));
             int nextX = x + i;
-            drawSegment(graphics, previousX, previousY, nextX, nextY, 0xFF36E8FF);
+            if (wave != 0 || value >= (center - previousY) / (h * 0.42D)) {
+                drawSegment(graphics, previousX, previousY, nextX, nextY, 0xFF36E8FF);
+            }
             previousX = nextX;
             previousY = nextY;
         }
