@@ -22,6 +22,8 @@ public class ClientSetup {
     private static boolean serenadeDashUsed = false;
     private static int serenadeDashCooldownTicks = 0;
     private static boolean serenadeDashAttackKeyHeld = false;
+    private static boolean serumWasActive = false;
+    private static int serumSyncTicks = 0;
     public static void resetSerenadeDash() { serenadeDashUsed = false; }
     private static final int RECOIL_DURATION = 10;
     private static final float DOWNWARD_OFFSET = -0.32F;
@@ -95,6 +97,26 @@ public class ClientSetup {
             pocketScreen.tickBilliards();
         }
         if (minecraft.player != null) {
+            boolean serumHeld = minecraft.screen == null
+                    && minecraft.player.getMainHandItem().getItem() instanceof SerumItem;
+            boolean serumActive = serumHeld && minecraft.options.keyAttack.isDown();
+            if (serumActive) {
+                serumSyncTicks++;
+                if (!serumWasActive || serumSyncTicks >= 5) {
+                    serumSyncTicks = 0;
+                    var serumStack = minecraft.player.getMainHandItem();
+                    SusloNetwork.CHANNEL.sendToServer(new SusloNetwork.SerumControlPacket(true,
+                            SerumItem.getWave(serumStack), SerumItem.getAmplitude(serumStack),
+                            SerumItem.getOctave(serumStack), SerumItem.getUnison(serumStack)));
+                }
+            } else if (serumWasActive) {
+                var serumStack = minecraft.player.getMainHandItem();
+                SusloNetwork.CHANNEL.sendToServer(new SusloNetwork.SerumControlPacket(false,
+                        SerumItem.getWave(serumStack), SerumItem.getAmplitude(serumStack),
+                        SerumItem.getOctave(serumStack), SerumItem.getUnison(serumStack)));
+                serumSyncTicks = 0;
+            }
+            serumWasActive = serumActive;
             if (!minecraft.options.keyAttack.isDown()) serenadeDashAttackKeyHeld = false;
             if (minecraft.player.onGround()) serenadeDashUsed = false;
             if (SerenadeItem.clientParryActive(minecraft.player)) {
