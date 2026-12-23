@@ -8,6 +8,12 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.item.ItemStack;
 
 public final class SerumScreen extends Screen {
+    private static final int KNOB_NONE = 0;
+    private static final int KNOB_AMPLITUDE = 1;
+    private static final int KNOB_OCTAVE = 2;
+    private static final int KNOB_UNISON = 3;
+    private static final int KNOB_DRAG_PIXELS_PER_STEP = 6;
+
     private final InteractionHand hand;
     private int wave;
     private int amplitude;
@@ -16,6 +22,9 @@ public final class SerumScreen extends Screen {
     private boolean muted;
     private int left;
     private int top;
+    private int draggingKnob = KNOB_NONE;
+    private double dragStartY;
+    private int dragStartValue;
 
     public SerumScreen(InteractionHand hand) {
         super(Component.literal("СЫВОРОТКА"));
@@ -32,6 +41,7 @@ public final class SerumScreen extends Screen {
         muted = SerumItem.isMuted(stack);
         left = (width - 360) / 2;
         top = (height - 205) / 2;
+        draggingKnob = KNOB_NONE;
     }
 
     private void save() {
@@ -146,6 +156,12 @@ public final class SerumScreen extends Screen {
         graphics.drawString(font, value, x + 34, y + 17, 0xFFFFFFFF);
     }
 
+    private void beginKnobDrag(int knob, double mouseY, int value) {
+        draggingKnob = knob;
+        dragStartY = mouseY;
+        dragStartValue = value;
+    }
+
     @Override
     public boolean mouseClicked(double mouseX, double mouseY, int button) {
         if (button != 0) return super.mouseClicked(mouseX, mouseY, button);
@@ -153,23 +169,80 @@ public final class SerumScreen extends Screen {
         int y = (int)mouseY - top;
         if (x >= 5 && x <= 195 && y >= 27 && y <= 52) {
             wave = 1 - wave;
-        } else if (x >= 195 && x <= 310 && y >= 34 && y <= 70) {
-            amplitude = amplitude >= 10 ? 1 : amplitude + 1;
-        } else if (x >= 195 && x <= 310 && y >= 74 && y <= 110) {
-            octave = octave >= 2 ? -2 : octave + 1;
-        } else if (x >= 195 && x <= 310 && y >= 114 && y <= 150) {
-            unison = unison >= 3 ? 1 : unison + 1;
-        } else if (x >= 195 && x <= 310 && y >= 164 && y <= 194) {
-            muted = !muted;
-        } else {
-            return super.mouseClicked(mouseX, mouseY, button);
+            save();
+            return true;
         }
-        save();
+        if (x >= 198 && x <= 306 && y >= 34 && y <= 69) {
+            beginKnobDrag(KNOB_AMPLITUDE, mouseY, amplitude);
+            return true;
+        }
+        if (x >= 198 && x <= 306 && y >= 74 && y <= 109) {
+            beginKnobDrag(KNOB_OCTAVE, mouseY, octave);
+            return true;
+        }
+        if (x >= 198 && x <= 306 && y >= 114 && y <= 149) {
+            beginKnobDrag(KNOB_UNISON, mouseY, unison);
+            return true;
+        }
+        if (x >= 195 && x <= 310 && y >= 164 && y <= 194) {
+            muted = !muted;
+            save();
+            return true;
+        }
+        return super.mouseClicked(mouseX, mouseY, button);
+    }
+
+    @Override
+    public boolean mouseDragged(double mouseX, double mouseY, int button, double dragX, double dragY) {
+        if (button != 0 || draggingKnob == KNOB_NONE) {
+            return super.mouseDragged(mouseX, mouseY, button, dragX, dragY);
+        }
+
+        int steps = (int)Math.round((dragStartY - mouseY) / (double)KNOB_DRAG_PIXELS_PER_STEP);
+        int previousValue;
+        switch (draggingKnob) {
+            case KNOB_AMPLITUDE -> {
+                previousValue = amplitude;
+                amplitude = Math.max(1, Math.min(10, dragStartValue + steps));
+            }
+            case KNOB_OCTAVE -> {
+                previousValue = octave;
+                octave = Math.max(-2, Math.min(2, dragStartValue + steps));
+            }
+            case KNOB_UNISON -> {
+                previousValue = unison;
+                unison = Math.max(1, Math.min(3, dragStartValue + steps));
+            }
+            default -> {
+                return super.mouseDragged(mouseX, mouseY, button, dragX, dragY);
+            }
+        }
+
+        if (previousValue != getDraggingValue()) save();
         return true;
+    }
+
+    private int getDraggingValue() {
+        return switch (draggingKnob) {
+            case KNOB_AMPLITUDE -> amplitude;
+            case KNOB_OCTAVE -> octave;
+            case KNOB_UNISON -> unison;
+            default -> dragStartValue;
+        };
+    }
+
+    @Override
+    public boolean mouseReleased(double mouseX, double mouseY, int button) {
+        if (button == 0 && draggingKnob != KNOB_NONE) {
+            draggingKnob = KNOB_NONE;
+            return true;
+        }
+        return super.mouseReleased(mouseX, mouseY, button);
     }
 
     @Override
     public void onClose() {
+        draggingKnob = KNOB_NONE;
         save();
         super.onClose();
     }

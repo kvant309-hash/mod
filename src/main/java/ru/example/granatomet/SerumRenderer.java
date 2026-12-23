@@ -16,6 +16,10 @@ import org.joml.Matrix4f;
 
 @Mod.EventBusSubscriber(modid = GranatometMod.MOD_ID, value = Dist.CLIENT)
 public final class SerumRenderer {
+    private static final int WAVE_SEGMENTS = 144;
+    private static final double WAVE_CYCLES = 3.0D;
+    private static final double TWO_PI = Math.PI * 2.0D;
+
     private static float visibility;
     private static float previousVisibility;
     private static float phase;
@@ -35,7 +39,7 @@ public final class SerumRenderer {
         visibility = active ? Math.min(1.0F, visibility + 1.0F / 6.0F)
                 : Math.max(0.0F, visibility - 1.0F / 6.0F);
         if (active) {
-            phase += 0.075F;
+            phase += 0.2F;
             soundTicks++;
             var stack = minecraft.player.getMainHandItem();
             if (!SerumItem.isMuted(stack) && soundTicks >= 8) {
@@ -63,67 +67,68 @@ public final class SerumRenderer {
         Vec3 camera = event.getCamera().getPosition();
         Vec3 start = minecraft.player.getEyePosition(event.getPartialTick()).subtract(camera);
         Vec3 direction = minecraft.player.getViewVector(event.getPartialTick()).normalize();
-        Vec3 side = direction.cross(new Vec3(0.0D, 1.0D, 0.0D));
-        if (side.lengthSqr() < 1.0E-5D) side = direction.cross(new Vec3(1.0D, 0.0D, 0.0D));
-        side = side.normalize();
-        Vec3 vertical = side.cross(direction).normalize();
+        Vec3 horizontalDirection = new Vec3(direction.x, 0.0D, direction.z);
+        Vec3 horizontalSide = new Vec3(horizontalDirection.z, 0.0D, -horizontalDirection.x);
+        if (horizontalSide.lengthSqr() < 1.0E-5D) {
+            double yaw = Math.toRadians(minecraft.player.getYRot());
+            horizontalSide = new Vec3(Math.cos(yaw), 0.0D, Math.sin(yaw));
+        } else {
+            horizontalSide = horizontalSide.normalize();
+        }
+
         ItemSettings settings = ItemSettings.read(minecraft.player.getMainHandItem());
         double length = settings.wave == 0 ? 24.0D : 8.0D;
-        int strands = (settings.unison + 4) * 3;
-        int segments = 96;
+        double amplitudeScale = settings.amplitude * 0.025D;
         PoseStack poseStack = event.getPoseStack();
         Matrix4f pose = poseStack.last().pose();
         Matrix3f normal = poseStack.last().normal();
         MultiBufferSource.BufferSource buffers = minecraft.renderBuffers().bufferSource();
         VertexConsumer consumer = buffers.getBuffer(RenderType.lines());
 
-        for (int strand = 0; strand < strands; strand++) {
-            Vec3 previous = point(start, direction, side, vertical, strand, strands, 0.0D,
-                    length, settings.wave, settings.amplitude);
-            for (int segment = 1; segment <= segments; segment++) {
-                double t = segment / (double) segments;
-                Vec3 current = point(start, direction, side, vertical, strand, strands, t,
-                        length, settings.wave, settings.amplitude);
-                double envelope = Math.pow(Math.sin(Math.PI * t), 0.45D);
-                int alpha = (int)Math.round(255.0D * alphaProgress * envelope);
-                int green = settings.wave == 0 ? 245 : 210;
-                int blue = 255;
-                emit(consumer, pose, normal, previous, current, green, blue, alpha);
+        for (int waveIndex = 0; waveIndex < settings.unison; waveIndex++) {
+            double laneOffset = (waveIndex - (settings.unison - 1) * 0.5D) * 0.09D;
+            Vec3 previous = point(start, direction, horizontalSide, 0.0D, laneOffset,
+                    length, settings.wave, amplitudeScale);
+            double previousWaveValue = waveValue(0.0D, settings.wave);
+
+            for (int segment = 1; segment <= WAVE_SEGMENTS; segment++) {
+                double t = segment / (double)WAVE_SEGMENTS;
+                Vec3 current = point(start, direction, horizontalSide, t, laneOffset,
+                        length, settings.wave, amplitudeScale);
+                double currentWaveValue = waveValue(t, settings.wave);
+
+                // A sawtooth has a real discontinuity at its reset point. Do not
+                // draw a diagonal connector across that reset.
+                boolean sawReset = settings.wave == 0
+                        && currentWaveValue - previousWaveValue < -1.0D;
+                if (!sawReset) {
+                    double envelope = Math.pow(Math.sin(Math.PI * t), 0.45D);
+                    int alpha = (int)Math.round(255.0D * alphaProgress * envelope);
+                    emit(consumer, pose, normal, previous, current, 245, 255, alpha);
+                }
+
                 previous = current;
+                previousWaveValue = currentWaveValue;
             }
         }
 
-        if (settings.wave == 0) {
-            for (int jump = 1; jump <= settings.unison; jump++) {
-                double t = 0.18D + jump * 0.19D;
-                Vec3 forkStart = point(start, direction, side, vertical, 0, strands, t,
-                        length, settings.wave, settings.amplitude);
-                Vec3 forkEnd = forkStart.add(side.scale((jump % 2 == 0 ? 1.0D : -1.0D) * (0.25D + jump * 0.14D)))
-                        .add(vertical.scale(0.12D + jump * 0.05D))
-                        .add(direction.scale(1.1D));
-                emit(consumer, pose, normal, forkStart, forkEnd, 255, 255,
-                        (int)(220.0F * alphaProgress));
-            }
-        }
         buffers.endBatch(RenderType.lines());
     }
 
-    private static Vec3 point(Vec3 start, Vec3 direction, Vec3 side, Vec3 vertical,
-                              int strand, int strands, double t, double length,
-                              int wave, int amplitude) {
-        double offset = (strand - (strands - 1) * 0.5D) * 0.035D;
+    private static Vec3 point(Vec3 start, Vec3 direction, Vec3 horizontalSide, double t,
+                              double laneOffset, double length, int wave, double amplitudeScale) {
         double envelope = Math.sin(Math.PI * t);
-        double displacement;
+        double lateralOffset = (waveValue(t, wave) * amplitudeScale + laneOffset) * envelope;
+        return start.add(direction.scale(length * t)).add(horizontalSide.scale(lateralOffset));
+    }
+
+    private static double waveValue(double t, int wave) {
+        double spatialPhase = TWO_PI * WAVE_CYCLES * t - phase;
         if (wave == 0) {
-            double cycle = t * (2.0D + amplitude * 0.16D) + phase * 0.35D + strand * 0.13D;
-            displacement = (2.0D * (cycle - Math.floor(cycle + 0.5D))) * 0.11D * envelope;
-        } else {
-            displacement = Math.sin(t * Math.PI * 4.0D + phase + strand * 0.2D)
-                    * 0.18D * envelope;
+            double cycle = spatialPhase / TWO_PI;
+            return 2.0D * (cycle - Math.floor(cycle + 0.5D));
         }
-        return start.add(direction.scale(length * t))
-                .add(side.scale(displacement + offset))
-                .add(vertical.scale(Math.sin(t * Math.PI * 6.0D + phase) * 0.035D * envelope));
+        return Math.sin(spatialPhase);
     }
 
     private static void emit(VertexConsumer consumer, Matrix4f pose, Matrix3f normal,

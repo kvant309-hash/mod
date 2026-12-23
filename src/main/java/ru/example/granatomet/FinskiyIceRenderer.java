@@ -11,7 +11,6 @@ import software.bernie.geckolib.renderer.GeoItemRenderer;
 public class FinskiyIceRenderer extends GeoItemRenderer<FinskiyIceItem> {
     public FinskiyIceRenderer() {
         super(new FinskiyIceModel());
-        addRenderLayer(new FinskiyIceHandsLayer(this));
     }
 
     @Override
