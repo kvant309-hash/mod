@@ -7,6 +7,7 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
@@ -137,6 +138,13 @@ public final class SerumEvents {
             harvestTool = new ItemStack(Items.NETHERITE_HOE);
         } else {
             harvestTool = ItemStack.EMPTY;
+        }
+
+        if (player.getAbilities().instabuild) {
+            Block.dropResources(state, player.level(), pos, player.level().getBlockEntity(pos),
+                    player, harvestTool);
+            player.level().destroyBlock(pos, false, player);
+            return;
         }
 
         ItemStack serum = player.getMainHandItem();
