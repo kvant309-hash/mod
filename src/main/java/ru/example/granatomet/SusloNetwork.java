@@ -167,22 +167,26 @@ public final class SusloNetwork {
         CHANNEL.registerMessage(13, SerumControlPacket.class,
                 (msg, buffer) -> {
                     buffer.writeBoolean(msg.active);
+                    buffer.writeEnum(msg.hand);
                     buffer.writeInt(msg.wave);
                     buffer.writeInt(msg.amplitude);
                     buffer.writeInt(msg.octave);
                     buffer.writeInt(msg.unison);
                     buffer.writeBoolean(msg.muted);
                 },
-                buffer -> new SerumControlPacket(buffer.readBoolean(), buffer.readInt(),
+                buffer -> new SerumControlPacket(buffer.readBoolean(),
+                        buffer.readEnum(net.minecraft.world.InteractionHand.class), buffer.readInt(),
                         buffer.readInt(), buffer.readInt(), buffer.readInt(), buffer.readBoolean()),
                 (msg, context) -> {
                     context.get().enqueueWork(() -> {
                         ServerPlayer player = context.get().getSender();
-                        if (player != null && player.getMainHandItem().getItem() instanceof SerumItem) {
-                            SerumItem.setSettings(player.getMainHandItem(), msg.wave, msg.amplitude,
+                        if (player != null && player.getItemInHand(msg.hand).getItem() instanceof SerumItem) {
+                            SerumItem.setSettings(player.getItemInHand(msg.hand), msg.wave, msg.amplitude,
                                     msg.octave, msg.unison, msg.muted);
-                            SerumEvents.setControl(player, msg.active, msg.wave,
-                                    msg.amplitude, msg.octave, msg.unison);
+                            if (msg.hand == net.minecraft.world.InteractionHand.MAIN_HAND) {
+                                SerumEvents.setControl(player, msg.active, msg.wave,
+                                        msg.amplitude, msg.octave, msg.unison);
+                            }
                         }
                     });
                     context.get().setPacketHandled(true);
@@ -215,14 +219,16 @@ public final class SusloNetwork {
 
     public static class SerumControlPacket {
         final boolean active;
+        final net.minecraft.world.InteractionHand hand;
         final int wave;
         final int amplitude;
         final int octave;
         final int unison;
         final boolean muted;
-        public SerumControlPacket(boolean active, int wave, int amplitude, int octave,
-                                  int unison, boolean muted) {
+        public SerumControlPacket(boolean active, net.minecraft.world.InteractionHand hand,
+                                  int wave, int amplitude, int octave, int unison, boolean muted) {
             this.active = active;
+            this.hand = hand;
             this.wave = wave;
             this.amplitude = amplitude;
             this.octave = octave;
