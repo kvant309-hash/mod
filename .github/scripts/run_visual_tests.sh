@@ -61,11 +61,12 @@ click_label() {
   local pattern="$1"
   local description="$2"
   local attempt
+  local max_attempts="${3:-45}"
   local coordinates
   local x
   local y
 
-  for attempt in $(seq 1 90); do
+  for attempt in $(seq 1 "$max_attempts"); do
     if ! kill -0 "$CLIENT_PID" 2>/dev/null; then
       printf 'Minecraft exited while waiting for menu control: %s\n' "$description" >&2
       tail -n 180 "$CLIENT_LOG" >&2 || true
@@ -105,7 +106,54 @@ click_label() {
 
 # Resolve each screen by its visible label instead of relying on UI coordinates.
 # The accessibility prompt is shown only on a fresh client profile.
-if ! click_label '^(continue|done)$' "accessibility prompt"; then
+if ! click_label '^(continue|done)
+  printf '%s\n' "Accessibility prompt was not detected; checking whether the main menu is already open."
+fi
+
+click_label '^(singleplayer|single player)$' "Singleplayer"
+click_label '^(create)$' "Create New World"
+click_label '^(create)$' "Create World"
+
+for attempt in $(seq 1 240); do
+  if grep -q "DAGON_VISUAL_TEST: spawned tier-5 beam entity" "$CLIENT_LOG"; then
+    break
+  fi
+  if ! kill -0 "$CLIENT_PID" 2>/dev/null; then
+    printf '%s\n' "Minecraft exited before the Dagon beam was spawned." >&2
+    tail -n 200 "$CLIENT_LOG" >&2 || true
+    exit 1
+  fi
+  sleep 1
+done
+
+if ! grep -q "DAGON_VISUAL_TEST: spawned tier-5 beam entity" "$CLIENT_LOG"; then
+  printf '%s\n' "Timed out waiting for the Dagon beam test entity." >&2
+  tail -n 200 "$CLIENT_LOG" >&2 || true
+  exit 1
+fi
+
+# Capture immediately: the visual-test entity intentionally has a limited lifetime.
+sleep 0.5
+if ! xdotool getwindowname "$WINDOW_ID" >/dev/null 2>&1; then
+  printf '%s\n' "Minecraft window disappeared during the Dagon beam test." >&2
+  tail -n 200 "$CLIENT_LOG" >&2 || true
+  exit 1
+fi
+
+scrot --overwrite "$SCREENSHOT"
+if [[ ! -s "$SCREENSHOT" ]]; then
+  printf '%s\n' "Dagon beam screenshot is missing or empty." >&2
+  exit 1
+fi
+
+DIMENSIONS="$(identify -format '%wx%h' "$SCREENSHOT")"
+if [[ "$DIMENSIONS" != "1280x720" ]]; then
+  printf 'Unexpected screenshot dimensions: %s\n' "$DIMENSIONS" >&2
+  exit 1
+fi
+
+printf 'Dagon beam test: entity spawned in active singleplayer world\nMinecraft client window: %s\nScreenshot: %s (%s)\n' "$(xdotool getwindowname "$WINDOW_ID")" "$SCREENSHOT" "$DIMENSIONS"
+ "accessibility prompt" 8; then
   printf '%s\n' "Accessibility prompt was not detected; checking whether the main menu is already open."
 fi
 
