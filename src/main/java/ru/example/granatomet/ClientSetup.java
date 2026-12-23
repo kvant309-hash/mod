@@ -192,6 +192,16 @@ public class ClientSetup {
     }
 
     @SubscribeEvent
+    public static void onSerumAttackInput(InputEvent.InteractionKeyMappingTriggered event) {
+        if (!event.isAttack()) return;
+        Minecraft minecraft = Minecraft.getInstance();
+        if (minecraft.player == null || minecraft.screen != null
+                || !(minecraft.player.getMainHandItem().getItem() instanceof SerumItem)) return;
+        event.setCanceled(true);
+        event.setSwingHand(false);
+    }
+
+    @SubscribeEvent
     public static void onFinskiyFireInput(InputEvent.InteractionKeyMappingTriggered event) {
         if (!event.isAttack()) return;
         Minecraft minecraft = Minecraft.getInstance();
