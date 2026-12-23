@@ -1,16 +1,17 @@
 package ru.example.granatomet;
 
 import net.minecraft.client.Minecraft;
+import net.minecraft.world.item.ItemStack;
 import net.minecraftforge.client.event.RenderGuiOverlayEvent;
 import net.minecraftforge.client.event.RenderHandEvent;
 import net.minecraftforge.client.event.InputEvent;
 import net.minecraftforge.client.event.ViewportEvent;
+import net.minecraftforge.client.event.ScreenEvent;
 import net.minecraftforge.event.TickEvent;
 import net.minecraftforge.client.gui.overlay.VanillaGuiOverlay;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 
-@Mod.EventBusSubscriber(modid=GranatometMod.MOD_ID, value=net.minecraftforge.api.distmarker.Dist.CLIENT, bus=Mod.EventBusSubscriber.Bus.FORGE)
 public final class FinskiyIceClient {
     // scoped means zoom/overlay/first-person hand hiding are active.
     private static boolean scoped;
@@ -19,6 +20,11 @@ public final class FinskiyIceClient {
     private static int zoom = 0;
     private static final int[] LEVELS = {8,16,32};
     private static int transitionEndsAt = Integer.MAX_VALUE;
+    private static boolean renderingScreen;
+    public static boolean isRenderingScreen() { return renderingScreen; }
+
+    @SubscribeEvent public static void onScreenRenderPre(ScreenEvent.Render.Pre event) { renderingScreen = true; }
+    @SubscribeEvent public static void onScreenRenderPost(ScreenEvent.Render.Post event) { renderingScreen = false; }
 
     private FinskiyIceClient() {}
     public static boolean isScoped() { return scoped; }
@@ -60,6 +66,8 @@ public final class FinskiyIceClient {
     @SubscribeEvent public static void onClientTick(TickEvent.ClientTickEvent event) {
         if (event.phase != TickEvent.Phase.END) return;
         Minecraft mc = Minecraft.getInstance();
+        if (mc.player != null) {
+        }
         if (mc.player == null || !mc.player.getMainHandItem().is(GranatometMod.FINSKIY_ICE.get())) {
             scoped = false;
             enteringScope = false;
@@ -103,6 +111,11 @@ public final class FinskiyIceClient {
 
     @SubscribeEvent public static void hideHand(RenderHandEvent event) {
         Minecraft mc = Minecraft.getInstance();
+        if (event.getHand() == net.minecraft.world.InteractionHand.OFF_HAND && mc.player != null
+                && mc.player.getOffhandItem().getItem() instanceof FinskiyIceItem) {
+            event.setCanceled(true);
+            return;
+        }
         // Hide the vanilla first-person hand only after scope animation completes.
         // As soon as unscope begins, scoped becomes false and the rifle is visible.
         if (scoped && !enteringScope && !leavingScope && mc.player != null

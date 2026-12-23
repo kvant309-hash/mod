@@ -1,0 +1,18 @@
+{
+  "display": {
+    "icon": { "item": "granatomet:raw_malachite" },
+    "title": { "translate": "advancements.granatomet.malafit.title" },
+    "description": { "translate": "advancements.granatomet.malafit.description" },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "parent": "minecraft:story/mine_stone",
+  "criteria": {
+    "raw_malachite": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": { "items": [{ "items": ["granatomet:raw_malachite"] }] }
+    }
+  }
+}

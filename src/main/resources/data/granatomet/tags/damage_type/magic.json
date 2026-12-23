@@ -1,0 +1,12 @@
+{
+  "replace": false,
+  "values": [
+    "granatomet:magic",
+    "minecraft:magic",
+    "minecraft:indirect_magic",
+    "minecraft:dragon_breath",
+    "minecraft:sonic_boom",
+    "minecraft:wither_skull",
+    "minecraft:wither"
+  ]
+}

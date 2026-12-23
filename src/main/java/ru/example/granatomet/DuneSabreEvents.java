@@ -75,7 +75,9 @@ public final class DuneSabreEvents {
             if (delta.lengthSqr() > 0.01D) mob.setDeltaMovement(mob.getDeltaMovement().add(delta.normalize().scale(0.055D)));
         }
         if (now >= data.getLong(DETONATE)) {
+            MagicDamage.mark(marked);
             level.explode(marked, marked.getX(), marked.getY(), marked.getZ(), 4.0F, net.minecraft.world.level.Level.ExplosionInteraction.BLOCK);
+            marked.getPersistentData().remove(MagicDamage.MARKER);
             data.remove(MARK); data.remove(OWNER); data.remove(DETONATE);
         }
     }

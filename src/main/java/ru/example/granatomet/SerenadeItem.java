@@ -60,7 +60,7 @@ public class SerenadeItem extends SwordItem implements SusloEnchantedItem, Coold
     @Override public void appendHoverText(ItemStack stack, Level level, List<Component> tooltip, TooltipFlag flag) {
         super.appendHoverText(stack, level, tooltip, flag);
         int cooldown = SusloManager.getApexCooldownTicks(40, stack);
-        tooltip.add(Component.literal(String.format(java.util.Locale.ROOT, "ПКМ: %.1f сусла | блок на 0.2 сек.", SusloManager.getEffectiveCost(30, stack))).withStyle(ChatFormatting.DARK_GRAY));
+        tooltip.add(Component.literal(String.format(java.util.Locale.ROOT, "Блок на 0.2 сек.", SusloManager.getEffectiveCost(30, stack))).withStyle(ChatFormatting.DARK_GRAY));
         tooltip.add(Component.literal(String.format(java.util.Locale.ROOT, "Перезарядка: %.1f сек. (при успешном парировании: %.1f сек.)", cooldown / 20.0D, SusloManager.getApexCooldownTicks(4, stack) / 20.0D)).withStyle(ChatFormatting.DARK_GRAY));
         tooltip.add(Component.literal("ЛКМ в воздухе, глядя вниз под углом от 30°: рывок и усиленный удар.").withStyle(ChatFormatting.DARK_GRAY));
         tooltip.add(Component.literal("В руке: Скорость II").withStyle(ChatFormatting.DARK_GRAY));

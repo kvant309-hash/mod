@@ -3,8 +3,11 @@ group='ru.example.granatomet'; version='1.0.0'
 base { archivesName='GranatometMod' }
 java.toolchain.languageVersion=JavaLanguageVersion.of(17)
 repositories {
+    mavenCentral()
     maven { name = 'GeckoLib'; url = 'https://dl.cloudsmith.io/public/geckolib3/geckolib/maven/' }
     maven { name = 'Sleeping Town'; url = 'https://repo.sleeping.town/' }
+    maven { name = 'Curios'; url = 'https://maven.theillusivec4.top/' }
+    maven { name = 'Plasmo Voice'; url = 'https://repo.plasmoverse.com/releases' }
 }
 minecraft {
  mappings channel:'official', version:'1.20.1'
@@ -17,10 +20,14 @@ dependencies {
  minecraft 'net.minecraftforge:forge:1.20.1-47.2.0'
  // Optional compile-time API: EMI itself is not bundled or required by this mod.
  compileOnly fg.deobf('dev.emi:emi-forge:1.1.23+1.20.1:api')
+ compileOnly fg.deobf('top.theillusivec4.curios:curios-forge:5.14.1+1.20.1:api')
     implementation fg.deobf('software.bernie.geckolib:geckolib-forge-1.20.1:4.4.9')
+    // Plasmo Voice 2.1.17 client API: compile-only, supplied by the required mod at runtime.
+    compileOnly 'su.plo.voice.api:client:2.1.17'
+    compileOnly 'org.jetbrains.kotlin:kotlin-stdlib:2.3.0'
 }
 tasks.named('processResources', ProcessResources).configure {
- var props=[mod_id:'granatomet',mod_name:'Granatomet',mod_license:'MIT',mod_version:project.version,mod_authors:'You',mod_description:'Adds a grenade launcher and ammunition.']
+ var props=[mod_id:'granatomet',mod_name:'Granatomet',mod_license:'MIT',mod_version:project.version,mod_authors:'You',mod_description:'Adds a grenade launcher and ammunition.',plasmovoice_mandatory:project.hasProperty('gameTest') ? 'false' : 'true']
  inputs.properties props
  filesMatching(['META-INF/mods.toml']) { expand props }
 }

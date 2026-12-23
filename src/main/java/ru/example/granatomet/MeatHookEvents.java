@@ -3,12 +3,18 @@ package ru.example.granatomet;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraftforge.event.entity.item.ItemTossEvent;
+import net.minecraftforge.event.TickEvent;
+import net.minecraft.world.InteractionHand;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 
 @Mod.EventBusSubscriber(modid = GranatometMod.MOD_ID)
 public final class MeatHookEvents {
     private MeatHookEvents() {}
+
+    // The chain is intentionally left in the slot where launch replaced the hook:
+    // offhand launches keep it in offhand; main-hand launches leave it in that inventory slot.
+    // Moving it back into the active hand every tick caused hotbar switching to relocate it.
 
     @SubscribeEvent
     public static void onItemToss(ItemTossEvent event) {

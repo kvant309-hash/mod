@@ -2,6 +2,7 @@
   "replace": false,
   "values": [
     "granatomet:malachite_ore",
-    "granatomet:malachite_workbench"
+    "granatomet:malachite_workbench",
+    "granatomet:burmaldan_ore"
   ]
 }

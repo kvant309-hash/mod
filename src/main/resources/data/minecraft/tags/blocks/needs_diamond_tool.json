@@ -1,6 +1,7 @@
 {
   "replace": false,
   "values": [
-    "granatomet:malachite_ore"
+    "granatomet:malachite_ore",
+    "granatomet:burmaldan_ore"
   ]
 }

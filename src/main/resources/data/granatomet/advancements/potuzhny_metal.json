@@ -1,0 +1,20 @@
+{
+  "display": {
+    "icon": { "item": "granatomet:enriched_malachite" },
+    "title": { "translate": "advancements.granatomet.potuzhny_metal.title" },
+    "description": { "translate": "advancements.granatomet.potuzhny_metal.description" },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false,
+    "x": 2,
+    "y": 0
+  },
+  "parent": "granatomet:craft_drunk_order",
+  "criteria": {
+    "enriched_malachite": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": { "items": [{ "items": ["granatomet:enriched_malachite"] }] }
+    }
+  }
+}

@@ -39,8 +39,8 @@ public class IntelligentBladeItem extends SwordItem implements SusloEnchantedIte
     @Override public void appendHoverText(ItemStack stack, Level level, List<Component> tooltip, TooltipFlag flag) {
         super.appendHoverText(stack, level, tooltip, flag);
         int cooldown = SusloManager.getApexCooldownTicks(160, stack);
-        tooltip.add(Component.literal(String.format(java.util.Locale.ROOT, "ПКМ: %.1f сусла", SusloManager.getEffectiveCost(30, stack))).withStyle(ChatFormatting.DARK_GRAY));
-        tooltip.add(Component.literal(String.format(java.util.Locale.ROOT, "Подсветка: 3 сек. | Перезарядка: %.1f сек.", cooldown / 20.0D)).withStyle(ChatFormatting.DARK_GRAY));
+        tooltip.add(Component.literal("Подсветка: 3 сек.").withStyle(ChatFormatting.DARK_GRAY));
+        
         int arcane = EnchantmentHelper.getItemEnchantmentLevel(GranatometMod.ARCANE.get(), stack);
         int apex = EnchantmentHelper.getItemEnchantmentLevel(GranatometMod.APEX.get(), stack);
         if (arcane > 0) tooltip.add(Component.literal("Аркан: снижение затрат сусла " + Math.round((1-SusloManager.getEffectiveCost(30, stack)/30)*100) + "%").withStyle(ChatFormatting.DARK_PURPLE));

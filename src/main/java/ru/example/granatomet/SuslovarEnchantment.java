@@ -15,7 +15,7 @@ public class SuslovarEnchantment extends Enchantment {
     @Override public int getMinCost(int level) { return 10 + (level - 1) * 10; }
     @Override public int getMaxCost(int level) { return getMinCost(level) + 18; }
     @Override public boolean canEnchant(ItemStack stack) {
-        return stack.getItem() instanceof SwordItem || stack.getItem() instanceof ArterItem;
+        return stack.getItem() instanceof SwordItem || stack.getItem() instanceof ArterItem || stack.getItem() instanceof MalachiteGloveItem;
     }
     @Override public boolean checkCompatibility(Enchantment other) {
         return other != GranatometMod.MEAT_MOUNTAIN.get() && super.checkCompatibility(other);

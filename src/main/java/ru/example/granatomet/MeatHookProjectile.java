@@ -35,9 +35,10 @@ public class MeatHookProjectile extends Entity {
     private Vec3 outboundDirection = Vec3.ZERO;
     private net.minecraft.world.item.ItemStack originalStack = ItemStack.EMPTY;
     private InteractionHand hand = InteractionHand.MAIN_HAND;
+    private int launchSlot = -1;
     private int flightTicks;
 
-    public MeatHookProjectile(EntityType<? extends MeatHookProjectile> type, Level level) { super(type, level); noPhysics = true; }
+    public MeatHookProjectile(EntityType<? extends MeatHookProjectile> type, Level level) { super(type, level); noPhysics = true; MagicDamage.mark(this); }
 
     @Override protected void defineSynchedData() {
         entityData.define(OWNER, Optional.empty());
@@ -71,6 +72,8 @@ public class MeatHookProjectile extends Entity {
     }
     public void setOriginalStack(net.minecraft.world.item.ItemStack value) { originalStack = value.copy(); }
     public void setHand(InteractionHand value) { hand = value; }
+    public void setLaunchSlot(int value) { launchSlot = value; }
+    public InteractionHand getLaunchHand() { return hand; }
 
     @Override public void tick() {
         super.tick();
@@ -89,7 +92,7 @@ public class MeatHookProjectile extends Entity {
                 LivingEntity target = findHit(position(), next, owner);
                 setPos(next.x, next.y, next.z);
                 if (target != null) {
-                    target.hurt(level().damageSources().thrown(this, owner), 4.0F);
+                    MagicDamage.hurt(target, level(), owner, this, 4.0F);
                     target.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 60, 0));
                     target.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, 60, 0));
                     setVictim(target);
@@ -130,19 +133,30 @@ public class MeatHookProjectile extends Entity {
 
     private void restoreHook(Player owner) {
         if (level().isClientSide || originalStack.isEmpty()) return;
-        InteractionHand restoreHand = hand;
-        if (owner.getItemInHand(restoreHand).is(GranatometMod.HOOK_CHAIN.get())) {
-            owner.setItemInHand(restoreHand, originalStack.copy());
-        } else if (!owner.getInventory().add(originalStack.copy())) {
-            owner.drop(originalStack.copy(), false);
+        if(owner.containerMenu!=null&&owner.containerMenu.getCarried().is(GranatometMod.HOOK_CHAIN.get())) owner.containerMenu.setCarried(ItemStack.EMPTY);
+        for(int i=0;i<owner.getInventory().items.size();i++) if(owner.getInventory().items.get(i).is(GranatometMod.HOOK_CHAIN.get())) owner.getInventory().items.set(i,ItemStack.EMPTY);
+        for(int i=0;i<owner.getInventory().offhand.size();i++) if(owner.getInventory().offhand.get(i).is(GranatometMod.HOOK_CHAIN.get())) owner.getInventory().offhand.set(i,ItemStack.EMPTY);
+        ItemStack displaced;
+        if(hand==InteractionHand.OFF_HAND){
+            displaced=owner.getOffhandItem();
+            owner.setItemInHand(InteractionHand.OFF_HAND,originalStack.copy());
+        }else if(launchSlot>=0&&launchSlot<owner.getInventory().items.size()){
+            displaced=owner.getInventory().items.get(launchSlot);
+            owner.getInventory().items.set(launchSlot,originalStack.copy());
+        }else{
+            displaced=ItemStack.EMPTY;
+            if(!owner.getInventory().add(originalStack.copy())) owner.drop(originalStack.copy(),false);
         }
-        originalStack = net.minecraft.world.item.ItemStack.EMPTY;
+        if(!displaced.isEmpty()&&!displaced.is(GranatometMod.HOOK_CHAIN.get())){
+            if(!owner.getInventory().add(displaced.copy())) owner.drop(displaced.copy(),false);
+        }
+        originalStack=ItemStack.EMPTY;
     }
 
     @Override protected void addAdditionalSaveData(CompoundTag tag) {
         tag.putDouble("OriginX", origin.x); tag.putDouble("OriginY", origin.y); tag.putDouble("OriginZ", origin.z);
         tag.putDouble("DirX", outboundDirection.x); tag.putDouble("DirY", outboundDirection.y); tag.putDouble("DirZ", outboundDirection.z);
-        tag.putInt("FlightTicks", flightTicks); tag.putBoolean("HandOff", hand == InteractionHand.OFF_HAND);
+        tag.putInt("FlightTicks", flightTicks); tag.putBoolean("HandOff", hand == InteractionHand.OFF_HAND); tag.putInt("LaunchSlot", launchSlot);
         if (!originalStack.isEmpty()) tag.put("OriginalStack", originalStack.save(new CompoundTag()));
         entityData.get(OWNER).ifPresent(id -> tag.putUUID("Owner", id));
         entityData.get(VICTIM).ifPresent(id -> tag.putUUID("Victim", id));
@@ -152,7 +166,7 @@ public class MeatHookProjectile extends Entity {
     @Override protected void readAdditionalSaveData(CompoundTag tag) {
         origin = new Vec3(tag.getDouble("OriginX"), tag.getDouble("OriginY"), tag.getDouble("OriginZ"));
         outboundDirection = new Vec3(tag.getDouble("DirX"), tag.getDouble("DirY"), tag.getDouble("DirZ"));
-        flightTicks = tag.getInt("FlightTicks"); hand = tag.getBoolean("HandOff") ? InteractionHand.OFF_HAND : InteractionHand.MAIN_HAND;
+        flightTicks = tag.getInt("FlightTicks"); hand = tag.getBoolean("HandOff") ? InteractionHand.OFF_HAND : InteractionHand.MAIN_HAND; launchSlot = tag.contains("LaunchSlot") ? tag.getInt("LaunchSlot") : -1;
         if (tag.contains("OriginalStack")) originalStack = net.minecraft.world.item.ItemStack.of(tag.getCompound("OriginalStack"));
         if (tag.hasUUID("Owner")) entityData.set(OWNER, Optional.of(tag.getUUID("Owner")));
         if (tag.hasUUID("Victim")) entityData.set(VICTIM, Optional.of(tag.getUUID("Victim")));

@@ -20,6 +20,7 @@ public class MalachiteWorkbenchBlock extends Block {
     public InteractionResult use(BlockState state, Level level, BlockPos pos, Player player,
                                  InteractionHand hand, BlockHitResult hit) {
         if (!level.isClientSide && player instanceof ServerPlayer serverPlayer) {
+            BurmaldanEvents.award(serverPlayer, new net.minecraft.resources.ResourceLocation(GranatometMod.MOD_ID, "craft_drunk_order"), "opened");
             MenuProvider provider = new net.minecraft.world.SimpleMenuProvider(
                     (id, inventory, p) -> new MalachiteWorkbenchMenu(id, inventory, pos),
                     Component.translatable("block.granatomet.malachite_workbench"));

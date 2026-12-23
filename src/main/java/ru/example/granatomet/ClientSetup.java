@@ -22,6 +22,8 @@ public class ClientSetup {
     private static boolean serenadeDashUsed = false;
     private static int serenadeDashCooldownTicks = 0;
     private static boolean serenadeDashAttackKeyHeld = false;
+    private static boolean serumWasActive = false;
+    private static int serumSyncTicks = 0;
     public static void resetSerenadeDash() { serenadeDashUsed = false; }
     private static final int RECOIL_DURATION = 10;
     private static final float DOWNWARD_OFFSET = -0.32F;
@@ -35,11 +37,24 @@ public class ClientSetup {
 
     public static void registerRenderers(EntityRenderersEvent.RegisterRenderers event) {
         event.registerEntityRenderer(GranatometMod.SNARYAD_PROJECTILE.get(), ThrownItemRenderer::new);
+        event.registerEntityRenderer(GranatometMod.LIVING_FIRECRACKER.get(),
+                context -> new FirecrackerEntityRenderer<>(context, new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.FIREWORK_ROCKET)));
+        event.registerEntityRenderer(GranatometMod.NUCLEAR_FIRECRACKER.get(),
+                context -> new FirecrackerEntityRenderer<>(context, new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.TNT)));
+        event.registerBlockEntityRenderer(GranatometMod.BIOETHANOL_STATION_BE.get(), BioethanolStationRenderer::new);
         event.registerEntityRenderer(GranatometMod.MEAT_HOOK_PROJECTILE.get(), MeatHookRenderer::new);
+        event.registerEntityRenderer(GranatometMod.SOUR_RIBBONS_ENTITY.get(), SourRibbonsRenderer::new);
+        event.registerEntityRenderer(GranatometMod.SOUR_RIBBONS_HITBOX.get(), SourRibbonsHitboxRenderer::new);
         event.registerEntityRenderer(GranatometMod.GNOME_BASTARD.get(), GnomeBastardRenderer::new);
+        event.registerEntityRenderer(GranatometMod.MOZGOEB.get(), MozgoebRenderer::new);
+        event.registerEntityRenderer(GranatometMod.SQUIDWARD.get(), SquidwardRenderer::new);
         event.registerEntityRenderer(GranatometMod.KOTLETA.get(), KotletaRenderer::new);
         event.registerEntityRenderer(GranatometMod.ARTER_PROJECTILE.get(), ArterProjectileRenderer::new);
         event.registerEntityRenderer(GranatometMod.FINSKIY_BULLET.get(), FinskiyBulletRenderer::new);
+        event.registerEntityRenderer(GranatometMod.MANAGAN_STREAM.get(), ManaganStreamRenderer::new);
+        event.registerEntityRenderer(GranatometMod.THROWN_WEAPON.get(), ThrownWeaponRenderer::new);
+        event.registerEntityRenderer(GranatometMod.MALACHITE_DECOY.get(), MalachiteDecoyRenderer::new);
+        event.registerEntityRenderer(GranatometMod.DAGON_BEAM.get(), DagonBeamRenderer::new);
     }
 
     public static void registerLayerDefinitions(EntityRenderersEvent.RegisterLayerDefinitions event) {
@@ -59,7 +74,16 @@ public class ClientSetup {
     public static void registerScreens(FMLClientSetupEvent event) {
         event.enqueueWork(() -> {
             MenuScreens.register(GranatometMod.POUCH_MENU.get(), PouchScreen::new);
+            MenuScreens.register(GranatometMod.POCKET_MENU.get(), PocketBilliardsScreen::new);
             MenuScreens.register(GranatometMod.MALACHITE_WORKBENCH_MENU.get(), MalachiteWorkbenchScreen::new);
+            MenuScreens.register(GranatometMod.BIOETHANOL_STATION_MENU.get(), BioethanolStationScreen::new);
+            if (net.minecraftforge.fml.ModList.get().isLoaded("plasmovoice")) {
+                su.plo.voice.api.client.PlasmoVoiceClient.getAddonsLoader().load(new MicPlasmoVoiceAddon());
+            }
+            if (net.minecraftforge.fml.ModList.get().isLoaded("curios")) {
+                top.theillusivec4.curios.api.client.CuriosRendererRegistry.register(
+                        GranatometMod.FIRST_SORCERER_REGALIA.get(), EmptyCurioRenderer::new);
+            }
         });
     }
 
@@ -69,7 +93,32 @@ public class ClientSetup {
         if (recoilTicks > 0) recoilTicks--;
         if (serenadeDashCooldownTicks > 0) serenadeDashCooldownTicks--;
         Minecraft minecraft = Minecraft.getInstance();
+        if (minecraft.screen instanceof PocketBilliardsScreen pocketScreen) {
+            pocketScreen.tickBilliards();
+        }
         if (minecraft.player != null) {
+            boolean serumHeld = minecraft.screen == null
+                    && minecraft.player.getMainHandItem().getItem() instanceof SerumItem;
+            boolean serumActive = serumHeld && minecraft.options.keyAttack.isDown();
+            if (serumActive) {
+                serumSyncTicks++;
+                if (!serumWasActive || serumSyncTicks >= 5) {
+                    serumSyncTicks = 0;
+                    var serumStack = minecraft.player.getMainHandItem();
+                    SusloNetwork.CHANNEL.sendToServer(new SusloNetwork.SerumControlPacket(true, InteractionHand.MAIN_HAND,
+                            SerumItem.getWave(serumStack), SerumItem.getAmplitude(serumStack),
+                            SerumItem.getOctave(serumStack), SerumItem.getUnison(serumStack),
+                            SerumItem.isMuted(serumStack)));
+                }
+            } else if (serumWasActive) {
+                var serumStack = minecraft.player.getMainHandItem();
+                SusloNetwork.CHANNEL.sendToServer(new SusloNetwork.SerumControlPacket(false, InteractionHand.MAIN_HAND,
+                        SerumItem.getWave(serumStack), SerumItem.getAmplitude(serumStack),
+                        SerumItem.getOctave(serumStack), SerumItem.getUnison(serumStack),
+                        SerumItem.isMuted(serumStack)));
+                serumSyncTicks = 0;
+            }
+            serumWasActive = serumActive;
             if (!minecraft.options.keyAttack.isDown()) serenadeDashAttackKeyHeld = false;
             if (minecraft.player.onGround()) serenadeDashUsed = false;
             if (SerenadeItem.clientParryActive(minecraft.player)) {
@@ -120,6 +169,39 @@ public class ClientSetup {
         }
     }
 
+
+    @SubscribeEvent
+    public static void onSourRibbonsMouseButton(InputEvent.MouseButton.Pre event) {
+        if (event.getButton() != org.lwjgl.glfw.GLFW.GLFW_MOUSE_BUTTON_LEFT
+                || event.getAction() != org.lwjgl.glfw.GLFW.GLFW_PRESS) return;
+
+        Minecraft minecraft = Minecraft.getInstance();
+        if (minecraft.player == null || minecraft.screen != null
+                || !minecraft.player.getMainHandItem().is(GranatometMod.SOUR_RIBBONS.get())
+                || !minecraft.options.keyUse.isDown()) return;
+
+        // A real mouse-button event catches LMB even when the cursor is over empty air.
+        // Shift+LMB on the weak point is deliberately passed to vanilla combat.
+        if (minecraft.player.isShiftKeyDown()
+                && minecraft.hitResult instanceof net.minecraft.world.phys.EntityHitResult hit
+                && hit.getEntity() instanceof SourRibbonsHitbox) return;
+
+        // The server resolves the owner's active tether by its persistent UUID. Do not
+        // gate the packet on the client entity tracker: a telekinetically thrown victim
+        // can move outside the client's local search box.
+        event.setCanceled(true);
+        SusloNetwork.CHANNEL.sendToServer(new SusloNetwork.SourRibbonsControlPacket());
+    }
+
+    @SubscribeEvent
+    public static void onSerumAttackInput(InputEvent.InteractionKeyMappingTriggered event) {
+        if (!event.isAttack()) return;
+        Minecraft minecraft = Minecraft.getInstance();
+        if (minecraft.player == null || minecraft.screen != null
+                || !(minecraft.player.getMainHandItem().getItem() instanceof SerumItem)) return;
+        event.setCanceled(true);
+        event.setSwingHand(false);
+    }
 
     @SubscribeEvent
     public static void onFinskiyFireInput(InputEvent.InteractionKeyMappingTriggered event) {

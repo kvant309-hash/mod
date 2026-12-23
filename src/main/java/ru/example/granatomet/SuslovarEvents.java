@@ -17,6 +17,12 @@ public final class SuslovarEvents {
         ItemStack off = player.getOffhandItem();
         int mainLevel = net.minecraft.world.item.enchantment.EnchantmentHelper.getItemEnchantmentLevel(GranatometMod.SUSLOVAR.get(), main);
         int offLevel = net.minecraft.world.item.enchantment.EnchantmentHelper.getItemEnchantmentLevel(GranatometMod.SUSLOVAR.get(), off);
-        SusloManager.restoreFromDamageLevel(player, event.getAmount(), Math.max(mainLevel, offLevel));
+        double damage = event.getAmount();
+        double bonus = SusloManager.getAsuslanDamageBonus(player);
+        if (bonus > 0.0D) {
+            damage *= 1.0D + bonus / 100.0D;
+            event.setAmount((float) damage);
+        }
+        SusloManager.restoreFromDamageLevel(player, (float) damage, Math.max(mainLevel, offLevel));
     }
 }

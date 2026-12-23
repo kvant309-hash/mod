@@ -105,7 +105,7 @@ public final class SerenadeEvents {
                 Entity entity = level.getEntity(data.getUUID(COUNTER_TARGET));
                 if (entity instanceof LivingEntity target && target.isAlive()) {
                     target.invulnerableTime = 0;
-                    target.hurt(player.damageSources().playerAttack(player), 5.0F);
+                    MagicDamage.hurt(target, player.level(), player, player, 5.0F);
                 }
             }
             int left = data.getInt(COUNTER_LEFT) - 1;
@@ -173,7 +173,7 @@ public final class SerenadeEvents {
             // is multiplied by 1.5 for the dash strike only.
             hit.getPersistentData().putBoolean("SerenadeDashHit", true);
             try {
-                hit.hurt(player.damageSources().playerAttack(player), 7.5F);
+                MagicDamage.hurt(hit, player.level(), player, player, 7.5F);
             } finally {
                 hit.getPersistentData().remove("SerenadeDashHit");
             }
