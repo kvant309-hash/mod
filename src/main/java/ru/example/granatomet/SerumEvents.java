@@ -57,8 +57,7 @@ public final class SerumEvents {
         int amplitude = Math.max(1, Math.min(10, player.getPersistentData().getInt(AMPLITUDE)));
         int octave = Math.max(-2, Math.min(2, player.getPersistentData().getInt(OCTAVE)));
         int unison = Math.max(1, Math.min(3, player.getPersistentData().getInt(UNISON)));
-        double cost = (amplitude * 5.0D + Math.abs(octave) * 10.0D)
-                * (unison == 1 ? 1.0D : unison == 2 ? 1.3D : 1.6D) / 20.0D;
+        double cost = SerumItem.getSusloCostPerSecond(player.getMainHandItem()) / 20.0D;
         if (!SusloManager.trySpend(player, cost, player.getMainHandItem())) {
             player.getPersistentData().putBoolean(ACTIVE, false);
             return;
