@@ -14,7 +14,7 @@ OPENGL_INFO="$OUTPUT_DIR/opengl-info.txt"
 mkdir -p "$OUTPUT_DIR"
 rm -f "$SCREENSHOT" "$CLIENT_LOG" "$OPENGL_INFO"
 
-for tool in xdotool scrot identify glxinfo; do
+for tool in xdotool scrot identify glxinfo convert; do
   if ! command -v "$tool" >/dev/null 2>&1; then
     printf 'Required tool missing: %s\n' "$tool" >&2
     exit 2
@@ -60,7 +60,26 @@ fi
 # The accessibility prompt's Continue button is at the lower center of that client area.
 # The window appears before Minecraft finishes loading its first-run screens.
 # Wait for resource loading so the click cannot land on the red Forge loading screen.
-sleep 25
+# Wait until the red Forge loading screen is gone. It can take longer than a fixed delay.
+LOADING_FINISHED=0
+for attempt in $(seq 1 240); do
+  if ! kill -0 "$CLIENT_PID" 2>/dev/null; then
+    printf '%s\\n' "Minecraft exited while loading its first-run screens." >&2
+    tail -n 180 "$CLIENT_LOG" >&2 || true
+    exit 1
+  fi
+  scrot --overwrite "$OUTPUT_DIR/loading-current.png"
+  CENTER_PIXEL="$(convert "$OUTPUT_DIR/loading-current.png" -format '%[pixel:p{640,360}]' info:)"
+  if [[ "$CENTER_PIXEL" != "srgb(239,50,61)" ]]; then
+    LOADING_FINISHED=1
+    break
+  fi
+  sleep 1
+done
+if [[ "$LOADING_FINISHED" -ne 1 ]]; then
+  printf '%s\\n' "Timed out waiting for the Minecraft first-run screen." >&2
+  exit 1
+fi
 xdotool mousemove --sync --window "$WINDOW_ID" 427 445 click 1
 sleep 4
 scrot --overwrite "$OUTPUT_DIR/main-menu.png"
