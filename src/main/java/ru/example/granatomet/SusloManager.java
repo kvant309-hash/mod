@@ -106,6 +106,7 @@ public final class SusloManager {
     }
 
     public static int getBaseCooldownTicks(ItemStack stack) {
+        if (stack.getItem() instanceof SerumItem) return SerumItem.getBaseAttackIntervalTicks(stack);
         if (stack.getItem() instanceof DagonItem) return (20 - 2 * DagonItem.getLevel(stack)) * 20;
         if (stack.getItem() instanceof PsiAmuletItem) return 200;
         if (stack.getItem() instanceof WitherStaffItem) return 5;
