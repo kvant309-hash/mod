@@ -39,8 +39,8 @@ public final class SerumScreen extends Screen {
         ItemStack stack = minecraft.player.getItemInHand(hand);
         if (stack.getItem() instanceof SerumItem) {
             SerumItem.setSettings(stack, wave, amplitude, octave, unison, muted);
-            if (hand == InteractionHand.MAIN_HAND) {
-                SusloNetwork.CHANNEL.sendToServer(new SusloNetwork.SerumControlPacket(false,
+            {
+                SusloNetwork.CHANNEL.sendToServer(new SusloNetwork.SerumControlPacket(false, hand,
                         wave, amplitude, octave, unison, muted));
             }
         }
