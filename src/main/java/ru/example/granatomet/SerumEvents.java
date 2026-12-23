@@ -152,11 +152,13 @@ public final class SerumEvents {
             player.getPersistentData().putInt(MINE_PROGRESS, 0);
             return;
         }
-        int[] speeds = {12, 9, 6, 4, 2};
+        double[] toolSpeeds = {4.0D, 5.5D, 7.0D, 9.0D, 12.0D};
+        int requiredTicks = Math.max(1,
+                (int)Math.ceil(hardness * 1.5D / toolSpeeds[octave + 2] * 20.0D));
         int areaRadius = unison - 1;
         int progress = player.getPersistentData().getInt(MINE_PROGRESS) + 1;
         player.getPersistentData().putInt(MINE_PROGRESS, progress);
-        if (progress < speeds[octave + 2]) {
+        if (progress < requiredTicks) {
             return;
         }
         player.getPersistentData().putInt(MINE_PROGRESS, 0);
