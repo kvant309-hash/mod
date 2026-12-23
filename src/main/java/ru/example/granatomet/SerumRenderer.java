@@ -93,7 +93,7 @@ public final class SerumRenderer {
             }
         }
 
-        if (settings.wave == 0 && settings.unison > 1) {
+        if (settings.wave == 0) {
             for (int jump = 1; jump <= settings.unison; jump++) {
                 double t = 0.18D + jump * 0.19D;
                 Vec3 forkStart = point(start, direction, side, vertical, 0, strands, t,
