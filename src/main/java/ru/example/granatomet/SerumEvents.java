@@ -98,7 +98,7 @@ public final class SerumEvents {
                 continue;
             }
             if (hit.size() >= pierceCount) break;
-            target.hurt(player.damageSources().magic(), damage);
+            MagicDamage.hurt(target, player.level(), player, player, damage);
             hit.add(target);
         }
 
@@ -113,7 +113,7 @@ public final class SerumEvents {
                     .min(Comparator.comparingDouble(chainOrigin::distanceToSqr))
                     .orElse(null);
             if (next == null) break;
-            next.hurt(player.damageSources().magic(), damage);
+            MagicDamage.hurt(next, player.level(), player, player, damage);
             hit.add(next);
             previous = next;
         }
