@@ -76,7 +76,7 @@ public final class SerumItem extends Item implements SusloEnchantedItem, Cooldow
     }
 
     public static double getSusloCostPerSecond(ItemStack stack) {
-        double base = getAmplitude(stack) * 5.0D + Math.max(0, getOctave(stack)) * 10.0D;
+        double base = getAmplitude(stack) * 5.0D + Math.abs(getOctave(stack)) * 10.0D;
         double multiplier = switch (getUnison(stack)) {
             case 2 -> 1.3D;
             case 3 -> 1.6D;
