@@ -74,6 +74,11 @@ public final class SerumItem extends Item implements SusloEnchantedItem, Cooldow
         return tag;
     }
 
+    public static int getBaseAttackIntervalTicks(ItemStack stack) {
+        int[] intervals = {40, 30, 20, 15, 10};
+        return intervals[getOctave(stack) + 2];
+    }
+
     public static double getSusloCostPerSecond(ItemStack stack) {
         double base = getAmplitude(stack) * 5.0D + Math.abs(getOctave(stack)) * 10.0D;
         double multiplier = switch (getUnison(stack)) {
