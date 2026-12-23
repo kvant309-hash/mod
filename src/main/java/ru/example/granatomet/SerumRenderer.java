@@ -69,7 +69,7 @@ public final class SerumRenderer {
         Vec3 vertical = side.cross(direction).normalize();
         ItemSettings settings = ItemSettings.read(minecraft.player.getMainHandItem());
         double length = settings.wave == 0 ? 24.0D : 8.0D;
-        int strands = settings.unison + 2;
+        int strands = (settings.unison + 4) * 3;
         int segments = 96;
         PoseStack poseStack = event.getPoseStack();
         Matrix4f pose = poseStack.last().pose();
@@ -111,7 +111,7 @@ public final class SerumRenderer {
     private static Vec3 point(Vec3 start, Vec3 direction, Vec3 side, Vec3 vertical,
                               int strand, int strands, double t, double length,
                               int wave, int amplitude) {
-        double offset = (strand - (strands - 1) * 0.5D) * 0.025D;
+        double offset = (strand - (strands - 1) * 0.5D) * 0.035D;
         double envelope = Math.sin(Math.PI * t);
         double displacement;
         if (wave == 0) {
