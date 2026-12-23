@@ -57,63 +57,25 @@ if [[ -z "$WINDOW_ID" ]]; then
   exit 1
 fi
 
-click_label() {
-  local pattern="$1"
-  local description="$2"
-  local max_attempts="${3:-45}"
-  local attempt
-  local coordinates
-  local x
-  local y
+# Dismiss the first-run accessibility prompt using its verified on-screen position.
+# The 854x480 game UI is centered inside the 1280x720 virtual display.
+xdotool mousemove 640 565 click 1
+sleep 3
+scrot --overwrite "$OUTPUT_DIR/main-menu.png"
 
-  for attempt in $(seq 1 "$max_attempts"); do
-    if ! kill -0 "$CLIENT_PID" 2>/dev/null; then
-      printf 'Minecraft exited while waiting for menu control: %s\n' "$description" >&2
-      tail -n 180 "$CLIENT_LOG" >&2 || true
-      return 1
-    fi
-
-    scrot --overwrite "$TEMP_SCREENSHOT"
-    coordinates="$(tesseract "$TEMP_SCREENSHOT" stdout --psm 11 tsv 2>/dev/null |
-      awk -F '\t' -v pattern="$pattern" '
-        $1 == 5 && tolower($12) ~ pattern {
-          x = $7 + int($9 / 2)
-          y = $8 + int($10 / 2)
-          last_x = x
-          last_y = y
-          found = 1
-        }
-        END {
-          if (found) printf "%d %d", last_x, last_y
-        }
-      ')"
-
-    if [[ -n "$coordinates" ]]; then
-      read -r x y <<<"$coordinates"
-      xdotool mousemove "$x" "$y" click 1
-      printf 'Clicked menu control "%s" at %s,%s\n' "$description" "$x" "$y"
-      sleep 2
-      return 0
-    fi
-    sleep 1
-  done
-
-  printf 'Timed out waiting for menu control: %s\n' "$description" >&2
-  scrot --overwrite "$OUTPUT_DIR/menu-timeout.png"
-  tesseract "$OUTPUT_DIR/menu-timeout.png" stdout --psm 6 >&2 || true
-  return 1
-}
-
-# Dismiss the first-launch accessibility prompt when it is present.
-if ! click_label '^(continue|done)$' "accessibility prompt" 8; then
-  printf '%s\n' "No accessibility prompt detected; continuing to the title screen."
-fi
-
-click_label '^(singleplayer|single player)$' "Singleplayer"
+# Tab focuses the first title-screen button (Singleplayer), then Enter opens it.
+xdotool key Tab
+sleep 0.3
+xdotool key Return
+sleep 5
 scrot --overwrite "$OUTPUT_DIR/world-selection.png"
-click_label '^create$' "Create New World"
+
+# The Create New World action is the bottom-center button on both world screens.
+xdotool mousemove 640 555 click 1
+sleep 5
 scrot --overwrite "$OUTPUT_DIR/create-world.png"
-click_label '^create$' "Create World"
+xdotool mousemove 640 555 click 1
+sleep 5
 
 for attempt in $(seq 1 240); do
   if grep -q "DAGON_VISUAL_TEST: spawned tier-5 beam entity" "$CLIENT_LOG"; then
