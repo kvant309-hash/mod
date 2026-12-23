@@ -58,10 +58,9 @@ public final class SerumEvents {
         int amplitude = Math.max(1, Math.min(10, player.getPersistentData().getInt(AMPLITUDE)));
         int octave = Math.max(-2, Math.min(2, player.getPersistentData().getInt(OCTAVE)));
         int unison = Math.max(1, Math.min(3, player.getPersistentData().getInt(UNISON)));
-        ItemStackAccess stack = new ItemStackAccess(player.getMainHandItem());
         double cost = (amplitude * 5.0D + Math.max(0, octave) * 10.0D)
                 * (unison == 1 ? 1.0D : unison == 2 ? 1.3D : 1.6D) / 20.0D;
-        if (!SusloManager.trySpend(player, cost, stack.stack())) {
+        if (!SusloManager.trySpend(player, cost, player.getMainHandItem())) {
             player.getPersistentData().putBoolean(ACTIVE, false);
             return;
         }
@@ -92,7 +91,8 @@ public final class SerumEvents {
                 target.getBoundingBox().getCenter(), start, direction)));
         Set<LivingEntity> hit = new HashSet<>();
         LivingEntity previous = null;
-        int pierceCount = unison + 1;
+        int[] pierceByUnison = {1, 2, 4};
+        int pierceCount = pierceByUnison[unison - 1];
         int jumpCount = unison;
         float damage = 2.0F + amplitude;
         for (LivingEntity target : candidates) {
@@ -136,7 +136,8 @@ public final class SerumEvents {
         BlockPos pos = hit.getBlockPos();
         var state = player.level().getBlockState(pos);
         float hardness = state.getDestroySpeed(player.level(), pos);
-        if (hardness < 0.0F || hardness > 0.5F + amplitude * 0.85F) {
+        float miningCapability = 0.5F + (amplitude - 1) * 5.5F;
+        if (hardness < 0.0F || hardness > miningCapability) {
             player.getPersistentData().putInt(MINE_PROGRESS, 0);
             return;
         }
@@ -156,7 +157,7 @@ public final class SerumEvents {
                     BlockPos targetPos = pos.offset(x, y, z);
                     var targetState = player.level().getBlockState(targetPos);
                     float targetHardness = targetState.getDestroySpeed(player.level(), targetPos);
-                    if (targetHardness >= 0.0F && targetHardness <= 0.5F + amplitude * 0.85F
+                    if (targetHardness >= 0.0F && targetHardness <= miningCapability
                             && player.mayUseItemAt(targetPos, net.minecraft.core.Direction.UP,
                             player.getMainHandItem())) {
                         player.gameMode.destroyBlock(targetPos);
@@ -166,9 +167,4 @@ public final class SerumEvents {
         }
     }
 
-    private static final class ItemStackAccess {
-        private final net.minecraft.world.item.ItemStack value;
-        private ItemStackAccess(net.minecraft.world.item.ItemStack value) { this.value = value; }
-        private net.minecraft.world.item.ItemStack stack() { return value; }
-    }
 }
