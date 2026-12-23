@@ -96,8 +96,15 @@ public class ClientSetup {
         if (Boolean.getBoolean("granatomet.visualTest") && !dagonVisualTestSpawned
                 && minecraft.player != null && minecraft.level != null) {
             Vec3 direction = minecraft.player.getLookAngle().normalize();
-            Vec3 start = minecraft.player.getEyePosition().add(direction.scale(1.0D));
-            Vec3 end = start.add(direction.scale(12.0D));
+            Vec3 side = direction.cross(new Vec3(0.0D, 1.0D, 0.0D));
+            if (side.lengthSqr() < 1.0E-5D) {
+                side = direction.cross(new Vec3(1.0D, 0.0D, 0.0D));
+            }
+            side = side.normalize();
+            Vec3 vertical = side.cross(direction).normalize();
+            Vec3 center = minecraft.player.getEyePosition().add(direction.scale(8.0D));
+            Vec3 start = center.subtract(side.scale(4.0D)).subtract(vertical.scale(0.75D));
+            Vec3 end = center.add(side.scale(4.0D)).add(vertical.scale(0.75D));
             DagonBeamEntity beam = new DagonBeamEntity(GranatometMod.DAGON_BEAM.get(), minecraft.level);
             beam.configure(start, end, 5, minecraft.player.tickCount * 0.045F);
             if (!minecraft.level.addFreshEntity(beam)) {
