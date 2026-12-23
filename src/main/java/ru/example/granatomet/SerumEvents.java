@@ -74,10 +74,11 @@ public final class SerumEvents {
     }
 
     private static void attack(ServerPlayer player, int amplitude, int octave, int unison) {
-        int[] intervals = {40, 30, 20, 15, 10};
         long now = player.level().getGameTime();
         long last = player.getPersistentData().getLong(LAST_ACTION);
-        int interval = SusloManager.getApexCooldownTicks(intervals[octave + 2], player.getMainHandItem());
+        int interval = SusloManager.getEffectiveCooldownTicks(
+                SerumItem.getBaseAttackIntervalTicks(player.getMainHandItem()),
+                player.getMainHandItem(), player);
         if (now - last < interval) return;
         player.getPersistentData().putLong(LAST_ACTION, now);
 
