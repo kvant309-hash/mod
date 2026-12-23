@@ -25,6 +25,7 @@ public final class SerumEvents {
     private static final String UNISON = "granatomet_serum_unison";
     private static final String LAST_ACTION = "granatomet_serum_last_action";
     private static final String MINE_PROGRESS = "granatomet_serum_mine_progress";
+    private static final String MINE_TARGET = "granatomet_serum_mine_target";
 
     private SerumEvents() {
     }
@@ -134,9 +135,15 @@ public final class SerumEvents {
         net.minecraft.world.phys.BlockHitResult hit = player.level().clip(context);
         if (hit.getType() != net.minecraft.world.phys.HitResult.Type.BLOCK) {
             player.getPersistentData().putInt(MINE_PROGRESS, 0);
+            player.getPersistentData().putLong(MINE_TARGET, 0L);
             return;
         }
         BlockPos pos = hit.getBlockPos();
+        long targetKey = pos.asLong();
+        if (player.getPersistentData().getLong(MINE_TARGET) != targetKey) {
+            player.getPersistentData().putLong(MINE_TARGET, targetKey);
+            player.getPersistentData().putInt(MINE_PROGRESS, 0);
+        }
         var state = player.level().getBlockState(pos);
         float hardness = state.getDestroySpeed(player.level(), pos);
         float miningCapability = 0.5F + (amplitude - 1) * 5.5F;
@@ -152,19 +159,18 @@ public final class SerumEvents {
             return;
         }
         player.getPersistentData().putInt(MINE_PROGRESS, 0);
-        int horizontal = areaRadius;
-        int vertical = areaRadius;
-        for (int x = -horizontal; x <= horizontal; x++) {
-            for (int y = -vertical; y <= vertical; y++) {
-                for (int z = -horizontal; z <= horizontal; z++) {
-                    BlockPos targetPos = pos.offset(x, y, z);
-                    var targetState = player.level().getBlockState(targetPos);
-                    float targetHardness = targetState.getDestroySpeed(player.level(), targetPos);
-                    if (targetHardness >= 0.0F && targetHardness <= miningCapability
-                            && player.mayUseItemAt(targetPos, net.minecraft.core.Direction.UP,
-                            player.getMainHandItem())) {
-                        player.gameMode.destroyBlock(targetPos);
-                    }
+        net.minecraft.core.Direction.Axis faceAxis = hit.getDirection().getAxis();
+        for (int first = -areaRadius; first <= areaRadius; first++) {
+            for (int second = -areaRadius; second <= areaRadius; second++) {
+                BlockPos targetPos = switch (faceAxis) {
+                    case X -> pos.offset(0, first, second);
+                    case Y -> pos.offset(first, 0, second);
+                    case Z -> pos.offset(first, second, 0);
+                };
+                var targetState = player.level().getBlockState(targetPos);
+                float targetHardness = targetState.getDestroySpeed(player.level(), targetPos);
+                if (targetHardness >= 0.0F && targetHardness <= miningCapability) {
+                    player.gameMode.destroyBlock(targetPos);
                 }
             }
         }
