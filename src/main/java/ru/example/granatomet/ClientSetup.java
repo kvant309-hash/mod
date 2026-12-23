@@ -107,13 +107,15 @@ public class ClientSetup {
                     var serumStack = minecraft.player.getMainHandItem();
                     SusloNetwork.CHANNEL.sendToServer(new SusloNetwork.SerumControlPacket(true,
                             SerumItem.getWave(serumStack), SerumItem.getAmplitude(serumStack),
-                            SerumItem.getOctave(serumStack), SerumItem.getUnison(serumStack)));
+                            SerumItem.getOctave(serumStack), SerumItem.getUnison(serumStack),
+                            SerumItem.isMuted(serumStack)));
                 }
             } else if (serumWasActive) {
                 var serumStack = minecraft.player.getMainHandItem();
                 SusloNetwork.CHANNEL.sendToServer(new SusloNetwork.SerumControlPacket(false,
                         SerumItem.getWave(serumStack), SerumItem.getAmplitude(serumStack),
-                        SerumItem.getOctave(serumStack), SerumItem.getUnison(serumStack)));
+                        SerumItem.getOctave(serumStack), SerumItem.getUnison(serumStack),
+                        SerumItem.isMuted(serumStack)));
                 serumSyncTicks = 0;
             }
             serumWasActive = serumActive;
