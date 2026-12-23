@@ -1,6 +1,5 @@
 package ru.example.granatomet;
 
-import net.minecraft.client.Minecraft;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.InteractionHand;
@@ -90,7 +89,7 @@ public final class SerumItem extends Item implements SusloEnchantedItem, Cooldow
         ItemStack stack = player.getItemInHand(hand);
         if (level.isClientSide) {
             DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> () ->
-                    Minecraft.getInstance().setScreen(new SerumScreen(hand)));
+                    net.minecraft.client.Minecraft.getInstance().setScreen(new SerumScreen(hand)));
         }
         return InteractionResultHolder.sidedSuccess(stack, level.isClientSide);
     }
@@ -100,6 +99,7 @@ public final class SerumItem extends Item implements SusloEnchantedItem, Cooldow
         tooltip.add(Component.literal(getWave(stack) == 0 ? "Осциллятор: пила — атака" : "Осциллятор: синус — добыча"));
         tooltip.add(Component.literal("Амплитуда: " + getAmplitude(stack)
                 + " | Октава: " + getOctave(stack) + " | Унисон: " + getUnison(stack)));
+        tooltip.add(Component.literal(String.format(java.util.Locale.ROOT, "Расход: %.1f сусла/сек.", getSusloCostPerSecond(stack))));
         tooltip.add(Component.literal("ПКМ — настройки; удерживай ЛКМ — излучение"));
     }
 }
