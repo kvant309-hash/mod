@@ -195,6 +195,7 @@ public class GranatometMod {
             () -> IForgeMenuType.create(MalachiteWorkbenchMenu::new));
     public static final RegistryObject<MenuType<BioethanolStationMenu>> BIOETHANOL_STATION_MENU = MENUS.register("bioethanol_station",
             () -> IForgeMenuType.create(BioethanolStationMenu::new));
+    public static final RegistryObject<Item> SERUM = ITEMS.register("serum", () -> new SerumItem(new Item.Properties()));
     public static final RegistryObject<Item> GRANATOMET = ITEMS.register("granatomet",
             () -> new GranatometItem(new Item.Properties().stacksTo(1).durability(450)));
     public static final RegistryObject<EntityType<SnaryadProjectile>> SNARYAD_PROJECTILE = ENTITIES.register("snaryad_projectile",
@@ -254,6 +255,7 @@ public class GranatometMod {
                 output.accept(FINSKIY_ICE.get());
                 output.accept(MALACHITE_TEMPLATE.get());
                 output.accept(MALACHITE_GRANATOMET.get());
+                output.accept(SERUM.get());
                 output.accept(GRANATOMET.get());
                 output.accept(SNARYAD.get());
                 output.accept(POUCH.get());
