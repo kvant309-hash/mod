@@ -1,8 +1,14 @@
 package ru.example.granatomet;
 
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.tags.BlockTags;
+import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.event.TickEvent;
@@ -119,6 +125,30 @@ public final class SerumEvents {
         }
     }
 
+    private static void destroyWithHarvestTool(ServerPlayer player, BlockPos pos) {
+        BlockState state = player.level().getBlockState(pos);
+        ItemStack harvestTool;
+        if (state.is(BlockTags.MINEABLE_WITH_PICKAXE)) {
+            harvestTool = new ItemStack(Items.NETHERITE_PICKAXE);
+        } else if (state.is(BlockTags.MINEABLE_WITH_AXE)) {
+            harvestTool = new ItemStack(Items.NETHERITE_AXE);
+        } else if (state.is(BlockTags.MINEABLE_WITH_SHOVEL)) {
+            harvestTool = new ItemStack(Items.NETHERITE_SHOVEL);
+        } else if (state.is(BlockTags.MINEABLE_WITH_HOE)) {
+            harvestTool = new ItemStack(Items.NETHERITE_HOE);
+        } else {
+            harvestTool = ItemStack.EMPTY;
+        }
+
+        ItemStack serum = player.getMainHandItem();
+        player.setItemInHand(InteractionHand.MAIN_HAND, harvestTool);
+        try {
+            player.gameMode.destroyBlock(pos);
+        } finally {
+            player.setItemInHand(InteractionHand.MAIN_HAND, serum);
+        }
+    }
+
     private static double distanceToRaySquared(Vec3 point, Vec3 origin, Vec3 direction) {
         Vec3 offset = point.subtract(origin);
         double along = Math.max(0.0D, offset.dot(direction));
@@ -171,7 +201,7 @@ public final class SerumEvents {
                 var targetState = player.level().getBlockState(targetPos);
                 float targetHardness = targetState.getDestroySpeed(player.level(), targetPos);
                 if (targetHardness >= 0.0F && targetHardness <= miningCapability) {
-                    player.gameMode.destroyBlock(targetPos);
+                    destroyWithHarvestTool(player, targetPos);
                 }
             }
         }
