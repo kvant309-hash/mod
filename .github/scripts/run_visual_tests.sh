@@ -104,16 +104,22 @@ click_label() {
   return 1
 }
 
-# Resolve each screen by its visible label instead of relying on UI coordinates.
-# The accessibility prompt is shown only on a fresh client profile.
-if ! click_label '^(continue|done)
-  printf '%s\n' "Accessibility prompt was not detected; checking whether the main menu is already open."
-fi
+# The first-run accessibility prompt is stable at the center-bottom of the 854x480 UI.
+# The UI is centered in the 1280x720 virtual display.
+xdotool mousemove 640 565 click 1
+sleep 3
+scrot --overwrite "$OUTPUT_DIR/main-menu.png"
 
-click_label '^(singleplayer|single player)$' "Singleplayer"
-click_label '^(create)$' "Create New World"
-click_label '^(create)$' "Create World"
+# Tab focuses the first title-screen button (Singleplayer); Enter activates it.
+xdotool key Tab
+sleep 0.3
+xdotool key Return
+sleep 5
+scrot --overwrite "$OUTPUT_DIR/world-selection.png"
 
+# The Create New World button is the bottom-right action on the world selection screen.
+# Capture OCR text as a diagnostic even if the click layout changes.
+tesseract "$OUTPUT_DIR/world-selection.png" stdout --psm 6 >"$OUTPUT_DIR/world-selection-ocr.txt" 2>&1 || true
 for attempt in $(seq 1 240); do
   if grep -q "DAGON_VISUAL_TEST: spawned tier-5 beam entity" "$CLIENT_LOG"; then
     break
