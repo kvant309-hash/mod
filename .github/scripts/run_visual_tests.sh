@@ -11,11 +11,10 @@ OUTPUT_DIR="$ROOT_DIR/build/visual-tests"
 SCREENSHOT="$OUTPUT_DIR/dagon-beam-in-world.png"
 CLIENT_LOG="$OUTPUT_DIR/minecraft-client.log"
 OPENGL_INFO="$OUTPUT_DIR/opengl-info.txt"
-TEMP_SCREENSHOT="$OUTPUT_DIR/menu-current.png"
 mkdir -p "$OUTPUT_DIR"
-rm -f "$SCREENSHOT" "$CLIENT_LOG" "$OPENGL_INFO" "$TEMP_SCREENSHOT"
+rm -f "$SCREENSHOT" "$CLIENT_LOG" "$OPENGL_INFO"
 
-for tool in xdotool scrot identify glxinfo tesseract awk; do
+for tool in xdotool scrot identify glxinfo; do
   if ! command -v "$tool" >/dev/null 2>&1; then
     printf 'Required tool missing: %s\n' "$tool" >&2
     exit 2
@@ -57,25 +56,26 @@ if [[ -z "$WINDOW_ID" ]]; then
   exit 1
 fi
 
-# Dismiss the first-run accessibility prompt using its verified on-screen position.
-# The 854x480 game UI is centered inside the 1280x720 virtual display.
-xdotool mousemove 640 565 click 1
-sleep 3
+# Minecraft renders an 854x480 client area centered inside the 1280x720 virtual display.
+# The accessibility prompt's Continue button is at the lower center of that client area.
+xdotool mousemove --sync --window "$WINDOW_ID" 427 445 click 1
+sleep 4
 scrot --overwrite "$OUTPUT_DIR/main-menu.png"
 
-# Tab focuses the first title-screen button (Singleplayer), then Enter opens it.
+# Tab focuses Singleplayer on the title screen.
 xdotool key Tab
 sleep 0.3
 xdotool key Return
 sleep 5
 scrot --overwrite "$OUTPUT_DIR/world-selection.png"
 
-# The Create New World action is the bottom-center button on both world screens.
-xdotool mousemove 640 555 click 1
+# The Create New World action is the lower-center action on the world-selection screen.
+xdotool mousemove --sync --window "$WINDOW_ID" 427 445 click 1
 sleep 5
 scrot --overwrite "$OUTPUT_DIR/create-world.png"
-xdotool mousemove 640 555 click 1
-sleep 5
+
+# Activate Create World on the world-creation screen.
+xdotool mousemove --sync --window "$WINDOW_ID" 427 445 click 1
 
 for attempt in $(seq 1 240); do
   if grep -q "DAGON_VISUAL_TEST: spawned tier-5 beam entity" "$CLIENT_LOG"; then
