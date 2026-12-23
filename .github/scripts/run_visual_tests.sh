@@ -58,6 +58,9 @@ fi
 
 # Minecraft renders an 854x480 client area centered inside the 1280x720 virtual display.
 # The accessibility prompt's Continue button is at the lower center of that client area.
+# The window appears before Minecraft finishes loading its first-run screens.
+# Wait for resource loading so the click cannot land on the red Forge loading screen.
+sleep 25
 xdotool mousemove --sync --window "$WINDOW_ID" 427 445 click 1
 sleep 4
 scrot --overwrite "$OUTPUT_DIR/main-menu.png"
