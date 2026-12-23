@@ -106,12 +106,13 @@ public final class SerumEvents {
 
         LivingEntity previous = candidates.stream().filter(hit::contains).reduce((first, second) -> second).orElse(null);
         for (int jump = 0; jump < unison && previous != null; jump++) {
-            AABB chainArea = previous.getBoundingBox().inflate(8.0D);
+            LivingEntity chainOrigin = previous;
+            AABB chainArea = chainOrigin.getBoundingBox().inflate(8.0D);
             LivingEntity next = player.level().getEntitiesOfClass(LivingEntity.class, chainArea,
                             target -> target != player && target.isAlive() && !target.isSpectator()
                                     && !hit.contains(target))
                     .stream()
-                    .min(Comparator.comparingDouble(previous::distanceToSqr))
+                    .min(Comparator.comparingDouble(chainOrigin::distanceToSqr))
                     .orElse(null);
             if (next == null) break;
             next.hurt(player.damageSources().magic(), damage);
