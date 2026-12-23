@@ -9,7 +9,7 @@ OPENGL_INFO="$OUTPUT_DIR/opengl-info.txt"
 TEMP_SCREENSHOT="$OUTPUT_DIR/menu-current.png"
 mkdir -p "$OUTPUT_DIR"
 rm -f "$SCREENSHOT" "$CLIENT_LOG" "$OPENGL_INFO" "$TEMP_SCREENSHOT"
-for tool in xdotool scrot identify glxinfo tesseract; do
+for tool in xdotool scrot identify glxinfo; do
   if ! command -v "$tool" >/dev/null 2>&1; then printf 'Required tool missing: %s\n' "$tool" >&2; exit 2; fi
 done
 glxinfo -B >"$OPENGL_INFO" 2>&1
@@ -27,32 +27,16 @@ for attempt in $(seq 1 240); do
   sleep 1
 done
 if [[ -z "$WINDOW_ID" ]]; then printf '%s\n' "Timed out waiting for Minecraft window." >&2; tail -n 160 "$CLIENT_LOG" >&2 || true; exit 1; fi
-click_text() {
-  local pattern="$1"
-  local timeout_seconds="$2"
-  local found=""
-  for attempt in $(seq 1 "$timeout_seconds"); do
-    scrot --overwrite "$TEMP_SCREENSHOT"
-    found="$(tesseract "$TEMP_SCREENSHOT" stdout 2>/dev/null | grep -i -m 1 "$pattern" || true)"
-    if [[ -n "$found" ]]; then
-      local coordinates
-      coordinates="$(tesseract "$TEMP_SCREENSHOT" stdout tsv 2>/dev/null | awk -F '\t' -v p="$pattern" 'tolower($12) ~ tolower(p) { x=$7+($9/2); y=$8+($10/2); found=1 } END { if (found) printf "%.0f %.0f",x,y }')"
-      if [[ -n "$coordinates" ]]; then
-        xdotool mousemove $coordinates click 1
-        sleep 3
-        return 0
-      fi
-    fi
-    sleep 1
-  done
-  printf 'Could not find menu text: %s\n' "$pattern" >&2
-  tesseract "$TEMP_SCREENSHOT" stdout >&2 2>/dev/null || true
-  return 1
-}
-click_text "Continue" 45
-click_text "Singleplayer" 45
-click_text "Create New World" 60
-click_text "Create New World" 60
+# The virtual display uses a 1280x720 root window; Minecraft renders its 854x480 UI centered.
+# Continue from the first-launch accessibility prompt, then open Singleplayer and create a fresh world.
+xdotool mousemove 640 565 click 1
+sleep 4
+xdotool mousemove 640 330 click 1
+sleep 5
+xdotool mousemove 640 555 click 1
+sleep 5
+xdotool mousemove 640 555 click 1
+sleep 5
 for attempt in $(seq 1 240); do
   if grep -q "DAGON_VISUAL_TEST: spawned tier-5 beam entity" "$CLIENT_LOG"; then break; fi
   if ! kill -0 "$CLIENT_PID" 2>/dev/null; then printf '%s\n' "Minecraft exited before the Dagon beam was spawned." >&2; tail -n 200 "$CLIENT_LOG" >&2 || true; exit 1; fi
