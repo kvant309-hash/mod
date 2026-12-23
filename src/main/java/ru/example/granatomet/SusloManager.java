@@ -83,6 +83,7 @@ public final class SusloManager {
     }
 
     public static double getBaseCost(ItemStack stack) {
+        if (stack.getItem() instanceof SerumItem) return SerumItem.getSusloCostPerSecond(stack);
         if (stack.getItem() instanceof DagonItem) return 80.0D + 20.0D * DagonItem.getLevel(stack);
         if (stack.getItem() instanceof PsiAmuletItem) return 40.0D;
         if (stack.getItem() instanceof WitherStaffItem) return 60.0D;
@@ -185,7 +186,7 @@ public final class SusloManager {
                     || stack.getItem() instanceof PsiAmuletItem || stack.getItem() instanceof WitherStaffItem
                     || stack.getItem() instanceof StaffOfExtinctionItem || stack.getItem() instanceof ArterItem
                     || stack.getItem() instanceof DuneSabreItem || stack.getItem() instanceof ManaganItem || stack.getItem() instanceof IntelligentBladeItem
-                    || stack.getItem() instanceof SerenadeItem || stack.getItem() instanceof MicArmourHeartItem || stack.getItem() instanceof MegagandonItem || stack.getItem() instanceof MalachiteGloveItem || stack.getItem() instanceof EndDaggerItem || stack.getItem() instanceof ManagawkItem || stack.getItem() instanceof InfernoBladeItem || stack.getItem() instanceof LivingFirecrackersItem) return true;
+                    || stack.getItem() instanceof SerenadeItem || stack.getItem() instanceof MicArmourHeartItem || stack.getItem() instanceof MegagandonItem || stack.getItem() instanceof MalachiteGloveItem || stack.getItem() instanceof EndDaggerItem || stack.getItem() instanceof ManagawkItem || stack.getItem() instanceof InfernoBladeItem || stack.getItem() instanceof LivingFirecrackersItem || stack.getItem() instanceof SerumItem) return true;
         }
         return false;
     }
