@@ -164,6 +164,26 @@ public final class SusloNetwork {
                     });
                     context.get().setPacketHandled(true);
                 });
+        CHANNEL.registerMessage(13, SerumControlPacket.class,
+                (msg, buffer) -> {
+                    buffer.writeBoolean(msg.active);
+                    buffer.writeInt(msg.wave);
+                    buffer.writeInt(msg.amplitude);
+                    buffer.writeInt(msg.octave);
+                    buffer.writeInt(msg.unison);
+                },
+                buffer -> new SerumControlPacket(buffer.readBoolean(), buffer.readInt(),
+                        buffer.readInt(), buffer.readInt(), buffer.readInt()),
+                (msg, context) -> {
+                    context.get().enqueueWork(() -> {
+                        ServerPlayer player = context.get().getSender();
+                        if (player != null && player.getMainHandItem().getItem() instanceof SerumItem) {
+                            SerumEvents.setControl(player, msg.active, msg.wave,
+                                    msg.amplitude, msg.octave, msg.unison);
+                        }
+                    });
+                    context.get().setPacketHandled(true);
+                });
     }
 
     public static void sendFirecrackerModeToast(ServerPlayer player, int mode) {
@@ -188,6 +208,21 @@ public final class SusloNetwork {
 
     public static void sync(ServerPlayer player, double value, boolean show, boolean insufficient) {
         CHANNEL.send(PacketDistributor.PLAYER.with(() -> player), new SusloSyncPacket(value, show, insufficient));
+    }
+
+    public static class SerumControlPacket {
+        final boolean active;
+        final int wave;
+        final int amplitude;
+        final int octave;
+        final int unison;
+        public SerumControlPacket(boolean active, int wave, int amplitude, int octave, int unison) {
+            this.active = active;
+            this.wave = wave;
+            this.amplitude = amplitude;
+            this.octave = octave;
+            this.unison = unison;
+        }
     }
 
     public static class MicVolumePacket { final float volume; public MicVolumePacket(float volume) { this.volume = volume; } }
