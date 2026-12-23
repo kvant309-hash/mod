@@ -1,0 +1,35 @@
+#!/usr/bin/env bash
+set -Eeuo pipefail
+if [[ -z "${DISPLAY:-}" ]]; then printf '%s\n' "DISPLAY is not set. Run inside xvfb-run." >&2; exit 2; fi
+ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
+OUTPUT_DIR="$ROOT_DIR/build/visual-tests"
+SCREENSHOT="$OUTPUT_DIR/minecraft-client.png"
+CLIENT_LOG="$OUTPUT_DIR/minecraft-client.log"
+OPENGL_INFO="$OUTPUT_DIR/opengl-info.txt"
+mkdir -p "$OUTPUT_DIR"
+rm -f "$SCREENSHOT" "$CLIENT_LOG" "$OPENGL_INFO"
+for tool in xdotool scrot identify glxinfo; do
+  if ! command -v "$tool" >/dev/null 2>&1; then printf 'Required tool missing: %s\n' "$tool" >&2; exit 2; fi
+done
+glxinfo -B >"$OPENGL_INFO" 2>&1
+cd "$ROOT_DIR"
+export LIBGL_ALWAYS_SOFTWARE=1 GALLIUM_DRIVER=llvmpipe _JAVA_AWT_WM_NONREPARENTING=1
+setsid timeout --signal=TERM --kill-after=15s 360s gradle runClient -PgameTest=true --no-daemon >"$CLIENT_LOG" 2>&1 &
+CLIENT_PID=$!
+cleanup() { if kill -0 "$CLIENT_PID" 2>/dev/null; then kill -- "-$CLIENT_PID" 2>/dev/null || true; wait "$CLIENT_PID" 2>/dev/null || true; fi; }
+trap cleanup EXIT
+WINDOW_ID=""
+for attempt in $(seq 1 240); do
+  if ! kill -0 "$CLIENT_PID" 2>/dev/null; then printf '%s\n' "Minecraft exited before creating a window." >&2; tail -n 160 "$CLIENT_LOG" >&2 || true; exit 1; fi
+  WINDOW_ID="$(xdotool search --onlyvisible --name 'Minecraft' 2>/dev/null | head -n 1 || true)"
+  if [[ -n "$WINDOW_ID" ]]; then break; fi
+  sleep 1
+done
+if [[ -z "$WINDOW_ID" ]]; then printf '%s\n' "Timed out waiting for Minecraft window." >&2; tail -n 160 "$CLIENT_LOG" >&2 || true; exit 1; fi
+sleep 45
+if ! xdotool getwindowname "$WINDOW_ID" >/dev/null 2>&1; then printf '%s\n' "Minecraft window disappeared." >&2; tail -n 160 "$CLIENT_LOG" >&2 || true; exit 1; fi
+scrot --overwrite "$SCREENSHOT"
+if [[ ! -s "$SCREENSHOT" ]]; then printf '%s\n' "Screenshot is missing or empty." >&2; exit 1; fi
+DIMENSIONS="$(identify -format '%wx%h' "$SCREENSHOT")"
+if [[ "$DIMENSIONS" != "1280x720" ]]; then printf 'Unexpected screenshot dimensions: %s\n' "$DIMENSIONS" >&2; exit 1; fi
+printf 'Minecraft client window: %s\nScreenshot: %s (%s)\n' "$(xdotool getwindowname "$WINDOW_ID")" "$SCREENSHOT" "$DIMENSIONS"

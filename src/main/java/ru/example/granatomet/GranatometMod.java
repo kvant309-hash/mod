@@ -165,6 +165,9 @@ public class GranatometMod {
     public static final RegistryObject<EntityType<KotletaEntity>> KOTLETA = ENTITIES.register("kotleta",
             () -> EntityType.Builder.<KotletaEntity>of(KotletaEntity::new, MobCategory.MISC)
                     .sized(2.5F, 2.5F).clientTrackingRange(12).updateInterval(1).build("kotleta"));
+    public static final RegistryObject<EntityType<DagonBeamEntity>> DAGON_BEAM = ENTITIES.register("dagon_beam",
+            () -> EntityType.Builder.<DagonBeamEntity>of(DagonBeamEntity::new, MobCategory.MISC)
+                    .sized(0.1F, 0.1F).clientTrackingRange(64).updateInterval(1).build("dagon_beam"));
     public static final RegistryObject<Item> DAGON_CORE = ITEMS.register("dagon_core", () -> new Item(new Item.Properties()));
     public static final RegistryObject<Item> DAGON = ITEMS.register("dagon", () -> new DagonItem(new Item.Properties(), 1));
     public static final RegistryObject<Item> DAGON_II = ITEMS.register("dagon_ii", () -> new DagonItem(new Item.Properties(), 2));

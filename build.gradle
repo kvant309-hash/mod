@@ -27,7 +27,7 @@ dependencies {
     compileOnly 'org.jetbrains.kotlin:kotlin-stdlib:2.3.0'
 }
 tasks.named('processResources', ProcessResources).configure {
- var props=[mod_id:'granatomet',mod_name:'Granatomet',mod_license:'MIT',mod_version:project.version,mod_authors:'You',mod_description:'Adds a grenade launcher and ammunition.']
+ var props=[mod_id:'granatomet',mod_name:'Granatomet',mod_license:'MIT',mod_version:project.version,mod_authors:'You',mod_description:'Adds a grenade launcher and ammunition.',plasmovoice_mandatory:project.hasProperty('gameTest') ? 'false' : 'true']
  inputs.properties props
  filesMatching(['META-INF/mods.toml']) { expand props }
 }

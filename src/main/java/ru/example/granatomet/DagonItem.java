@@ -1,7 +1,6 @@
 package ru.example.granatomet;
 
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.particles.DustParticleOptions;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
@@ -23,13 +22,12 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
-import org.joml.Vector3f;
 
 import java.util.ArrayList;
 import java.util.List;
 
 public class DagonItem extends Item implements SusloEnchantedItem, CooldownEnchantedItem {
-    private static final int THREAD_COUNT = 6;
+    private static final int THREAD_COUNT = DagonBeamEntity.THREAD_COUNT;
     private final int tier;
 
     public DagonItem(Properties properties, int tier) {
@@ -86,48 +84,30 @@ public class DagonItem extends Item implements SusloEnchantedItem, CooldownEncha
             level.playSound(null, player.blockPosition(), SoundEvents.GENERIC_EXPLODE, SoundSource.PLAYERS, 2.0F, 0.65F);
 
             double distance = start.distanceTo(end);
-            int steps = Math.max(1, (int) Math.ceil(distance * 10.0D));
+            int steps = Math.max(120, (int) Math.ceil(distance * 18.0D));
+            Vec3 axis = end.subtract(start);
             Vec3 side = direction.cross(new Vec3(0.0D, 1.0D, 0.0D));
-            if (side.lengthSqr() < 1.0E-5D) side = direction.cross(new Vec3(1.0D, 0.0D, 0.0D));
+            if (side.lengthSqr() < 1.0E-5D) {
+                side = direction.cross(new Vec3(1.0D, 0.0D, 0.0D));
+            }
             side = side.normalize();
             Vec3 vertical = side.cross(direction).normalize();
 
             List<List<Vec3>> threadPoints = new ArrayList<>(THREAD_COUNT);
-            double animationPhase = player.tickCount * 0.32D;
-            DustParticleOptions hotCore = new DustParticleOptions(new Vector3f(1.0F, 0.19F, 0.015F), 1.22F);
-            DustParticleOptions orangeGlow = new DustParticleOptions(new Vector3f(1.0F, 0.48F, 0.035F), 1.02F);
-            DustParticleOptions goldenCore = new DustParticleOptions(new Vector3f(1.0F, 0.82F, 0.20F), 0.68F);
-
+            double animationPhase = player.tickCount * 0.045D;
             for (int strand = 0; strand < THREAD_COUNT; strand++) {
                 List<Vec3> points = new ArrayList<>(steps + 1);
-                double strandPhase = Math.PI * 2.0D * strand / THREAD_COUNT;
                 for (int i = 0; i <= steps; i++) {
                     double t = i / (double) steps;
-                    double envelope = Math.sin(Math.PI * t);
-                    double slowChaos = Math.sin(t * 11.7D + animationPhase * 0.43D + strandPhase * 1.7D);
-                    double fastChaos = Math.sin(t * 29.0D - animationPhase * 0.71D + strandPhase * 2.3D);
-                    double amplitude = (0.13D + 0.24D * (0.5D + 0.5D * slowChaos)
-                            + 0.12D * (0.5D + 0.5D * fastChaos)) * envelope;
-                    double twist = t * (Math.PI * 5.2D + strand * 0.31D)
-                            + strandPhase
-                            + Math.sin(t * 8.3D + animationPhase * 0.55D + strandPhase) * 0.92D
-                            + Math.sin(t * 21.0D - animationPhase * 0.38D + strandPhase * 1.9D) * 0.31D;
-                    double sideOffset = Math.cos(twist) * amplitude;
-                    double verticalOffset = Math.sin(twist) * amplitude * 0.82D;
-                    Vec3 base = start.add(end.subtract(start).scale(t));
-                    Vec3 point = base.add(side.scale(sideOffset)).add(vertical.scale(verticalOffset));
-                    points.add(point);
-
-                    if (i > 0) {
-                        server.sendParticles(hotCore, point.x, point.y, point.z, 1 + tier / 2, 0.012D, 0.012D, 0.012D, 0.0D);
-                        server.sendParticles(orangeGlow, point.x, point.y, point.z, 1, 0.025D, 0.025D, 0.025D, 0.0D);
-                        if ((i + strand) % 3 == 0) {
-                            server.sendParticles(goldenCore, point.x, point.y, point.z, 1, 0.008D, 0.008D, 0.008D, 0.0D);
-                        }
-                    }
+                    points.add(start.add(DagonBeamEntity.getThreadPoint(
+                            axis, side, vertical, strand, (float) animationPhase, t)));
                 }
                 threadPoints.add(points);
             }
+
+            DagonBeamEntity beam = new DagonBeamEntity(GranatometMod.DAGON_BEAM.get(), level);
+            beam.configure(start, end, tier, (float) animationPhase);
+            server.addFreshEntity(beam);
 
             AABB corridor = new AABB(start, end).inflate(1.25D);
             for (LivingEntity target : level.getEntitiesOfClass(LivingEntity.class, corridor,

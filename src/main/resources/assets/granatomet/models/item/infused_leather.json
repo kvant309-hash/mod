@@ -1,1 +1,1 @@
-{"parent":"granatomet:item/infused_leather_placeholder","textures":{"layer0":"granatomet:item/infused_leather_placeholder"}}
+{"parent":"minecraft:item/generated","textures":{"layer0":"granatomet:item/infused_leather_placeholder"}}
