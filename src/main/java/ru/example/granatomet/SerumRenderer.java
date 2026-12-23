@@ -16,8 +16,8 @@ import org.joml.Matrix4f;
 
 @Mod.EventBusSubscriber(modid = GranatometMod.MOD_ID, value = Dist.CLIENT)
 public final class SerumRenderer {
-    private static final int WAVE_SEGMENTS = 144;
-    private static final double WAVE_CYCLES = 3.0D;
+    private static final int WAVE_SEGMENTS = 288;
+    private static final double WAVE_CYCLES = 12.0D;
     private static final double TWO_PI = Math.PI * 2.0D;
 
     private static float visibility;
@@ -71,7 +71,7 @@ public final class SerumRenderer {
 
         ItemSettings settings = ItemSettings.read(minecraft.player.getMainHandItem());
         double length = settings.wave == 0 ? 24.0D : 8.0D;
-        double amplitudeScale = settings.amplitude * 0.025D;
+        double amplitudeScale = settings.amplitude * 0.08D;
         PoseStack poseStack = event.getPoseStack();
         Matrix4f pose = poseStack.last().pose();
         Matrix3f normal = poseStack.last().normal();
