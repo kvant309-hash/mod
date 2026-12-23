@@ -75,7 +75,8 @@ public final class DagonBeamEntity extends Entity {
     @Override
     public void tick() {
         super.tick();
-        if (tickCount >= 10) {
+        int lifetime = level.isClientSide && Boolean.getBoolean("granatomet.visualTest") ? 80 : 10;
+        if (tickCount >= lifetime) {
             discard();
         }
     }

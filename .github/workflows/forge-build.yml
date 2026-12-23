@@ -30,7 +30,7 @@ jobs:
       - name: Install virtual display and software OpenGL
         run: |
           sudo apt-get update
-          sudo apt-get install --no-install-recommends -y xvfb xdotool scrot mesa-utils libgl1-mesa-dri imagemagick
+          sudo apt-get install --no-install-recommends -y xvfb xdotool scrot mesa-utils libgl1-mesa-dri imagemagick tesseract-ocr
       - name: Launch Minecraft client and capture screenshot
         timeout-minutes: 8
         env:

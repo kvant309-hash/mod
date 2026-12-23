@@ -5,6 +5,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.MenuScreens;
 import net.minecraft.client.renderer.entity.ThrownItemRenderer;
 import net.minecraft.world.InteractionHand;
+import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.client.event.EntityRenderersEvent;
 import net.minecraftforge.fml.event.lifecycle.FMLClientSetupEvent;
 import net.minecraftforge.client.event.RenderHandEvent;
@@ -22,6 +23,7 @@ public class ClientSetup {
     private static boolean serenadeDashUsed = false;
     private static int serenadeDashCooldownTicks = 0;
     private static boolean serenadeDashAttackKeyHeld = false;
+    private static boolean dagonVisualTestSpawned = false;
     public static void resetSerenadeDash() { serenadeDashUsed = false; }
     private static final int RECOIL_DURATION = 10;
     private static final float DOWNWARD_OFFSET = -0.32F;
@@ -91,6 +93,19 @@ public class ClientSetup {
         if (recoilTicks > 0) recoilTicks--;
         if (serenadeDashCooldownTicks > 0) serenadeDashCooldownTicks--;
         Minecraft minecraft = Minecraft.getInstance();
+        if (Boolean.getBoolean("granatomet.visualTest") && !dagonVisualTestSpawned
+                && minecraft.player != null && minecraft.level != null) {
+            Vec3 direction = minecraft.player.getLookAngle().normalize();
+            Vec3 start = minecraft.player.getEyePosition().add(direction.scale(1.0D));
+            Vec3 end = start.add(direction.scale(12.0D));
+            DagonBeamEntity beam = new DagonBeamEntity(GranatometMod.DAGON_BEAM.get(), minecraft.level);
+            beam.configure(start, end, 5, minecraft.player.tickCount * 0.045F);
+            if (!minecraft.level.addFreshEntity(beam)) {
+                throw new IllegalStateException("Dagon visual test could not add the beam entity to the client world.");
+            }
+            dagonVisualTestSpawned = true;
+            System.out.println("DAGON_VISUAL_TEST: spawned tier-5 beam entity in the active client world");
+        }
         if (minecraft.screen instanceof PocketBilliardsScreen pocketScreen) {
             pocketScreen.tickBilliards();
         }
