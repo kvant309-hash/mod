@@ -171,13 +171,16 @@ public final class SusloNetwork {
                     buffer.writeInt(msg.amplitude);
                     buffer.writeInt(msg.octave);
                     buffer.writeInt(msg.unison);
+                    buffer.writeBoolean(msg.muted);
                 },
                 buffer -> new SerumControlPacket(buffer.readBoolean(), buffer.readInt(),
-                        buffer.readInt(), buffer.readInt(), buffer.readInt()),
+                        buffer.readInt(), buffer.readInt(), buffer.readInt(), buffer.readBoolean()),
                 (msg, context) -> {
                     context.get().enqueueWork(() -> {
                         ServerPlayer player = context.get().getSender();
                         if (player != null && player.getMainHandItem().getItem() instanceof SerumItem) {
+                            SerumItem.setSettings(player.getMainHandItem(), msg.wave, msg.amplitude,
+                                    msg.octave, msg.unison, msg.muted);
                             SerumEvents.setControl(player, msg.active, msg.wave,
                                     msg.amplitude, msg.octave, msg.unison);
                         }
@@ -216,12 +219,15 @@ public final class SusloNetwork {
         final int amplitude;
         final int octave;
         final int unison;
-        public SerumControlPacket(boolean active, int wave, int amplitude, int octave, int unison) {
+        final boolean muted;
+        public SerumControlPacket(boolean active, int wave, int amplitude, int octave,
+                                  int unison, boolean muted) {
             this.active = active;
             this.wave = wave;
             this.amplitude = amplitude;
             this.octave = octave;
             this.unison = unison;
+            this.muted = muted;
         }
     }
 
