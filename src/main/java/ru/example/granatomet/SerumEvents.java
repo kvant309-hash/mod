@@ -150,7 +150,7 @@ public final class SerumEvents {
             player.getPersistentData().putInt(MINE_PROGRESS, 0);
             return;
         }
-        double[] toolSpeeds = {4.0D, 5.5D, 7.0D, 9.0D, 12.0D};
+        double[] toolSpeeds = {4.0D, 6.5D, 9.0D, 11.5D, 14.0D};
         int requiredTicks = Math.max(1,
                 (int)Math.ceil(hardness * 1.5D / toolSpeeds[octave + 2] * 20.0D));
         int areaRadius = unison - 1;
