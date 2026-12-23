@@ -35,6 +35,7 @@ public final class SerumScreen extends Screen {
     }
 
     private void save() {
+        if (minecraft == null || minecraft.player == null) return;
         ItemStack stack = minecraft.player.getItemInHand(hand);
         if (stack.getItem() instanceof SerumItem) {
             SerumItem.setSettings(stack, wave, amplitude, octave, unison, muted);
