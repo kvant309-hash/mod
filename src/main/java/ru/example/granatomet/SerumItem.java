@@ -15,7 +15,7 @@ import net.minecraftforge.fml.DistExecutor;
 
 import java.util.List;
 
-public final class SerumItem extends Item {
+public final class SerumItem extends Item implements SusloEnchantedItem, CooldownEnchantedItem {
     public static final String WAVE_KEY = "SerumWave";
     public static final String AMPLITUDE_KEY = "SerumAmplitude";
     public static final String OCTAVE_KEY = "SerumOctave";
@@ -24,6 +24,16 @@ public final class SerumItem extends Item {
 
     public SerumItem(Properties properties) {
         super(properties.stacksTo(1));
+    }
+
+    @Override
+    public boolean isEnchantable(ItemStack stack) {
+        return true;
+    }
+
+    @Override
+    public int getEnchantmentValue() {
+        return 15;
     }
 
     public static int getWave(ItemStack stack) {
